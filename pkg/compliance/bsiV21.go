@@ -256,34 +256,56 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	}
 
 	// v2.1 §5.2.2: completeness of the enumeration MUST be clearly indicated
-	hasCompletenessIndication := false
+	var (
+		hasCompletenessIndication bool
+		explicitNoAssertion       bool
+	)
 
 	switch doc.Spec().GetSpecType() {
 	case string(sbom.SBOMSpecCDX):
-		// CycloneDX: Composition element indicates scope and aggregate
+		// CycloneDX: Composition element indicates scope and aggregate.
+		// Only "complete" and "incomplete" count as clear indications.
+		// "unknown" means "no assertion" — same as SPDX "noAssertion", not acceptable.
+		hasComposition := len(doc.Composition()) > 0
 		for _, comp := range doc.Composition() {
 			scope := comp.Scope()
 			agg := comp.Aggregate()
-			if (scope == sbom.ScopeDependencies || scope == sbom.ScopeGlobal) && agg != sbom.AggregateMissing {
-				hasCompletenessIndication = true
-				break
+			if scope == sbom.ScopeDependencies || scope == sbom.ScopeGlobal {
+				if agg == sbom.AggregateComplete || agg == sbom.AggregateIncomplete {
+					hasCompletenessIndication = true
+					break
+				}
+				if agg == sbom.AggregateUnknown {
+					explicitNoAssertion = true
+				}
 			}
+		}
+		if !hasComposition {
+			explicitNoAssertion = false // no compositions at all = missing, not explicit noAssertion
 		}
 	case string(sbom.SBOMSpecSPDX):
 		// SPDX 3.0: relationship-level completeness field ("complete", "incomplete", "noAssertion")
-		// BSI v2.1 requires SPDX >= 3.0.1, so all dependency relationships carry completeness.
+		// BSI v2.1 requires SPDX >= 3.0.1. Only "complete" and "incomplete" count as clear
+		// indications per §5.2.2. "noAssertion" means "no assertion is made" — not acceptable.
 		for _, rel := range doc.GetRelationships() {
 			if strings.EqualFold(rel.GetType(), "DEPENDS_ON") || strings.EqualFold(rel.GetType(), "CONTAINS") {
-				if strings.EqualFold(rel.GetCompleteness(), "complete") || strings.EqualFold(rel.GetCompleteness(), "incomplete") || strings.EqualFold(rel.GetCompleteness(), "noAssertion") {
+				if strings.EqualFold(rel.GetCompleteness(), "complete") || strings.EqualFold(rel.GetCompleteness(), "incomplete") {
 					hasCompletenessIndication = true
 					break
+				}
+				if strings.EqualFold(rel.GetCompleteness(), "noAssertion") {
+					explicitNoAssertion = true
 				}
 			}
 		}
 	}
 
 	if !hasCompletenessIndication {
-		return db.NewRecordStmt(SBOM_DEPTH, "doc", "dependency graph complete but completeness indication missing (BSI v2.1 §5.2.2 requires explicit indication)", 5.0, "")
+		msg := "dependency graph complete but completeness indication missing"
+		if explicitNoAssertion {
+			msg = "dependency graph complete but completeness explicitly declared as 'noAssertion' — not a clear indication"
+		}
+		return db.NewRecordStmt(SBOM_DEPTH, "doc", msg+" (BSI v2.1 §5.2.2 requires explicit indication)", 5.0, "")
 	}
 
 	return db.NewRecordStmt(SBOM_DEPTH, "doc", "dependencies recursively declared, structurally complete, and completeness indicated", 10.0, "")

@@ -233,7 +233,7 @@ Think of dependencies as a chain: if your software uses library A, then A must b
 **What constitutes a valid dependency declaration:**
 
 - Each component must enumerate its direct dependencies by reference to other components in the SBOM
-- The completeness of the enumeration MUST be explicitly declared (complete, incomplete, or unknown)
+- The completeness of the enumeration MUST be explicitly declared as **complete** or **incomplete**
 - All referenced dependencies must be present in the SBOM (no dangling references)
 
 > **NOTE:** Leaf components (those with no dependencies) are inherently compliant — they simply declare an empty dependency list.
@@ -241,12 +241,14 @@ Think of dependencies as a chain: if your software uses library A, then A must b
 **SBOM Mappings:**
 
 - SPDX v3.0.1:
-  - `Relationship` with `from: example_URI_01`, `relationshipType: "contains"` XOR `"dependsOn"`, `to: [...]`, `completeness: "complete"` XOR `"incomplete"` XOR `"noAssertion"`
+  - `Relationship` with `from: example_URI_01`, `relationshipType: "contains"` XOR `"dependsOn"`, `to: [...]`, `completeness: "complete"` XOR `"incomplete"`
+  - Note: `"noAssertion"` is **not** acceptable for BSI v2.1 — it means "no assertion is made" which violates §5.2.2's requirement that completeness "MUST be clearly indicated"
 
 - CycloneDX v1.6:
   - [`dependencies[]`](https://cyclonedx.org/docs/1.6/json/#dependencies) — `ref` (the component) and `dependsOn` (its direct dependencies)
   - Components without any own `dependencies` MUST be declared as empty elements within the dependency graph (per CycloneDX v1.6 spec)
-  - [`compositions[]`](https://cyclonedx.org/docs/1.6/json/#compositions) — `ref`, `aggregate: "complete"` XOR `"incomplete"` XOR `"unknown"`, `assemblies: [...]` OR `dependencies: [...]` — used to indicate completeness
+  - [`compositions[]`](https://cyclonedx.org/docs/1.6/json/#compositions) — `ref`, `aggregate: "complete"` XOR `"incomplete"`, `assemblies: [...]` OR `dependencies: [...]` — used to indicate completeness
+  - Note: `"unknown"` is **not** acceptable for BSI v2.1 — it means "no assertion is made" which violates §5.2.2's requirement that completeness "MUST be clearly indicated"
 
 ### 8. Distribution licences
 
