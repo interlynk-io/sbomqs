@@ -437,6 +437,55 @@ var cdx21DocUnknownDeps = []byte(`
 }
 `)
 
+// cdx21DocMixedComposition: app-ref covered by "complete", libA-ref NOT covered
+// Per-component check should fail because libA-ref declares deps without coverage.
+var cdx21DocMixedComposition = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "libA",
+      "version": "1.0.0",
+      "bom-ref": "libA-ref"
+    },
+    {
+      "type": "library",
+      "name": "libB",
+      "version": "1.0.0",
+      "bom-ref": "libB-ref"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-ref",
+      "dependsOn": ["libA-ref"]
+    },
+    {
+      "ref": "libA-ref",
+      "dependsOn": ["libB-ref"]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "dependencies": ["app-ref"]
+    }
+  ]
+}
+`)
+
 // cdx21DocMissingComposition: no compositions array — completeness not declared
 var cdx21DocMissingComposition = []byte(`
 {
@@ -524,12 +573,11 @@ func TestBSIV21SBOMDepthCompleteness(t *testing.T) {
 		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocMixedCompleteness, sbom.Signature{})
 		require.NoError(t, err)
 		got := bsiV21SBOMDepth(doc)
-		// Current behavior: document-level check passes on first "complete" match.
-		// This documents the CURRENT behavior; per-component check would score 5.0.
-		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		// Per-relationship check: one "noAssertion" fails the whole document.
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
 		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
 		assert.Equal(t, "doc", got.ID)
-		assert.Contains(t, got.CheckValue, "completeness indicated")
+		assert.Contains(t, got.CheckValue, "explicitly declared as 'noAssertion'")
 	})
 
 	// --- CycloneDX 1.6 scenarios ---
@@ -563,6 +611,17 @@ func TestBSIV21SBOMDepthCompleteness(t *testing.T) {
 		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
 		assert.Equal(t, "doc", got.ID)
 		assert.Contains(t, got.CheckValue, "explicitly declared as 'noAssertion'")
+	})
+
+	t.Run("cdxMixedComposition", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocMixedComposition, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// app-ref covered by "complete" but libA-ref (which also declares deps) is not covered
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indication missing")
 	})
 
 	t.Run("cdxMissingComposition", func(t *testing.T) {

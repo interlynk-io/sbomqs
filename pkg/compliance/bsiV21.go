@@ -187,8 +187,8 @@ func bsiV21Vulnerabilities(doc sbom.Document) *db.Record {
 //
 //	 0  => no relationships, broken relationships, or primary does not declare deps
 //	 5  => graph declared but has orphan (unreachable) components
-//	 5  => graph structurally complete but completeness indication missing
-//	10  => graph complete and completeness explicitly indicated
+//	 5  => graph structurally complete but completeness indication missing or noassertion or unknown
+//	10  => graph complete and completeness explicitly indicated via complete or incomplete
 func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	primary := doc.PrimaryComp()
 	if !primary.IsPresent() {
@@ -208,6 +208,7 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	for _, f := range doc.Files() {
 		componentMap[f.GetID()] = f
 	}
+
 	componentMap[primary.GetID()] = primary.Component()
 
 	for _, r := range rels {
@@ -256,46 +257,81 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	}
 
 	// v2.1 §5.2.2: completeness of the enumeration MUST be clearly indicated
+	// This is a per-component requirement: every component that declares
+	// dependencies must have a clear completeness indication.
 	var (
-		hasCompletenessIndication bool
+		hasCompletenessIndication bool = true
 		explicitNoAssertion       bool
 	)
 
 	switch doc.Spec().GetSpecType() {
 	case string(sbom.SBOMSpecCDX):
-		// CycloneDX: Composition element indicates scope and aggregate.
-		// Only "complete" and "incomplete" count as clear indications.
-		// "unknown" means "no assertion" — same as SPDX "noAssertion", not acceptable.
+		// CycloneDX: per-component check via compositions.
+		// Every component that declares dependencies must be covered by a
+		// composition with valid aggregate ("complete" or "incomplete").
 		hasComposition := len(doc.Composition()) > 0
-		for _, comp := range doc.Composition() {
-			scope := comp.Scope()
-			agg := comp.Aggregate()
-			if scope == sbom.ScopeDependencies || scope == sbom.ScopeGlobal {
-				if agg == sbom.AggregateComplete || agg == sbom.AggregateIncomplete {
-					hasCompletenessIndication = true
+
+		// Build set of components that declare outgoing dependencies
+		depsDeclaring := make(map[string]bool)
+		for _, c := range doc.Components() {
+			for _, r := range doc.GetOutgoingRelations(c.GetID()) {
+				if strings.EqualFold(r.GetType(), "DEPENDS_ON") {
+					depsDeclaring[c.GetID()] = true
 					break
-				}
-				if agg == sbom.AggregateUnknown {
-					explicitNoAssertion = true
 				}
 			}
 		}
+
+		// Build coverage maps from compositions
+		validCovered := make(map[string]bool)
+		unknownCovered := make(map[string]bool)
+		for _, comp := range doc.Composition() {
+			scope := comp.Scope()
+			agg := comp.Aggregate()
+			if scope != sbom.ScopeDependencies && scope != sbom.ScopeGlobal {
+				continue
+			}
+			refs := append(comp.Dependencies(), comp.Assemblies()...)
+			if agg == sbom.AggregateComplete || agg == sbom.AggregateIncomplete {
+				for _, ref := range refs {
+					validCovered[ref] = true
+				}
+			} else if agg == sbom.AggregateUnknown {
+				for _, ref := range refs {
+					unknownCovered[ref] = true
+				}
+			}
+		}
+
+		// Verify every dependency-declaring component is covered
+		for compID := range depsDeclaring {
+			if !validCovered[compID] {
+				hasCompletenessIndication = false
+				if unknownCovered[compID] {
+					explicitNoAssertion = true
+				}
+				break
+			}
+		}
+
 		if !hasComposition {
 			explicitNoAssertion = false // no compositions at all = missing, not explicit noAssertion
 		}
 	case string(sbom.SBOMSpecSPDX):
-		// SPDX 3.0: relationship-level completeness field ("complete", "incomplete", "noAssertion")
-		// BSI v2.1 requires SPDX >= 3.0.1. Only "complete" and "incomplete" count as clear
-		// indications per §5.2.2. "noAssertion" means "no assertion is made" — not acceptable.
+		// SPDX 3.0: per-relationship completeness check.
+		// BSI §5.2.2 requires EVERY dependency relationship to have a clear
+		// completeness indication ("complete" or "incomplete").
 		for _, rel := range doc.GetRelationships() {
 			if strings.EqualFold(rel.GetType(), "DEPENDS_ON") || strings.EqualFold(rel.GetType(), "CONTAINS") {
-				if strings.EqualFold(rel.GetCompleteness(), "complete") || strings.EqualFold(rel.GetCompleteness(), "incomplete") {
-					hasCompletenessIndication = true
-					break
+				completeness := strings.ToLower(rel.GetCompleteness())
+				if completeness == "complete" || completeness == "incomplete" {
+					continue
 				}
-				if strings.EqualFold(rel.GetCompleteness(), "noAssertion") {
+				hasCompletenessIndication = false
+				if completeness == "noassertion" {
 					explicitNoAssertion = true
 				}
+				break
 			}
 		}
 	}
