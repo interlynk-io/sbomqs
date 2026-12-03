@@ -236,7 +236,13 @@ Think of dependencies as a chain: if your software uses library A, then A must b
 - The completeness of the enumeration MUST be explicitly declared as **complete** or **incomplete**
 - All referenced dependencies must be present in the SBOM (no dangling references)
 
-> **NOTE:** Leaf components (those with no dependencies) are inherently compliant — they simply declare an empty dependency list.
+> **NOTE:** Leaf components (those with no dependencies) are inherently compliant — there is nothing to enumerate, so completeness does not apply.
+>
+> **SPDX 3.0.1:** A leaf component carries no `Relationship` of type `dependsOn` or `contains` because the `to` array requires `minItems: 1`. The absence of any dependency relationship IS the declaration that there are no dependencies. No synthetic relationship is needed.
+>
+> **CycloneDX:** A leaf component appears in the `dependencies[]` array with an empty `dependsOn` (or is omitted if it has no dependencies declared elsewhere). No `compositions[]` entry is required for it.
+>
+> In both formats, leaf components score 10.0 for dependency completeness — the §5.2.2 requirement is vacuously satisfied.
 
 **SBOM Mappings:**
 

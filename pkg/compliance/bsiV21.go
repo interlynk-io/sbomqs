@@ -286,7 +286,9 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 		// composition with valid aggregate ("complete" or "incomplete").
 		hasComposition := len(doc.Composition()) > 0
 
-		// Build set of components that declare outgoing dependencies
+		// Build set of components that declare outgoing dependencies.
+		// Leaf components (no DEPENDS_ON) are inherently compliant per §5.2.2
+		// — there is nothing to enumerate, so completeness doesn't apply.
 		depsDeclaring := make(map[string]bool)
 		for _, c := range doc.Components() {
 			for _, r := range doc.GetOutgoingRelations(c.GetID()) {
