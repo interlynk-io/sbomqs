@@ -1331,7 +1331,7 @@ var profileBSI21Spec = catalog.ProfSpec{
 		{Key: "comp_name", Name: "Component Name", Required: true, Description: "All components named", Evaluate: profiles.BSIV20CompName},
 		{Key: "comp_version", Name: "Component Version", Required: true, Description: "Version for each component", Evaluate: profiles.BSIV20CompVersion},
 		{Key: "comp_filename", Name: "Component Filename", Required: true, Description: "Filename via bsi:component:filename property", Evaluate: profiles.BSIV21CompFilename},
-		{Key: "comp_depth", Name: "Component Dependencies", Required: true, Description: "Dependency relationships", Evaluate: profiles.BSIV20CompDependencies},
+		{Key: "comp_depth", Name: "Component Dependencies", Required: true, Description: "Dependency relationships with explicit completeness", Evaluate: profiles.BSIV21CompDependencies},
 		{Key: "comp_distribution_license", Name: "Distribution Licence", Required: true, Description: "Concluded licence (acknowledgement=concluded)", Evaluate: profiles.BSIV21CompDistributionLicence},
 		{Key: "comp_deployable_hash", Name: "Deployable Hash", Required: true, Description: "Hash on externalReferences type=distribution or distribution-intake", Evaluate: profiles.BSIV21CompDeployableHash},
 		{Key: "comp_executable_prop", Name: "Executable Property", Required: true, Description: "bsi:component:executable property", Evaluate: profiles.BSIV21CompExecutableProperty},

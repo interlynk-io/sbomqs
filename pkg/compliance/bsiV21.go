@@ -276,7 +276,7 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	// dependencies must have a clear completeness indication.
 	var (
 		hasCompletenessIndication bool = true
-		explicitNoAssertion       bool
+		badValue                  string // "noAssertion" for SPDX, "unknown" for CDX
 	)
 
 	switch doc.Spec().GetSpecType() {
@@ -323,14 +323,14 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 			if !validCovered[compID] {
 				hasCompletenessIndication = false
 				if unknownCovered[compID] {
-					explicitNoAssertion = true
+					badValue = "unknown"
 				}
 				break
 			}
 		}
 
 		if !hasComposition {
-			explicitNoAssertion = false // no compositions at all = missing, not explicit noAssertion
+			badValue = "" // no compositions at all = missing, not explicit unknown
 		}
 	case string(sbom.SBOMSpecSPDX):
 		// SPDX 3.0: per-relationship completeness check.
@@ -344,7 +344,7 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 				}
 				hasCompletenessIndication = false
 				if completeness == "noassertion" {
-					explicitNoAssertion = true
+					badValue = "noAssertion"
 				}
 				break
 			}
@@ -353,8 +353,8 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 
 	if !hasCompletenessIndication {
 		msg := "dependency graph complete but completeness indication missing"
-		if explicitNoAssertion {
-			msg = "dependency graph complete but completeness explicitly declared as 'noAssertion' — not a clear indication"
+		if badValue != "" {
+			msg = fmt.Sprintf("dependency graph complete but completeness explicitly declared as '%s' — not a clear indication", badValue)
 		}
 		return db.NewRecordStmt(SBOM_DEPTH, "doc", msg+" (BSI v2.1 §5.2.2 requires explicit indication)", 5.0, "")
 	}

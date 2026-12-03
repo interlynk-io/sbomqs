@@ -804,7 +804,7 @@ func TestBSIV21SBOMDepthCompleteness(t *testing.T) {
 		assert.InDelta(t, 5.0, got.Score, 1e-9)
 		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
 		assert.Equal(t, "doc", got.ID)
-		assert.Contains(t, got.CheckValue, "explicitly declared as 'noAssertion'")
+		assert.Contains(t, got.CheckValue, "explicitly declared as 'unknown'")
 	})
 
 	t.Run("cdxMixedComposition", func(t *testing.T) {
