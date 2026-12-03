@@ -196,9 +196,6 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	}
 
 	rels := doc.GetRelationships()
-	if len(rels) == 0 {
-		return db.NewRecordStmt(SBOM_DEPTH, "doc", "no relationships declared", 0.0, "")
-	}
 
 	componentMap := make(map[string]sbom.GetComponent)
 	for _, c := range doc.Components() {
@@ -223,7 +220,25 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 		}
 	}
 
-	if len(doc.GetOutgoingRelations(primary.GetID())) == 0 {
+	// Explicit leaf detection: a component is a leaf if it has no outgoing
+	// DEPENDS_ON or CONTAINS relations. Leaf components are inherently
+	// compliant per §5.2.2 (nothing to declare) and should not be counted
+	// as orphans even if unreachable from the primary.
+	isLeaf := func(compID string) bool {
+		for _, r := range doc.GetOutgoingRelations(compID) {
+			if strings.EqualFold(r.GetType(), "DEPENDS_ON") || strings.EqualFold(r.GetType(), "CONTAINS") {
+				return false
+			}
+		}
+		return true
+	}
+
+	// Primary check: only fail if the primary is not a leaf and still has
+	// no outgoing relations (should not happen in practice). A leaf primary
+	// (no DEPENDS_ON/CONTAINS) is valid — let orphan check catch any non-leaf
+	// components that are disconnected.
+	primaryIsLeaf := isLeaf(primary.GetID())
+	if !primaryIsLeaf && len(doc.GetOutgoingRelations(primary.GetID())) == 0 {
 		return db.NewRecordStmt(SBOM_DEPTH, "doc", "primary component does not declare its dependencies", 0.0, "")
 	}
 

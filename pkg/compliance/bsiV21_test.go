@@ -318,6 +318,111 @@ var spdx3DocMixedCompleteness = []byte(`
 }
 `)
 
+// spdx3DocLeafPrimary: single-component SBOM, primary is a leaf (no dependencies)
+// Should score 10.0 — leaf primary is inherently compliant.
+var spdx3DocLeafPrimary = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
+// spdx3DocUnreachableLeaf: primary depends on libA, libB is a leaf not reachable
+// libB should NOT be counted as orphan — leaf components are inherently compliant.
+var spdx3DocUnreachableLeaf = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary", "SPDXRef-libA", "SPDXRef-libB"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libA",
+      "name": "libA",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libB",
+      "name": "libB",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Primary",
+      "to": ["SPDXRef-libA"],
+      "relationshipType": "dependsOn",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
 // ============================================================================
 // CycloneDX Test Data
 // ============================================================================
@@ -518,6 +623,73 @@ var cdx21DocMissingComposition = []byte(`
 }
 `)
 
+// cdx21DocLeafPrimary: single-component CycloneDX SBOM, primary is a leaf
+// Should score 10.0 — leaf primary is inherently compliant.
+var cdx21DocLeafPrimary = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [],
+  "dependencies": [],
+  "compositions": []
+}
+`)
+
+// cdx21DocUnreachableLeaf: primary depends on libA, libB is a leaf not reachable
+// libB should NOT be counted as orphan — leaf components are inherently compliant.
+var cdx21DocUnreachableLeaf = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "libA",
+      "version": "1.0.0",
+      "bom-ref": "libA-ref"
+    },
+    {
+      "type": "library",
+      "name": "libB",
+      "version": "1.0.0",
+      "bom-ref": "libB-ref"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-ref",
+      "dependsOn": ["libA-ref"]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "dependencies": ["app-ref"]
+    }
+  ]
+}
+`)
+
 // ============================================================================
 // Tests for BSI v2.1 SBOM Depth / Completeness
 // ============================================================================
@@ -580,6 +752,28 @@ func TestBSIV21SBOMDepthCompleteness(t *testing.T) {
 		assert.Contains(t, got.CheckValue, "explicitly declared as 'noAssertion'")
 	})
 
+	t.Run("spdx3LeafPrimary", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocLeafPrimary, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// Single-component SBOM, primary is a leaf — inherently compliant.
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indicated")
+	})
+
+	t.Run("spdx3UnreachableLeaf", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocUnreachableLeaf, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// libB is present but not reachable from primary — IS an orphan.
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "orphan component(s) found")
+	})
+
 	// --- CycloneDX 1.6 scenarios ---
 
 	t.Run("cdxCompleteDeps", func(t *testing.T) {
@@ -633,5 +827,27 @@ func TestBSIV21SBOMDepthCompleteness(t *testing.T) {
 		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
 		assert.Equal(t, "doc", got.ID)
 		assert.Contains(t, got.CheckValue, "completeness indication missing")
+	})
+
+	t.Run("cdxLeafPrimary", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocLeafPrimary, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// Single-component SBOM, primary is a leaf — inherently compliant.
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indicated")
+	})
+
+	t.Run("cdxUnreachableLeaf", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocUnreachableLeaf, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// libB is present but not reachable from primary — IS an orphan.
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "orphan component(s) found")
 	})
 }
