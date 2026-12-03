@@ -237,10 +237,11 @@ var bsiV21CompExtractors = map[string]extractors.CompExtractor{
 
 // bsiV21DocExtractors maps BSI v2.1 feature keys to SBOM-level extractors.
 var bsiV21DocExtractors = map[string]extractors.DocExtractor{
-	"sbom_spec_version": extractors.BSIV21SpecVersion,
-	"sbom_creator":      extractors.BSIV21SBOMCreator,
-	"sbom_timestamp":    extractors.BSIV21SBOMTimestamp,
-	"sbom_uri":          extractors.BSIV21SBOMURI,
+	"sbom_spec_version":  extractors.BSIV21SpecVersion,
+	"sbom_creator":       extractors.BSIV21SBOMCreator,
+	"sbom_timestamp":     extractors.BSIV21SBOMTimestamp,
+	"sbom_uri":           extractors.BSIV21SBOMURI,
+	"sbom_completeness":  extractors.BSIV21SBOMCompleteness,
 }
 
 // LookupBSIV21CompExtractor returns the BSI v2.1 per-component extractor for the given feature key.

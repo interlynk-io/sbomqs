@@ -133,7 +133,7 @@ When `--profile` is specified, feature extraction follows the rules of that comp
 | `comp_declared_license` | Component | Optional | Declared licence |
 | `comp_source_hash` | Component | Optional | Source code hash |
 
-#### BSI TR-03183-2 v2.1 (`--profile bsiv21` or `--profile bsi`) — 21 features
+#### BSI TR-03183-2 v2.1 (`--profile bsiv21` or `--profile bsi`) — 22 features
 
 | Feature | Level | Tier | Description |
 |---------|-------|------|-------------|
@@ -141,6 +141,7 @@ When `--profile` is specified, feature extraction follows the rules of that comp
 | `sbom_creator` | SBOM | Required | SBOM creator contact |
 | `sbom_timestamp` | SBOM | Required | SBOM creation timestamp |
 | `sbom_uri` | SBOM | Additional | SBOM URI |
+| `sbom_completeness` | SBOM | Additional | Dependency enumeration completeness (`complete`/`incomplete`/`noAssertion`/`unknown`) |
 | `comp_creator` | Component | Required | Component creator contact |
 | `comp_name` | Component | Required | Component name |
 | `comp_version` | Component | Required | Component version |

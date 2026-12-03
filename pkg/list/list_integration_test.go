@@ -580,6 +580,21 @@ func TestListIntegrationForSPDX3_BSIv21(t *testing.T) {
 			Missing:         true,
 			ExpectedMissing: 2,
 		},
+		// BSI v2.1 profile - sbom_completeness (new feature)
+		{
+			Name:          "BSI v2.1 profile - sbom_completeness PRESENT",
+			SBOMFile:      filepath.Join(base, "spdx3-perfect-score.json"),
+			Feature:       "sbom_completeness",
+			Profile:       "bsiv21",
+			ExpectedFound: 1,
+		},
+		{
+			Name:          "BSI v2.1 profile - sbom_completeness PRESENT (contains only)",
+			SBOMFile:      filepath.Join(base, "spdx3-no-dependencies.json"),
+			Feature:       "sbom_completeness",
+			Profile:       "bsiv21",
+			ExpectedFound: 1,
+		},
 	}
 
 	runListTestCases(t, testCases)
