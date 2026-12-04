@@ -718,15 +718,15 @@ func TestSPDXOriginatorAuthorExtraction(t *testing.T) {
 		wantAuthorEmail string
 	}{
 		{
-			name: "originator only (no supplier)",
-			extraFields: `			"originator": "Person: Alice (alice@example.com)",`,
+			name:            "originator only (no supplier)",
+			extraFields:     `			"originator": "Person: Alice (alice@example.com)",`,
 			wantAuthorCount: 1,
 			wantAuthorName:  "Alice",
 			wantAuthorEmail: "alice@example.com",
 		},
 		{
-			name: "supplier only (no originator)",
-			extraFields: `			"supplier": "Organization: Acme",`,
+			name:            "supplier only (no originator)",
+			extraFields:     `			"supplier": "Organization: Acme",`,
 			wantAuthorCount: 0,
 			wantAuthorName:  "",
 			wantAuthorEmail: "",
@@ -747,8 +747,8 @@ func TestSPDXOriginatorAuthorExtraction(t *testing.T) {
 			wantAuthorEmail: "",
 		},
 		{
-			name: "originator is NOASSERTION",
-			extraFields: `			"originator": "NOASSERTION",`,
+			name:            "originator is NOASSERTION",
+			extraFields:     `			"originator": "NOASSERTION",`,
 			wantAuthorCount: 1,
 			wantAuthorName:  "NOASSERTION",
 			wantAuthorEmail: "",
@@ -772,4 +772,144 @@ func TestSPDXOriginatorAuthorExtraction(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestSPDX3PrimaryComponentDetection verifies the three fallback mechanisms
+// for finding the primary component in SPDX 3.0.1 documents.
+// Related to issue: https://github.com/interlynk-io/sbomqs/issues/811
+func TestSPDX3PrimaryComponentDetection(t *testing.T) {
+	ctx := context.Background()
+
+	// Document with only DESCRIBES relationship (old mechanism)
+	withDescribes := []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-MyApp",
+      "name": "MyApp",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-MyApp"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
+	// Document with only software_Sbom.rootElement (BSI v2.1 preferred)
+	withRootElement := []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "software_Sbom",
+      "spdxId": "https://example.org/SPDXRef-SBOM",
+      "name": "MyApp-SBOM",
+      "creationInfo": "_:creationinfo",
+      "rootElement": ["https://example.org/SPDXRef-MyApp"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.org/SPDXRef-MyApp",
+      "name": "MyApp",
+      "software_packageVersion": "1.0.0"
+    }
+  ]
+}
+`)
+
+	// Document with neither describes nor rootElement (no primary)
+	withNoPrimary := []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-MyApp",
+      "name": "MyApp",
+      "software_packageVersion": "1.0.0"
+    }
+  ]
+}
+`)
+
+	t.Run("primaryViaDescribes", func(t *testing.T) {
+		doc, err := NewSBOMDocumentFromBytes(ctx, withDescribes, Signature{})
+		require.NoError(t, err)
+		primary := doc.PrimaryComp()
+		assert.True(t, primary.IsPresent())
+		assert.Equal(t, "MyApp", primary.GetName())
+		assert.Equal(t, "1.0.0", primary.GetVersion())
+	})
+
+	t.Run("primaryViaRootElement", func(t *testing.T) {
+		doc, err := NewSBOMDocumentFromBytes(ctx, withRootElement, Signature{})
+		require.NoError(t, err)
+		primary := doc.PrimaryComp()
+		assert.True(t, primary.IsPresent())
+		assert.Equal(t, "MyApp", primary.GetName())
+		assert.Equal(t, "1.0.0", primary.GetVersion())
+	})
+
+	t.Run("noPrimary", func(t *testing.T) {
+		doc, err := NewSBOMDocumentFromBytes(ctx, withNoPrimary, Signature{})
+		require.NoError(t, err)
+		primary := doc.PrimaryComp()
+		assert.False(t, primary.IsPresent())
+	})
 }

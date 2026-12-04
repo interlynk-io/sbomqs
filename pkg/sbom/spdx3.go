@@ -585,14 +585,15 @@ func (s *Spdx3Doc) parseTool() {
 }
 
 func (s *Spdx3Doc) parsePrimaryComponent() {
-	// Find primary package via DESCRIBES relationships
-	var primaryPkg **spdx.Package
+	var primaryPkg *spdx.Package
+
+	// 1. Try DESCRIBES relationship first (backward compatibility)
 	for _, rel := range s.doc.Relationships {
 		if rel.RelationshipType == spdx.RelationshipTypeDescribes {
 			for _, to := range rel.To {
 				toID := to.GetSpdxID()
 				if pkg := s.doc.GetPackageByID(toID); pkg != nil {
-					primaryPkg = &pkg
+					primaryPkg = pkg
 					break
 				}
 			}
@@ -602,16 +603,40 @@ func (s *Spdx3Doc) parsePrimaryComponent() {
 		}
 	}
 
+	// 2. Fallback: software_Sbom.rootElement (BSI v2.1 preferred mechanism)
+	if primaryPkg == nil {
+		for _, sbom := range s.doc.Sboms {
+			for _, root := range sbom.RootElement {
+				if pkg := s.doc.GetPackageByID(root.SpdxID); pkg != nil {
+					primaryPkg = pkg
+					break
+				}
+			}
+			if primaryPkg != nil {
+				break
+			}
+		}
+	}
+
+	// 3. Fallback: SpdxDocument.rootElement
+	if primaryPkg == nil && s.doc.SpdxDocument != nil {
+		for _, root := range s.doc.SpdxDocument.RootElement {
+			if pkg := s.doc.GetPackageByID(root.SpdxID); pkg != nil {
+				primaryPkg = pkg
+				break
+			}
+		}
+	}
+
 	if primaryPkg == nil {
 		return
 	}
 
-	pkg := *primaryPkg
 	s.PrimaryComponent.Present = true
-	s.PrimaryComponent.ID = strings.TrimPrefix(pkg.SpdxID, "SPDXRef-")
-	s.PrimaryComponent.Name = pkg.Name
-	s.PrimaryComponent.Version = pkg.PackageVersion
-	s.PrimaryComponent.Type = string(pkg.PrimaryPurpose)
+	s.PrimaryComponent.ID = strings.TrimPrefix(primaryPkg.SpdxID, "SPDXRef-")
+	s.PrimaryComponent.Name = primaryPkg.Name
+	s.PrimaryComponent.Version = primaryPkg.PackageVersion
+	s.PrimaryComponent.Type = string(primaryPkg.PrimaryPurpose)
 }
 
 // convertRelType converts SPDX 3.0 camelCase relationship type to UPPER_CASE
