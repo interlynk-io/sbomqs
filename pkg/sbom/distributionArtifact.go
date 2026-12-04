@@ -23,10 +23,16 @@ type GetDistributionArtifact interface {
 	GetFilename() string
 	// IsExecutable returns whether the artifact is an executable
 	IsExecutable() bool
+	// IsExecDeclared returns whether the executable property was explicitly declared
+	IsExecDeclared() bool
 	// IsArchive returns whether the artifact is an archive
 	IsArchive() bool
+	// IsArchDeclared returns whether the archive property was explicitly declared
+	IsArchDeclared() bool
 	// IsStructured returns whether the artifact is structured (e.g., container)
 	IsStructured() bool
+	// IsStructDeclared returns whether the structured property was explicitly declared
+	IsStructDeclared() bool
 	// GetHashes returns the cryptographic hashes of the artifact
 	GetHashes() []GetChecksum
 	// IsAbsent returns whether distribution artifact information is available
@@ -35,12 +41,15 @@ type GetDistributionArtifact interface {
 
 // DistributionArtifact represents the concrete deployable file/artifact associated with a component.
 type DistributionArtifact struct {
-	Filename string
-	IsExec   bool
-	IsArch   bool
-	IsStruct bool
-	Hashes   []GetChecksum
-	Absent   bool
+	Filename   string
+	IsExec     bool
+	DeclExec   bool
+	IsArch     bool
+	DeclArch   bool
+	IsStruct   bool
+	DeclStruct bool
+	Hashes     []GetChecksum
+	Absent     bool
 }
 
 // GetFilename returns the filename of the distribution artifact.
@@ -53,14 +62,29 @@ func (d DistributionArtifact) IsExecutable() bool {
 	return d.IsExec
 }
 
+// IsExecDeclared returns whether the executable property was explicitly declared.
+func (d DistributionArtifact) IsExecDeclared() bool {
+	return d.DeclExec
+}
+
 // IsArchive returns whether the artifact is an archive.
 func (d DistributionArtifact) IsArchive() bool {
 	return d.IsArch
 }
 
+// IsArchDeclared returns whether the archive property was explicitly declared.
+func (d DistributionArtifact) IsArchDeclared() bool {
+	return d.DeclArch
+}
+
 // IsStructured returns whether the artifact is structured (e.g., container).
 func (d DistributionArtifact) IsStructured() bool {
 	return d.IsStruct
+}
+
+// IsStructDeclared returns whether the structured property was explicitly declared.
+func (d DistributionArtifact) IsStructDeclared() bool {
+	return d.DeclStruct
 }
 
 // GetHashes returns the cryptographic hashes of the artifact.

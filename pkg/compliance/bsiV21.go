@@ -359,7 +359,7 @@ func bsiV21ComponentExecutable(component sbom.GetComponent) *db.Record {
 	}
 
 	// Check SPDX 3.0 distribution artifact
-	if component.DistributionArtifact().IsExecutable() {
+	if component.DistributionArtifact().IsExecDeclared() {
 		return db.NewRecordStmt(COMP_EXECUTABLE, id, component.DistributionArtifact().GetFilename(), 10.0, "")
 	}
 
@@ -378,7 +378,7 @@ func bsiV21ComponentArchive(component sbom.GetComponent) *db.Record {
 	}
 
 	// Check SPDX 3.0 distribution artifact
-	if component.DistributionArtifact().IsArchive() {
+	if component.DistributionArtifact().IsArchDeclared() {
 		return db.NewRecordStmt(COMP_ARCHIVE, id, component.DistributionArtifact().GetFilename(), 10.0, "")
 	}
 
@@ -397,7 +397,7 @@ func bsiV21ComponentStructured(component sbom.GetComponent) *db.Record {
 	}
 
 	// Check SPDX 3.0 distribution artifact
-	if component.DistributionArtifact().IsStructured() {
+	if component.DistributionArtifact().IsStructDeclared() {
 		return db.NewRecordStmt(COMP_STRUCTURED, id, component.DistributionArtifact().GetFilename(), 10.0, "")
 	}
 
