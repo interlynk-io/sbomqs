@@ -165,7 +165,7 @@ func TestBSIV20CompProperties(t *testing.T) {
 		got := BSIV20CompExecutableProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "executable property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 executable, 0 non-executable", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -176,7 +176,7 @@ func TestBSIV20CompProperties(t *testing.T) {
 		got := BSIV20CompArchiveProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "archive property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 archive, 0 no-archive", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -187,7 +187,7 @@ func TestBSIV20CompProperties(t *testing.T) {
 		got := BSIV20CompStructuredProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "structured property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 structured, 0 unstructured", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 }
@@ -1327,7 +1327,7 @@ func TestBSIV20CompExecutableProperty(t *testing.T) {
 		got := BSIV20CompExecutableProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "executable property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 executable, 0 non-executable", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -1339,7 +1339,7 @@ func TestBSIV20CompExecutableProperty(t *testing.T) {
 		got := BSIV20CompExecutableProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare executable property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -1351,7 +1351,7 @@ func TestBSIV20CompExecutableProperty(t *testing.T) {
 		got := BSIV20CompExecutableProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare executable property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -1363,7 +1363,7 @@ func TestBSIV20CompExecutableProperty(t *testing.T) {
 		got := BSIV20CompExecutableProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare executable property", got.Desc)
+		assert.Equal(t, "0/2: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 }
@@ -1395,7 +1395,7 @@ func TestBSIV20CompArchiveProperty(t *testing.T) {
 		got := BSIV20CompArchiveProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "archive property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 archive, 0 no-archive", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -1407,7 +1407,7 @@ func TestBSIV20CompArchiveProperty(t *testing.T) {
 		got := BSIV20CompArchiveProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare archive property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -1419,7 +1419,7 @@ func TestBSIV20CompArchiveProperty(t *testing.T) {
 		got := BSIV20CompArchiveProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare archive property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 }
@@ -1451,7 +1451,7 @@ func TestBSIV20CompStructuredProperty(t *testing.T) {
 		got := BSIV20CompStructuredProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "structured property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 structured, 0 unstructured", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -1463,7 +1463,7 @@ func TestBSIV20CompStructuredProperty(t *testing.T) {
 		got := BSIV20CompStructuredProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare structured property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -1475,7 +1475,7 @@ func TestBSIV20CompStructuredProperty(t *testing.T) {
 		got := BSIV20CompStructuredProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare structured property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 }
