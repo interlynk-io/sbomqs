@@ -25,9 +25,30 @@ For **document-level fields**, both components remain fully populated; only the 
 | `v2.1.0-complete-all-fields.json` | Golden reference: 2 fully populated components with **all** required, additional, and optional fields (uses primary/standard representations) |
 | `v2.1.0-complete-alt-patterns.json` | Alternative-patterns reference: same coverage as above, but uses **only** the alternative representations for fields that support multiple SPDX 3.0 patterns |
 
+### Negative Declaration Examples
+
+SPDX 3.0 `software_additionalPurpose` supports **both positive and negative declarations** for the `executable`, `archive`, and `structured` properties:
+
+| Value in `additionalPurpose` | Meaning |
+|------------------------------|---------|
+| `executable` | The file **is** executable |
+| *(absent)* on a distribution artifact | The file is **non-executable** (explicitly declared) |
+| `archive` | The file **is** an archive |
+| *(absent)* on a distribution artifact | The file is **not an archive** (explicitly declared) |
+| `container` | The file **is** structured (container) |
+| `firmware` | The file is **unstructured** (explicitly declared) |
+
+When a file is linked via `hasDistributionArtifact`, all three properties are considered explicitly declared — the presence or absence of values in `additionalPurpose` simply determines which side of the coin.
+
+| File | Description | Expected Score |
+|------|-------------|----------------|
+| `v2.1.0-firmware-unstructured.json` | Single component with `additionalPurpose: ["firmware", "executable"]` — demonstrates that `firmware` means **unstructured** and absence of `archive` means **no archive** | **10.0/10.0** for all three properties |
+
 ### Component Field Tests (`two-comps-one-with-*`)
 
 Each file tests **one** component-level field. Component A has it; Component B is missing it.
+
+> **Note on `executable`/`archive`/`structured` properties:** These properties follow a "negative declaration" model. Component B in these files still has a `hasDistributionArtifact` relationship — the absence of a specific purpose value means "explicitly declared as false," not "missing." Therefore, both components score **10.0/10.0** for these fields.
 
 | File | Field Tested | Component A | Component B |
 |------|-------------|-------------|-------------|
@@ -147,6 +168,12 @@ sbomqs score --profile bsi-v2.1 testdata/bsi/spdx3/v2.1.0-two-comps-one-with-fil
 
 # Score a document field test
 sbomqs score --profile bsi-v2.1 testdata/bsi/spdx3/v2.1.0-doc-missing-creator.json
+
+# Score the firmware/unstructured example (negative declaration)
+sbomqs score --profile bsi-v2.1 testdata/bsi/spdx3/v2.1.0-firmware-unstructured.json
+
+# Show the structured property value for the firmware example
+sbomqs list --profile bsi-v2.1 --feature comp_structured_prop --show testdata/bsi/spdx3/v2.1.0-firmware-unstructured.json
 ```
 
 ## Validation Results
@@ -165,13 +192,15 @@ All files were validated against `sbomqs` built from the current source tree (`b
 
 Files with a required or additional field missing on Component B score **~9.7/10.0** (field shows `5.0/10.0` for 1/2 components). Optional fields show the same partial component score but do not penalize the overall grade because they are bonus points.
 
+**Exception:** `executable`, `archive`, and `structured` properties use a "negative declaration" model — absence of a value on a distribution artifact file means "explicitly declared as false," not "missing." These files therefore score **10.0/10.0** for those specific fields.
+
 | File | Overall Score | Target Field Score |
 |------|--------------|-------------------|
 | `v2.1.0-two-comps-one-with-filename.json` | 9.7/10.0 | `comp_filename`: 5.0/10.0 (1/2) |
 | `v2.1.0-two-comps-one-with-deployable-hash.json` | 9.7/10.0 | `comp_deployable_hash`: 5.0/10.0 (1/2) |
-| `v2.1.0-two-comps-one-with-executable-prop.json` | 9.7/10.0 | `comp_executable_prop`: 5.0/10.0 (1/2) |
-| `v2.1.0-two-comps-one-with-archive-prop.json` | 9.7/10.0 | `comp_archive_prop`: 5.0/10.0 (1/2) |
-| `v2.1.0-two-comps-one-with-structured-prop.json` | 9.7/10.0 | `comp_structured_prop`: 5.0/10.0 (1/2) |
+| `v2.1.0-two-comps-one-with-executable-prop.json` | **10.0/10.0** | `comp_executable_prop`: **10.0/10.0** (both components declare the property) |
+| `v2.1.0-two-comps-one-with-archive-prop.json` | **10.0/10.0** | `comp_archive_prop`: **10.0/10.0** (both components declare the property) |
+| `v2.1.0-two-comps-one-with-structured-prop.json` | **10.0/10.0** | `comp_structured_prop`: **10.0/10.0** (both components declare the property) |
 | `v2.1.0-two-comps-one-with-concluded-license.json` | 9.7/10.0 | `comp_distribution_license`: 5.0/10.0 (1/2) |
 | `v2.1.0-two-comps-one-with-declared-license.json` | 9.7/10.0 | `comp_original_licenses`: 5.0/10.0 (1/2) |
 | `v2.1.0-two-comps-one-with-purl-cpe.json` | 9.7/10.0 | `comp_other_identifiers`: 5.0/10.0 (1/2) |
