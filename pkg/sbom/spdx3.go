@@ -1048,6 +1048,11 @@ func (s *Spdx3Doc) extractDistributionArtifact(pkgSpdxID string) DistributionArt
 					Filename: f.Name,
 					Absent:   false,
 				}
+				// For distribution artifacts, all three properties are explicitly declared.
+				// The actual values come from additionalPurpose; absence means the negative.
+				da.DeclExec = true
+				da.DeclArch = true
+				da.DeclStruct = true
 				// Check additionalPurpose for executable/archive/structured flags
 				for _, purpose := range f.AdditionalPurpose {
 					switch purpose {
@@ -1057,6 +1062,9 @@ func (s *Spdx3Doc) extractDistributionArtifact(pkgSpdxID string) DistributionArt
 						da.IsArch = true
 					case spdx.SoftwarePurposeContainer:
 						da.IsStruct = true
+					case spdx.SoftwarePurposeFirmware:
+						// firmware explicitly means unstructured
+						da.IsStruct = false
 					}
 				}
 				// Extract hashes from verifiedUsing

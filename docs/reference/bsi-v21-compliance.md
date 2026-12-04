@@ -328,7 +328,8 @@ Executables (compiled binaries, interpreted scripts, shared libraries) are the p
 **SBOM Mappings:**
 
 - SPDX v3.0.1:
-  - A `software_File` element (linked via `hasDistributionArtifact`) with `software_additionalPurpose: ["executable"]` if executable; if non-executable, omit `"executable"` from the list
+  - A `software_File` element (linked via `hasDistributionArtifact`) with `software_additionalPurpose: ["executable"]` if executable; if non-executable, omit `"executable"` from the list (absence means "explicitly non-executable")
+  - **Important:** When a component has a distribution artifact file, all three properties (executable, archive, structured) are considered explicitly declared — omission of a value means the negative side, not "missing"
   - Comment on the file: `"software_additionalPurpose field is used to indicate the properties of BSI TR-03183-2"`
 
 - CycloneDX v1.6:
@@ -351,7 +352,8 @@ An archive (a combination of multiple components, such as a `.zip`, `.tar`, or c
 **SBOM Mappings:**
 
 - SPDX v3.0.1:
-  - A `software_File` (linked via `hasDistributionArtifact`) with `software_additionalPurpose: ["archive"]` if it is an archive; otherwise omit `"archive"` from the list
+  - A `software_File` (linked via `hasDistributionArtifact`) with `software_additionalPurpose: ["archive"]` if it is an archive; otherwise omit `"archive"` from the list (absence means "explicitly no archive")
+  - **Important:** When a component has a distribution artifact file, all three properties are considered explicitly declared — omission of a value means the negative side
 
 - CycloneDX v1.6:
   - `properties[]` with `name: "bsi:component:archive"`, `value: "archive"` or `"no archive"`
@@ -374,6 +376,7 @@ Structured archives (e.g., `.zip`, `.tar`, containers, packages, ISO images) ret
 - SPDX v3.0.1:
   - If structured: `software_additionalPurpose: ["container"]` on the linked `software_File`
   - If unstructured: `software_additionalPurpose: ["firmware"]` on the linked `software_File`
+  - **Important:** Absence of both `container` and `firmware` on a distribution artifact file means "explicitly unstructured" (just like omission of `executable` means "non-executable"). All three properties are considered declared when the file is linked via `hasDistributionArtifact`.
 
 - CycloneDX v1.6:
   - `properties[]` with `name: "bsi:component:structured"`, `value: "structured"` or `"unstructured"`

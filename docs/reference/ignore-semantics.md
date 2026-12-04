@@ -164,9 +164,9 @@ renormalises weights.
 | Feature | Category | Reason |
 |---------|----------|--------|
 | `comp_filename` | Completeness | CDX has no native filename field; interface not yet extended. |
-| `comp_executable_property` | Completeness | No native SPDX/CDX field for executable flag. |
-| `comp_archive_property` | Completeness | No native SPDX/CDX field for archive flag. |
-| `comp_structured_property` | Completeness | No native SPDX/CDX field for structured flag. |
+| `comp_executable_property` | Completeness | No native SPDX 2.x/CDX field for executable flag. SPDX 3.0 uses `software_additionalPurpose` but the field only expresses positive values; negative declarations (non-executable) are inferred from absence. |
+| `comp_archive_property` | Completeness | No native SPDX 2.x/CDX field for archive flag. SPDX 3.0 uses `software_additionalPurpose` but the field only expresses positive values; negative declarations (no archive) are inferred from absence. |
+| `comp_structured_property` | Completeness | No native SPDX 2.x/CDX field for structured flag. SPDX 3.0 uses `software_additionalPurpose` (`container` = structured, `firmware` = unstructured) but absence of both values also implies unstructured. |
 
 ### Fields that return `Ignore: true` when optional and absent
 

@@ -2831,6 +2831,68 @@ var spdx3CompWithStructuredProp = []byte(`
 }
 `)
 
+// SPDX 3.0 - Component with distribution artifact file having firmware (unstructured) purpose
+var spdx3CompWithFirmwareProp = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Package", "SPDXRef-File"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Package",
+      "name": "TestPackage",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_File",
+      "spdxId": "SPDXRef-File",
+      "name": "test-package-1.0.0.bin",
+      "software_additionalPurpose": ["firmware", "executable"],
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha512",
+          "hashValue": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+        }
+      ]
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Package"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Package",
+      "to": ["SPDXRef-File"],
+      "relationshipType": "hasDistributionArtifact",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
 // SPDX 3.0 - Two components, one with container (structured) purpose, one with archive purpose
 var spdx3TwoCompsOneStructured = []byte(`
 {
@@ -3021,6 +3083,225 @@ var spdx3TwoCompsOneExecutable = []byte(`
 }
 `)
 
+// SPDX 3.0 - Component with all three positive purposes
+var spdx3CompWithAllProps = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Package", "SPDXRef-File"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Package",
+      "name": "TestPackage",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_File",
+      "spdxId": "SPDXRef-File",
+      "name": "test-package-1.0.0.jar",
+      "software_additionalPurpose": ["executable", "archive", "container"],
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha512",
+          "hashValue": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+        }
+      ]
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Package"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Package",
+      "to": ["SPDXRef-File"],
+      "relationshipType": "hasDistributionArtifact",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
+// SPDX 3.0 - Component with empty additionalPurpose (all negative declarations)
+var spdx3CompWithEmptyProps = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Package", "SPDXRef-File"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Package",
+      "name": "TestPackage",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_File",
+      "spdxId": "SPDXRef-File",
+      "name": "test-package-1.0.0.jar",
+      "software_additionalPurpose": [],
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha512",
+          "hashValue": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+        }
+      ]
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Package"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Package",
+      "to": ["SPDXRef-File"],
+      "relationshipType": "hasDistributionArtifact",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
+// SPDX 3.0 - Two components: one all-positive, one all-negative (empty)
+var spdx3TwoCompsPositiveNegative = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Package1", "SPDXRef-Package2", "SPDXRef-File1", "SPDXRef-File2"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Package1",
+      "name": "PackageOne",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Package2",
+      "name": "PackageTwo",
+      "software_packageVersion": "2.0.0"
+    },
+    {
+      "type": "software_File",
+      "spdxId": "SPDXRef-File1",
+      "name": "package1-1.0.0.jar",
+      "software_additionalPurpose": ["executable", "archive", "container"],
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha512",
+          "hashValue": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+        }
+      ]
+    },
+    {
+      "type": "software_File",
+      "spdxId": "SPDXRef-File2",
+      "name": "package2-2.0.0.jar",
+      "software_additionalPurpose": [],
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha512",
+          "hashValue": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+        }
+      ]
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Package1"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Package1",
+      "to": ["SPDXRef-Package2"],
+      "relationshipType": "dependsOn",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Package1",
+      "to": ["SPDXRef-File1"],
+      "relationshipType": "hasDistributionArtifact",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Package2",
+      "to": ["SPDXRef-File2"],
+      "relationshipType": "hasDistributionArtifact",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
 // ===========================================================================
 // TestBSIV21CompExecutableProperty
 // ===========================================================================
@@ -3036,7 +3317,7 @@ func TestBSIV21CompExecutableProperty(t *testing.T) {
 		got := BSIV21CompExecutableProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "executable property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 executable, 0 non-executable", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -3047,8 +3328,8 @@ func TestBSIV21CompExecutableProperty(t *testing.T) {
 
 		got := BSIV21CompExecutableProperty(doc)
 
-		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare executable property", got.Desc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 0 executable, 1 non-executable", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -3059,11 +3340,46 @@ func TestBSIV21CompExecutableProperty(t *testing.T) {
 
 		got := BSIV21CompExecutableProperty(doc)
 
-		assert.InDelta(t, 5.0, got.Score, 1e-9)
-		assert.Equal(t, "1/2 components declare executable property", got.Desc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "2/2: 1 executable, 1 non-executable", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
+	// SPDX 3.0: all three purposes present → executable is positive → 10.0
+	t.Run("spdx3CompWithAllProps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithAllProps, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompExecutableProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 1 executable, 0 non-executable", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// SPDX 3.0: empty additionalPurpose → executable is negative → 10.0
+	t.Run("spdx3CompWithEmptyProps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithEmptyProps, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompExecutableProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 0 executable, 1 non-executable", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// SPDX 3.0: two components with all positive + all negative → 10.0
+	t.Run("spdx3TwoCompsPositiveNegative", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3TwoCompsPositiveNegative, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompExecutableProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "2/2: 1 executable, 1 non-executable", got.Desc)
+		assert.False(t, got.Ignore)
+	})
 	// SPDX 3.0: no distribution artifact file → score 0.0
 	t.Run("spdx3NoDistributionArtifact", func(t *testing.T) {
 		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithMissingFilename, sbom.Signature{})
@@ -3072,7 +3388,7 @@ func TestBSIV21CompExecutableProperty(t *testing.T) {
 		got := BSIV21CompExecutableProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare executable property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 }
@@ -3092,7 +3408,7 @@ func TestBSIV21CompArchiveProperty(t *testing.T) {
 		got := BSIV21CompArchiveProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "archive property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 archive, 0 no-archive", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -3103,8 +3419,8 @@ func TestBSIV21CompArchiveProperty(t *testing.T) {
 
 		got := BSIV21CompArchiveProperty(doc)
 
-		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare archive property", got.Desc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 0 archive, 1 no-archive", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -3115,11 +3431,46 @@ func TestBSIV21CompArchiveProperty(t *testing.T) {
 
 		got := BSIV21CompArchiveProperty(doc)
 
-		assert.InDelta(t, 5.0, got.Score, 1e-9)
-		assert.Equal(t, "1/2 components declare archive property", got.Desc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "2/2: 1 archive, 1 no-archive", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
+	// SPDX 3.0: all three purposes present → archive is positive → 10.0
+	t.Run("spdx3CompWithAllProps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithAllProps, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompArchiveProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 1 archive, 0 no-archive", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// SPDX 3.0: empty additionalPurpose → archive is negative → 10.0
+	t.Run("spdx3CompWithEmptyProps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithEmptyProps, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompArchiveProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 0 archive, 1 no-archive", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// SPDX 3.0: two components with all positive + all negative → 10.0
+	t.Run("spdx3TwoCompsPositiveNegative", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3TwoCompsPositiveNegative, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompArchiveProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "2/2: 1 archive, 1 no-archive", got.Desc)
+		assert.False(t, got.Ignore)
+	})
 	// SPDX 3.0: no distribution artifact file → score 0.0
 	t.Run("spdx3NoDistributionArtifact", func(t *testing.T) {
 		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithMissingFilename, sbom.Signature{})
@@ -3128,7 +3479,7 @@ func TestBSIV21CompArchiveProperty(t *testing.T) {
 		got := BSIV21CompArchiveProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare archive property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 }
@@ -3148,7 +3499,19 @@ func TestBSIV21CompStructuredProperty(t *testing.T) {
 		got := BSIV21CompStructuredProperty(doc)
 
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Equal(t, "structured property declared for all components", got.Desc)
+		assert.Equal(t, "1/1: 1 structured, 0 unstructured", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// SPDX 3.0: distribution artifact file with firmware purpose → explicitly unstructured → 10.0
+	t.Run("spdx3CompWithFirmwareProp", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithFirmwareProp, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompStructuredProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 0 structured, 1 unstructured", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -3159,8 +3522,8 @@ func TestBSIV21CompStructuredProperty(t *testing.T) {
 
 		got := BSIV21CompStructuredProperty(doc)
 
-		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare structured property", got.Desc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 0 structured, 1 unstructured", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
@@ -3171,11 +3534,46 @@ func TestBSIV21CompStructuredProperty(t *testing.T) {
 
 		got := BSIV21CompStructuredProperty(doc)
 
-		assert.InDelta(t, 5.0, got.Score, 1e-9)
-		assert.Equal(t, "1/2 components declare structured property", got.Desc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "2/2: 1 structured, 1 unstructured", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 
+	// SPDX 3.0: all three purposes present → structured is positive → 10.0
+	t.Run("spdx3CompWithAllProps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithAllProps, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompStructuredProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 1 structured, 0 unstructured", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// SPDX 3.0: empty additionalPurpose → structured is negative → 10.0
+	t.Run("spdx3CompWithEmptyProps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithEmptyProps, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompStructuredProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "1/1: 0 structured, 1 unstructured", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// SPDX 3.0: two components with all positive + all negative → 10.0
+	t.Run("spdx3TwoCompsPositiveNegative", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3TwoCompsPositiveNegative, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompStructuredProperty(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "2/2: 1 structured, 1 unstructured", got.Desc)
+		assert.False(t, got.Ignore)
+	})
 	// SPDX 3.0: no distribution artifact file → score 0.0
 	t.Run("spdx3NoDistributionArtifact", func(t *testing.T) {
 		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3CompWithMissingFilename, sbom.Signature{})
@@ -3184,7 +3582,7 @@ func TestBSIV21CompStructuredProperty(t *testing.T) {
 		got := BSIV21CompStructuredProperty(doc)
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Equal(t, "no components declare structured property", got.Desc)
+		assert.Equal(t, "0/1: not declared", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 }

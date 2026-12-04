@@ -514,15 +514,15 @@ func Test_BSI20ProfileForStaticSBOMFiles(t *testing.T) {
 		filepath.Join(base, "spdx-old-version.json"):      {Score: 5.0, Grade: "D", Required: 5, Additional: 3, Optional: 1},
 
 		// SPDX 3.0 test cases - "no-*" files are perfect score minus only that field
-		filepath.Join(base, "spdx3-perfect-score.json"):   {Score: 8.1, Grade: "B", Required: 9, Additional: 5, Optional: 1},
+		filepath.Join(base, "spdx3-perfect-score.json"):   {Score: 8.9, Grade: "B", Required: 9, Additional: 5, Optional: 1},
 		filepath.Join(base, "spdx3-minimal.json"):         {Score: 2.9, Grade: "F", Required: 3, Additional: 1, Optional: 0},
-		filepath.Join(base, "spdx3-no-version.json"):      {Score: 7.5, Grade: "C", Required: 8, Additional: 5, Optional: 1},
-		filepath.Join(base, "spdx3-no-authors.json"):      {Score: 7.5, Grade: "C", Required: 8, Additional: 5, Optional: 1},
-		filepath.Join(base, "spdx3-no-timestamp.json"):    {Score: 7.5, Grade: "C", Required: 8, Additional: 5, Optional: 1},
-		filepath.Join(base, "spdx3-no-supplier.json"):     {Score: 7.5, Grade: "C", Required: 8, Additional: 5, Optional: 1},
-		filepath.Join(base, "spdx3-no-unique-id.json"):    {Score: 7.9, Grade: "C", Required: 9, Additional: 4, Optional: 1},
-		filepath.Join(base, "spdx3-no-dependencies.json"): {Score: 7.8, Grade: "C", Required: 8, Additional: 5, Optional: 1},
-		filepath.Join(base, "spdx3-no-tool.json"):         {Score: 8.1, Grade: "B", Required: 9, Additional: 5, Optional: 1},
+		filepath.Join(base, "spdx3-no-version.json"):      {Score: 8.3, Grade: "B", Required: 8, Additional: 5, Optional: 1},
+		filepath.Join(base, "spdx3-no-authors.json"):      {Score: 8.3, Grade: "B", Required: 8, Additional: 5, Optional: 1},
+		filepath.Join(base, "spdx3-no-timestamp.json"):    {Score: 8.3, Grade: "B", Required: 8, Additional: 5, Optional: 1},
+		filepath.Join(base, "spdx3-no-supplier.json"):     {Score: 8.3, Grade: "B", Required: 8, Additional: 5, Optional: 1},
+		filepath.Join(base, "spdx3-no-unique-id.json"):    {Score: 8.8, Grade: "B", Required: 9, Additional: 4, Optional: 1},
+		filepath.Join(base, "spdx3-no-dependencies.json"): {Score: 8.6, Grade: "B", Required: 8, Additional: 5, Optional: 1},
+		filepath.Join(base, "spdx3-no-tool.json"):         {Score: 8.9, Grade: "B", Required: 9, Additional: 5, Optional: 1},
 
 		// CycloneDX test cases
 		filepath.Join(base, "cdx-perfect-score.json"):    {Score: 6.5, Grade: "D", Required: 7, Additional: 3, Optional: 1},

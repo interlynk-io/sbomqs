@@ -498,8 +498,12 @@ func BSIV21CompDeployableHash(doc sbom.Document, comp sbom.GetComponent) (bool, 
 // BSIV21CompExecutableProp checks the executable property for the component.
 // Mirrors: profiles.BSIV21CompExecutableProperty / profiles.BSIV20CompExecutableProperty
 func BSIV21CompExecutableProp(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	if comp.DistributionArtifact().IsExecutable() {
-		return true, fmt.Sprintf("%s (executable)", comp.DistributionArtifact().GetFilename()), nil
+	if comp.DistributionArtifact().IsExecDeclared() {
+		label := "non-executable"
+		if comp.DistributionArtifact().IsExecutable() {
+			label = "executable"
+		}
+		return true, fmt.Sprintf("%s (%s)", comp.DistributionArtifact().GetFilename(), label), nil
 	}
 	return false, "missing", nil
 }
@@ -507,8 +511,12 @@ func BSIV21CompExecutableProp(doc sbom.Document, comp sbom.GetComponent) (bool, 
 // BSIV21CompArchiveProp checks the archive property for the component.
 // Mirrors: profiles.BSIV21CompArchiveProperty / profiles.BSIV20CompArchiveProperty
 func BSIV21CompArchiveProp(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	if comp.DistributionArtifact().IsArchive() {
-		return true, fmt.Sprintf("%s (archive)", comp.DistributionArtifact().GetFilename()), nil
+	if comp.DistributionArtifact().IsArchDeclared() {
+		label := "no archive"
+		if comp.DistributionArtifact().IsArchive() {
+			label = "archive"
+		}
+		return true, fmt.Sprintf("%s (%s)", comp.DistributionArtifact().GetFilename(), label), nil
 	}
 	return false, "missing", nil
 }
@@ -516,8 +524,12 @@ func BSIV21CompArchiveProp(doc sbom.Document, comp sbom.GetComponent) (bool, str
 // BSIV21CompStructuredProp checks the structured property for the component.
 // Mirrors: profiles.BSIV21CompStructuredProperty / profiles.BSIV20CompStructuredProperty
 func BSIV21CompStructuredProp(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	if comp.DistributionArtifact().IsStructured() {
-		return true, fmt.Sprintf("%s (structured)", comp.DistributionArtifact().GetFilename()), nil
+	if comp.DistributionArtifact().IsStructDeclared() {
+		label := "unstructured"
+		if comp.DistributionArtifact().IsStructured() {
+			label = "structured"
+		}
+		return true, fmt.Sprintf("%s (%s)", comp.DistributionArtifact().GetFilename(), label), nil
 	}
 	return false, "missing", nil
 }

@@ -1,0 +1,94 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "creationInfo": "_:creationinfo",
+      "element": [
+        "https://example.org/SPDXRef-Package",
+        "https://example.org/SPDXRef-File"
+      ],
+      "name": "BSI v2.1.0 Firmware Unstructured",
+      "profileConformance": [
+        "core",
+        "software"
+      ],
+      "spdxId": "https://example.org/SPDXRef-DOCUMENT",
+      "type": "SpdxDocument"
+    },
+    {
+      "@id": "_:creationinfo",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": [
+        "https://example.org/author"
+      ],
+      "specVersion": "3.0.1",
+      "type": "CreationInfo"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "email",
+          "identifier": "author@example.com",
+          "type": "ExternalIdentifier"
+        }
+      ],
+      "name": "Test Author",
+      "spdxId": "https://example.org/author",
+      "type": "Person"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "packageUrl",
+          "identifier": "pkg:generic/com.example/firmware@1.0.0",
+          "type": "ExternalIdentifier"
+        }
+      ],
+      "name": "FirmwarePackage",
+      "software_packageVersion": "1.0.0",
+      "spdxId": "https://example.org/SPDXRef-Package",
+      "type": "software_Package"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "firmware-1.0.0.bin",
+      "software_additionalPurpose": [
+        "firmware",
+        "executable"
+      ],
+      "spdxId": "https://example.org/SPDXRef-File",
+      "type": "software_File",
+      "verifiedUsing": [
+        {
+          "algorithm": "sha512",
+          "hashValue": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e",
+          "type": "Hash"
+        }
+      ]
+    },
+    {
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo",
+      "from": "https://example.org/SPDXRef-DOCUMENT",
+      "relationshipType": "describes",
+      "spdxId": "https://example.org/relationship1",
+      "to": [
+        "https://example.org/SPDXRef-Package"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo",
+      "from": "https://example.org/SPDXRef-Package",
+      "relationshipType": "hasDistributionArtifact",
+      "spdxId": "https://example.org/relationship2",
+      "to": [
+        "https://example.org/SPDXRef-File"
+      ],
+      "type": "Relationship"
+    }
+  ]
+}

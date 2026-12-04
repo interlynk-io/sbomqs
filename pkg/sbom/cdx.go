@@ -764,12 +764,15 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 			case "bsi:component:executable":
 				nc.DistArtifact.Absent = false
 				nc.DistArtifact.IsExec = true
+				nc.DistArtifact.DeclExec = true
 			case "bsi:component:archive":
 				nc.DistArtifact.Absent = false
 				nc.DistArtifact.IsArch = true
+				nc.DistArtifact.DeclArch = true
 			case "bsi:component:structured":
 				nc.DistArtifact.Absent = false
 				nc.DistArtifact.IsStruct = true
+				nc.DistArtifact.DeclStruct = true
 			}
 		}
 	}

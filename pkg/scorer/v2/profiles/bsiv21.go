@@ -25,6 +25,15 @@ import (
 	"github.com/samber/lo"
 )
 
+// PropCheckResult represents the three possible states for a component property check.
+type PropCheckResult int
+
+const (
+	PropUndeclared PropCheckResult = iota // property not declared on this component
+	PropPositive                          // property declared as true/positive
+	PropNegative                          // property declared as false/negative
+)
+
 // BSIV21SpecVersion checks that the SBOM format meets BSI v2.1 minimum version requirements.
 // CycloneDX >= 1.6, SPDX >= 3.0.1. SPDX v2 is not allowed.
 func BSIV21SpecVersion(doc sbom.Document) catalog.ProfFeatScore {
@@ -85,24 +94,45 @@ func BSIV21CompFilename(doc sbom.Document) catalog.ProfFeatScore {
 	})
 }
 
-// BSIV21CompExecutableProperty checks that components have an executable distribution artifact.
+// BSIV21CompExecutableProperty checks that components declare an executable/non-executable distribution artifact.
 func BSIV21CompExecutableProperty(doc sbom.Document) catalog.ProfFeatScore {
-	return componentBoolCheck(doc, "executable property", func(c sbom.GetComponent) bool {
-		return c.DistributionArtifact().IsExecutable()
+	return componentPropCheck(doc, "executable", "non-executable", func(c sbom.GetComponent) PropCheckResult {
+		da := c.DistributionArtifact()
+		if !da.IsExecDeclared() {
+			return PropUndeclared
+		}
+		if da.IsExecutable() {
+			return PropPositive
+		}
+		return PropNegative
 	})
 }
 
-// BSIV21CompArchiveProperty checks that components have an archive distribution artifact.
+// BSIV21CompArchiveProperty checks that components declare an archive/no-archive distribution artifact.
 func BSIV21CompArchiveProperty(doc sbom.Document) catalog.ProfFeatScore {
-	return componentBoolCheck(doc, "archive property", func(c sbom.GetComponent) bool {
-		return c.DistributionArtifact().IsArchive()
+	return componentPropCheck(doc, "archive", "no-archive", func(c sbom.GetComponent) PropCheckResult {
+		da := c.DistributionArtifact()
+		if !da.IsArchDeclared() {
+			return PropUndeclared
+		}
+		if da.IsArchive() {
+			return PropPositive
+		}
+		return PropNegative
 	})
 }
 
-// BSIV21CompStructuredProperty checks that components have a structured distribution artifact.
+// BSIV21CompStructuredProperty checks that components declare a structured/unstructured distribution artifact.
 func BSIV21CompStructuredProperty(doc sbom.Document) catalog.ProfFeatScore {
-	return componentBoolCheck(doc, "structured property", func(c sbom.GetComponent) bool {
-		return c.DistributionArtifact().IsStructured()
+	return componentPropCheck(doc, "structured", "unstructured", func(c sbom.GetComponent) PropCheckResult {
+		da := c.DistributionArtifact()
+		if !da.IsStructDeclared() {
+			return PropUndeclared
+		}
+		if da.IsStructured() {
+			return PropPositive
+		}
+		return PropNegative
 	})
 }
 
@@ -486,6 +516,51 @@ func componentBoolCheck(doc sbom.Document, fieldLabel string, check func(sbom.Ge
 
 	valid := lo.CountBy(comps, check)
 	return componentScore(valid, total, fieldLabel)
+}
+
+// componentPropCheck checks a three-state property (positive / negative / undeclared)
+// and returns a score with a breakdown message showing how many components were
+// positive vs negative.
+func componentPropCheck(doc sbom.Document, posLabel, negLabel string, check func(sbom.GetComponent) PropCheckResult) catalog.ProfFeatScore {
+	comps := doc.Components()
+	total := len(comps)
+
+	if total == 0 {
+		return catalog.ProfFeatScore{Score: 0.0, Desc: "no components found"}
+	}
+
+	posCount := 0
+	negCount := 0
+
+	for _, c := range comps {
+		switch check(c) {
+		case PropPositive:
+			posCount++
+		case PropNegative:
+			negCount++
+		}
+	}
+
+	valid := posCount + negCount
+
+	if valid == total {
+		return catalog.ProfFeatScore{
+			Score: 10.0,
+			Desc:  fmt.Sprintf("%d/%d: %d %s, %d %s", total, total, posCount, posLabel, negCount, negLabel),
+		}
+	}
+
+	if valid > 0 {
+		return catalog.ProfFeatScore{
+			Score: float64(valid) / float64(total) * 10.0,
+			Desc:  fmt.Sprintf("%d/%d: %d %s, %d %s", valid, total, posCount, posLabel, negCount, negLabel),
+		}
+	}
+
+	return catalog.ProfFeatScore{
+		Score: 0.0,
+		Desc:  fmt.Sprintf("0/%d: not declared", total),
+	}
 }
 
 // componentStringCheck checks that components have a non-empty string value from a getter.
