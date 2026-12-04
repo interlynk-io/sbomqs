@@ -14,7 +14,7 @@ Version 2.1.0 (2025-08-20) introduced the following significant changes compared
 - **New component concepts**: Logical component (§3.2.2), Identified component (§3.2.4), Referenced component (§3.2.5), with distinct required-field sets for each
 - **Licence model reworked**: "Associated licences" renamed to "Distribution licences" (required); "Concluded licences" (additional in v2.0) renamed to "Original licences"; "Effective licence" introduced as a new optional field; "Declared licences" (optional in v2.0) removed as a separate concept and absorbed into "Original licences"
 - **Format versions updated**: CycloneDX minimum raised from 1.5 to **1.6**; SPDX minimum raised from 2.2.1 to **3.0.1**
-- **New appendix §8.2**: Official mapping tables for every data field to SPDX v3.0.1 and CycloneDX v1.6 JSON
+- **New appendix §8.2**: Exemplary mapping tables for every data field to SPDX v3.0.1 and CycloneDX v1.6 JSON
 - **URL of security.txt** added as a new optional field
 - **Completeness of dependencies** must now be explicitly indicated in the SBOM
 
