@@ -1,0 +1,853 @@
+// Copyright 2026 Interlynk.io
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package compliance
+
+import (
+	"context"
+	"testing"
+
+	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// ============================================================================
+// SPDX 3.0 Test Data
+// ============================================================================
+
+// spdx3DocCompleteDeps: primary package depends on libA with completeness "complete"
+var spdx3DocCompleteDeps = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary", "SPDXRef-libA"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libA",
+      "name": "libA",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Primary",
+      "to": ["SPDXRef-libA"],
+      "relationshipType": "dependsOn",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
+// spdx3DocIncompleteDeps: primary package depends on libA with completeness "incomplete"
+var spdx3DocIncompleteDeps = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary", "SPDXRef-libA"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libA",
+      "name": "libA",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Primary",
+      "to": ["SPDXRef-libA"],
+      "relationshipType": "dependsOn",
+      "completeness": "incomplete"
+    }
+  ]
+}
+`)
+
+// spdx3DocNoAssertionDeps: primary package depends on libA with completeness "noAssertion"
+// This should NOT count as a clear completeness indication per BSI v2.1 §5.2.2.
+var spdx3DocNoAssertionDeps = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary", "SPDXRef-libA"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libA",
+      "name": "libA",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Primary",
+      "to": ["SPDXRef-libA"],
+      "relationshipType": "dependsOn",
+      "completeness": "noAssertion"
+    }
+  ]
+}
+`)
+
+// spdx3DocMissingCompleteness: primary package depends on libA with no completeness field
+// Default/missing is treated as "noAssertion" — should NOT count as clear indication.
+var spdx3DocMissingCompleteness = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary", "SPDXRef-libA"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libA",
+      "name": "libA",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Primary",
+      "to": ["SPDXRef-libA"],
+      "relationshipType": "dependsOn"
+    }
+  ]
+}
+`)
+
+// spdx3DocMixedCompleteness: one relationship "complete", one "noAssertion"
+// Document-level check (current behavior) passes on first match.
+// Per-component check (correct behavior) should fail the "noAssertion" component.
+var spdx3DocMixedCompleteness = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary", "SPDXRef-libA", "SPDXRef-libB"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libA",
+      "name": "libA",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libB",
+      "name": "libB",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Primary",
+      "to": ["SPDXRef-libA"],
+      "relationshipType": "dependsOn",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Primary",
+      "to": ["SPDXRef-libB"],
+      "relationshipType": "dependsOn",
+      "completeness": "noAssertion"
+    }
+  ]
+}
+`)
+
+// spdx3DocLeafPrimary: single-component SBOM, primary is a leaf (no dependencies)
+// Should score 10.0 — leaf primary is inherently compliant.
+var spdx3DocLeafPrimary = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
+// spdx3DocUnreachableLeaf: primary depends on libA, libB is a leaf not reachable
+// libB should NOT be counted as orphan — leaf components are inherently compliant.
+var spdx3DocUnreachableLeaf = []byte(`
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "Test",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-Primary", "SPDXRef-libA", "SPDXRef-libB"],
+      "profileConformance": ["core", "software"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Primary",
+      "name": "app",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libA",
+      "name": "libA",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-libB",
+      "name": "libB",
+      "software_packageVersion": "1.0.0"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-Primary"],
+      "relationshipType": "describes",
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "from": "SPDXRef-Primary",
+      "to": ["SPDXRef-libA"],
+      "relationshipType": "dependsOn",
+      "completeness": "complete"
+    }
+  ]
+}
+`)
+
+// ============================================================================
+// CycloneDX Test Data
+// ============================================================================
+
+// cdx21DocCompleteDeps: composition with aggregate "complete" for dependencies
+var cdx21DocCompleteDeps = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "libA",
+      "version": "1.0.0",
+      "bom-ref": "libA-ref"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-ref",
+      "dependsOn": ["libA-ref"]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "dependencies": ["app-ref"]
+    }
+  ]
+}
+`)
+
+// cdx21DocIncompleteDeps: composition with aggregate "incomplete" for dependencies
+var cdx21DocIncompleteDeps = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "libA",
+      "version": "1.0.0",
+      "bom-ref": "libA-ref"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-ref",
+      "dependsOn": ["libA-ref"]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "dependencies": ["app-ref"]
+    }
+  ]
+}
+`)
+
+// cdx21DocUnknownDeps: composition with aggregate "unknown" for dependencies
+// "unknown" is the CycloneDX equivalent of SPDX "noAssertion" — not acceptable.
+var cdx21DocUnknownDeps = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "libA",
+      "version": "1.0.0",
+      "bom-ref": "libA-ref"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-ref",
+      "dependsOn": ["libA-ref"]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "unknown",
+      "dependencies": ["app-ref"]
+    }
+  ]
+}
+`)
+
+// cdx21DocMixedComposition: app-ref covered by "complete", libA-ref NOT covered
+// Per-component check should fail because libA-ref declares deps without coverage.
+var cdx21DocMixedComposition = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "libA",
+      "version": "1.0.0",
+      "bom-ref": "libA-ref"
+    },
+    {
+      "type": "library",
+      "name": "libB",
+      "version": "1.0.0",
+      "bom-ref": "libB-ref"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-ref",
+      "dependsOn": ["libA-ref"]
+    },
+    {
+      "ref": "libA-ref",
+      "dependsOn": ["libB-ref"]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "dependencies": ["app-ref"]
+    }
+  ]
+}
+`)
+
+// cdx21DocMissingComposition: no compositions array — completeness not declared
+var cdx21DocMissingComposition = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "libA",
+      "version": "1.0.0",
+      "bom-ref": "libA-ref"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-ref",
+      "dependsOn": ["libA-ref"]
+    }
+  ]
+}
+`)
+
+// cdx21DocLeafPrimary: single-component CycloneDX SBOM, primary is a leaf
+// Should score 10.0 — leaf primary is inherently compliant.
+var cdx21DocLeafPrimary = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [],
+  "dependencies": [],
+  "compositions": []
+}
+`)
+
+// cdx21DocUnreachableLeaf: primary depends on libA, libB is a leaf not reachable
+// libB should NOT be counted as orphan — leaf components are inherently compliant.
+var cdx21DocUnreachableLeaf = []byte(`
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1.0.0",
+      "bom-ref": "app-ref"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "libA",
+      "version": "1.0.0",
+      "bom-ref": "libA-ref"
+    },
+    {
+      "type": "library",
+      "name": "libB",
+      "version": "1.0.0",
+      "bom-ref": "libB-ref"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app-ref",
+      "dependsOn": ["libA-ref"]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "dependencies": ["app-ref"]
+    }
+  ]
+}
+`)
+
+// ============================================================================
+// Tests for BSI v2.1 SBOM Depth / Completeness
+// ============================================================================
+
+func TestBSIV21SBOMDepthCompleteness(t *testing.T) {
+	ctx := context.Background()
+
+	// --- SPDX 3.0 scenarios ---
+
+	t.Run("spdx3CompleteDeps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocCompleteDeps, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indicated")
+	})
+
+	t.Run("spdx3IncompleteDeps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocIncompleteDeps, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indicated")
+	})
+
+	t.Run("spdx3NoAssertionDeps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocNoAssertionDeps, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// "noAssertion" is NOT a clear indication — should score 5.0
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "explicitly declared as 'noAssertion'")
+	})
+
+	t.Run("spdx3MissingCompleteness", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocMissingCompleteness, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// Missing completeness field defaults to "noAssertion" — should score 5.0
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indication missing")
+	})
+
+	t.Run("spdx3MixedCompleteness", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocMixedCompleteness, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// Per-relationship check: one "noAssertion" fails the whole document.
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "explicitly declared as 'noAssertion'")
+	})
+
+	t.Run("spdx3LeafPrimary", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocLeafPrimary, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// Single-component SBOM, primary is a leaf — inherently compliant.
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indicated")
+	})
+
+	t.Run("spdx3UnreachableLeaf", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdx3DocUnreachableLeaf, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// libB is present but not reachable from primary — IS an orphan.
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "orphan component(s) found")
+	})
+
+	// --- CycloneDX 1.6 scenarios ---
+
+	t.Run("cdxCompleteDeps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocCompleteDeps, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indicated")
+	})
+
+	t.Run("cdxIncompleteDeps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocIncompleteDeps, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indicated")
+	})
+
+	t.Run("cdxUnknownDeps", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocUnknownDeps, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// "unknown" is NOT a clear indication — should score 5.0
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "explicitly declared as 'unknown'")
+	})
+
+	t.Run("cdxMixedComposition", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocMixedComposition, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// app-ref covered by "complete" but libA-ref (which also declares deps) is not covered
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indication missing")
+	})
+
+	t.Run("cdxMissingComposition", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocMissingComposition, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// No compositions at all — should score 5.0
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indication missing")
+	})
+
+	t.Run("cdxLeafPrimary", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocLeafPrimary, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// Single-component SBOM, primary is a leaf — inherently compliant.
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "completeness indicated")
+	})
+
+	t.Run("cdxUnreachableLeaf", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, cdx21DocUnreachableLeaf, sbom.Signature{})
+		require.NoError(t, err)
+		got := bsiV21SBOMDepth(doc)
+		// libB is present but not reachable from primary — IS an orphan.
+		assert.InDelta(t, 5.0, got.Score, 1e-9)
+		assert.Equal(t, SBOM_DEPTH, got.CheckKey)
+		assert.Equal(t, "doc", got.ID)
+		assert.Contains(t, got.CheckValue, "orphan component(s) found")
+	})
+}

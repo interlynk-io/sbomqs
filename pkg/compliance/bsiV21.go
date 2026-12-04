@@ -187,8 +187,8 @@ func bsiV21Vulnerabilities(doc sbom.Document) *db.Record {
 //
 //	 0  => no relationships, broken relationships, or primary does not declare deps
 //	 5  => graph declared but has orphan (unreachable) components
-//	 5  => graph structurally complete but completeness indication missing
-//	10  => graph complete and completeness explicitly indicated
+//	 5  => graph structurally complete but completeness indication missing or noassertion or unknown
+//	10  => graph complete and completeness explicitly indicated via complete or incomplete
 func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	primary := doc.PrimaryComp()
 	if !primary.IsPresent() {
@@ -196,9 +196,6 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	}
 
 	rels := doc.GetRelationships()
-	if len(rels) == 0 {
-		return db.NewRecordStmt(SBOM_DEPTH, "doc", "no relationships declared", 0.0, "")
-	}
 
 	componentMap := make(map[string]sbom.GetComponent)
 	for _, c := range doc.Components() {
@@ -208,6 +205,7 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	for _, f := range doc.Files() {
 		componentMap[f.GetID()] = f
 	}
+
 	componentMap[primary.GetID()] = primary.Component()
 
 	for _, r := range rels {
@@ -222,7 +220,25 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 		}
 	}
 
-	if len(doc.GetOutgoingRelations(primary.GetID())) == 0 {
+	// Explicit leaf detection: a component is a leaf if it has no outgoing
+	// DEPENDS_ON or CONTAINS relations. Leaf components are inherently
+	// compliant per §5.2.2 (nothing to declare) and should not be counted
+	// as orphans even if unreachable from the primary.
+	isLeaf := func(compID string) bool {
+		for _, r := range doc.GetOutgoingRelations(compID) {
+			if strings.EqualFold(r.GetType(), "DEPENDS_ON") || strings.EqualFold(r.GetType(), "CONTAINS") {
+				return false
+			}
+		}
+		return true
+	}
+
+	// Primary check: only fail if the primary is not a leaf and still has
+	// no outgoing relations (should not happen in practice). A leaf primary
+	// (no DEPENDS_ON/CONTAINS) is valid — let orphan check catch any non-leaf
+	// components that are disconnected.
+	primaryIsLeaf := isLeaf(primary.GetID())
+	if !primaryIsLeaf && len(doc.GetOutgoingRelations(primary.GetID())) == 0 {
 		return db.NewRecordStmt(SBOM_DEPTH, "doc", "primary component does not declare its dependencies", 0.0, "")
 	}
 
@@ -256,34 +272,93 @@ func bsiV21SBOMDepth(doc sbom.Document) *db.Record {
 	}
 
 	// v2.1 §5.2.2: completeness of the enumeration MUST be clearly indicated
-	hasCompletenessIndication := false
+	// This is a per-component requirement: every component that declares
+	// dependencies must have a clear completeness indication.
+	var (
+		hasCompletenessIndication bool = true
+		badValue                  string // "noAssertion" for SPDX, "unknown" for CDX
+	)
 
 	switch doc.Spec().GetSpecType() {
 	case string(sbom.SBOMSpecCDX):
-		// CycloneDX: Composition element indicates scope and aggregate
+		// CycloneDX: per-component check via compositions.
+		// Every component that declares dependencies must be covered by a
+		// composition with valid aggregate ("complete" or "incomplete").
+		hasComposition := len(doc.Composition()) > 0
+
+		// Build set of components that declare outgoing dependencies.
+		// Leaf components (no DEPENDS_ON) are inherently compliant per §5.2.2
+		// — there is nothing to enumerate, so completeness doesn't apply.
+		depsDeclaring := make(map[string]bool)
+		for _, c := range doc.Components() {
+			for _, r := range doc.GetOutgoingRelations(c.GetID()) {
+				if strings.EqualFold(r.GetType(), "DEPENDS_ON") {
+					depsDeclaring[c.GetID()] = true
+					break
+				}
+			}
+		}
+
+		// Build coverage maps from compositions
+		validCovered := make(map[string]bool)
+		unknownCovered := make(map[string]bool)
 		for _, comp := range doc.Composition() {
 			scope := comp.Scope()
 			agg := comp.Aggregate()
-			if (scope == sbom.ScopeDependencies || scope == sbom.ScopeGlobal) && agg != sbom.AggregateMissing {
-				hasCompletenessIndication = true
+			if scope != sbom.ScopeDependencies && scope != sbom.ScopeGlobal {
+				continue
+			}
+			refs := append(comp.Dependencies(), comp.Assemblies()...)
+			if agg == sbom.AggregateComplete || agg == sbom.AggregateIncomplete {
+				for _, ref := range refs {
+					validCovered[ref] = true
+				}
+			} else if agg == sbom.AggregateUnknown {
+				for _, ref := range refs {
+					unknownCovered[ref] = true
+				}
+			}
+		}
+
+		// Verify every dependency-declaring component is covered
+		for compID := range depsDeclaring {
+			if !validCovered[compID] {
+				hasCompletenessIndication = false
+				if unknownCovered[compID] {
+					badValue = "unknown"
+				}
 				break
 			}
 		}
+
+		if !hasComposition {
+			badValue = "" // no compositions at all = missing, not explicit unknown
+		}
 	case string(sbom.SBOMSpecSPDX):
-		// SPDX 3.0: relationship-level completeness field ("complete", "incomplete", "noAssertion")
-		// BSI v2.1 requires SPDX >= 3.0.1, so all dependency relationships carry completeness.
+		// SPDX 3.0: per-relationship completeness check.
+		// BSI §5.2.2 requires EVERY dependency relationship to have a clear
+		// completeness indication ("complete" or "incomplete").
 		for _, rel := range doc.GetRelationships() {
 			if strings.EqualFold(rel.GetType(), "DEPENDS_ON") || strings.EqualFold(rel.GetType(), "CONTAINS") {
-				if strings.EqualFold(rel.GetCompleteness(), "complete") || strings.EqualFold(rel.GetCompleteness(), "incomplete") || strings.EqualFold(rel.GetCompleteness(), "noAssertion") {
-					hasCompletenessIndication = true
-					break
+				completeness := strings.ToLower(rel.GetCompleteness())
+				if completeness == "complete" || completeness == "incomplete" {
+					continue
 				}
+				hasCompletenessIndication = false
+				if completeness == "noassertion" {
+					badValue = "noAssertion"
+				}
+				break
 			}
 		}
 	}
 
 	if !hasCompletenessIndication {
-		return db.NewRecordStmt(SBOM_DEPTH, "doc", "dependency graph complete but completeness indication missing (BSI v2.1 §5.2.2 requires explicit indication)", 5.0, "")
+		msg := "dependency graph complete but completeness indication missing"
+		if badValue != "" {
+			msg = fmt.Sprintf("dependency graph complete but completeness explicitly declared as '%s' — not a clear indication", badValue)
+		}
+		return db.NewRecordStmt(SBOM_DEPTH, "doc", msg+" (BSI v2.1 §5.2.2 requires explicit indication)", 5.0, "")
 	}
 
 	return db.NewRecordStmt(SBOM_DEPTH, "doc", "dependencies recursively declared, structurally complete, and completeness indicated", 10.0, "")

@@ -205,6 +205,75 @@ func BSIV21SBOMURI(doc sbom.Document) (bool, string, error) {
 	return true, candidate, nil
 }
 
+// BSIV21SBOMCompleteness reports the dependency enumeration completeness
+// per BSI v2.1 §5.2.2. Shows the actual completeness values declared
+// so users can inspect them before the scorer or compliance judges them.
+//
+// SPDX >= 3.0: relationship-level completeness (complete, incomplete, noAssertion).
+// CycloneDX: composition aggregate (complete, incomplete, unknown).
+// SPDX < 3.0: completeness field does not exist.
+//
+// Mirrors: profiles.BSIV21SBOMDepth (completeness aspect)
+func BSIV21SBOMCompleteness(doc sbom.Document) (bool, string, error) {
+	spec := strings.ToLower(strings.TrimSpace(doc.Spec().GetSpecType()))
+	ver := strings.TrimSpace(doc.Spec().GetVersion())
+
+	// SPDX < 3.0: no completeness field
+	if strings.EqualFold(spec, string(sbom.SBOMSpecSPDX)) && !strings.HasPrefix(ver, "3.") {
+		return false, "not supported in SPDX < 3.0", nil
+	}
+
+	// SPDX >= 3.0: show per-relationship completeness values
+	if strings.EqualFold(spec, string(sbom.SBOMSpecSPDX)) {
+		rels := doc.GetRelationships()
+		var entries []string
+		for _, r := range rels {
+			if strings.EqualFold(r.GetType(), "DEPENDS_ON") || strings.EqualFold(r.GetType(), "CONTAINS") {
+				c := strings.TrimSpace(r.GetCompleteness())
+				if c == "" {
+					c = "missing"
+				}
+				entries = append(entries, fmt.Sprintf("%s->%s=%s", r.GetFrom(), r.GetTo(), c))
+			}
+		}
+		if len(entries) > 0 {
+			return true, strings.Join(entries, ", "), nil
+		}
+		return false, "no dependency relationships", nil
+	}
+
+	// CycloneDX: show composition aggregate values
+	if strings.EqualFold(spec, string(sbom.SBOMSpecCDX)) {
+		comps := doc.Composition()
+		if len(comps) == 0 {
+			return false, "no compositions declared", nil
+		}
+		var entries []string
+		for _, c := range comps {
+			scope := c.Scope()
+			if scope != sbom.ScopeDependencies && scope != sbom.ScopeGlobal {
+				continue
+			}
+			agg := string(c.Aggregate())
+			if agg == "" {
+				agg = "missing"
+			}
+			refs := append(c.Dependencies(), c.Assemblies()...)
+			if len(refs) > 0 {
+				entries = append(entries, fmt.Sprintf("%s (%s): %s", agg, scope, strings.Join(refs, ", ")))
+			} else {
+				entries = append(entries, fmt.Sprintf("%s (%s)", agg, scope))
+			}
+		}
+		if len(entries) > 0 {
+			return true, strings.Join(entries, "; "), nil
+		}
+		return false, "no dependency-scoped compositions", nil
+	}
+
+	return false, "unsupported SBOM format", nil
+}
+
 // Component-level (CompExtractor)
 
 // BSIV21CompCreator checks that each component declares a valid creator contact

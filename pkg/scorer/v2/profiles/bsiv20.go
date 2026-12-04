@@ -260,6 +260,216 @@ func BSIV20CompDependencies(doc sbom.Document) catalog.ProfFeatScore {
 }
 
 /*
+REQUIRED FIELD: BSIV21CompDependencies
+
+BSI v2.1 §5.2.2: same structural requirements as v2.0, PLUS the completeness
+of the dependency enumeration MUST be clearly indicated.
+
+v2.1 extends v2.0 by checking the explicit completeness declaration:
+  SPDX 3.0: relationship-level completeness ("complete" or "incomplete")
+  CycloneDX: composition-level aggregate ("complete" or "incomplete")
+
+"noAssertion" (SPDX) and "unknown" (CycloneDX) are NOT acceptable —
+they mean "no assertion is made", not a clear indication.
+*/
+func BSIV21CompDependencies(doc sbom.Document) catalog.ProfFeatScore {
+	primary := doc.PrimaryComp()
+	if !primary.IsPresent() {
+		return catalog.ProfFeatScore{
+			Score:  0.0,
+			Desc:   "Primary component is missing.",
+			Ignore: false,
+		}
+	}
+
+	// v2.1 leaf detection: a leaf primary (no dependencies) is valid.
+	primaryIsLeaf := true
+	for _, r := range doc.GetOutgoingRelations(primary.GetID()) {
+		if strings.EqualFold(r.GetType(), "DEPENDS_ON") || strings.EqualFold(r.GetType(), "CONTAINS") {
+			primaryIsLeaf = false
+			break
+		}
+	}
+
+	rels := doc.GetRelationships()
+
+	// Build component map
+	componentMap := make(map[string]sbom.GetComponent)
+	for _, c := range doc.Components() {
+		componentMap[c.GetID()] = c
+	}
+	for _, f := range doc.Files() {
+		componentMap[f.GetID()] = f
+	}
+	componentMap[primary.GetID()] = primary.Component()
+
+	// 1. Validate all relationships reference valid components
+	for _, r := range rels {
+		if strings.EqualFold(r.GetType(), "DESCRIBES") {
+			continue
+		}
+		if _, ok := componentMap[r.GetFrom()]; !ok {
+			return catalog.ProfFeatScore{
+				Score:  0.0,
+				Desc:   "Broken dependency: source ref points to undefined component.",
+				Ignore: false,
+			}
+		}
+		if _, ok := componentMap[r.GetTo()]; !ok {
+			return catalog.ProfFeatScore{
+				Score:  0.0,
+				Desc:   "Broken dependency: target ref points to undefined component.",
+				Ignore: false,
+			}
+		}
+	}
+
+	// 2. Ensure primary declares dependencies (unless it's a leaf)
+	if !primaryIsLeaf && len(doc.GetOutgoingRelations(primary.GetID())) == 0 {
+		return catalog.ProfFeatScore{
+			Score:  0.0,
+			Desc:   "Primary component does not declare its dependencies.",
+			Ignore: false,
+		}
+	}
+
+	// 3. Recursive traversal
+	visited := make(map[string]bool)
+	var dfs func(string)
+	dfs = func(id string) {
+		if visited[id] {
+			return
+		}
+		visited[id] = true
+		for _, rel := range doc.GetOutgoingRelations(id) {
+			if strings.EqualFold(rel.GetType(), "DEPENDS_ON") || strings.EqualFold(rel.GetType(), "CONTAINS") {
+				dfs(rel.GetTo())
+			}
+		}
+	}
+	dfs(primary.GetID())
+
+	// 4. Ensure no orphan components (only actual components, not files)
+	orphanCount := 0
+	for _, c := range doc.Components() {
+		if !visited[c.GetID()] {
+			orphanCount++
+		}
+	}
+	if orphanCount > 0 {
+		return catalog.ProfFeatScore{
+			Score:  5.0,
+			Desc:   fmt.Sprintf("Dependency graph incomplete: %d orphan component(s) found.", orphanCount),
+			Ignore: false,
+		}
+	}
+
+	// 5. v2.1: completeness of the enumeration MUST be clearly indicated
+	// If there are no dependency relationships (leaf-only SBOM), completeness
+	// doesn't apply — skip to full score.
+	var hasDependencyRels bool
+	for _, r := range rels {
+		if strings.EqualFold(r.GetType(), "DEPENDS_ON") || strings.EqualFold(r.GetType(), "CONTAINS") {
+			hasDependencyRels = true
+			break
+		}
+	}
+	if !hasDependencyRels {
+		return catalog.ProfFeatScore{
+			Score:  10.0,
+			Desc:   "Dependencies are recursively declared and structurally complete (leaf-only SBOM).",
+			Ignore: false,
+		}
+	}
+
+	var hasCompletenessIndication bool = true
+	var badValue string // tracks the explicitly bad value found ("noAssertion" or "unknown")
+
+	switch doc.Spec().GetSpecType() {
+	case string(sbom.SBOMSpecCDX):
+		// Build set of components that declare outgoing dependencies
+		depsDeclaring := make(map[string]bool)
+		for _, c := range doc.Components() {
+			for _, r := range doc.GetOutgoingRelations(c.GetID()) {
+				if strings.EqualFold(r.GetType(), "DEPENDS_ON") {
+					depsDeclaring[c.GetID()] = true
+					break
+				}
+			}
+		}
+
+		// Build coverage maps from compositions
+		validCovered := make(map[string]bool)
+		unknownCovered := make(map[string]bool)
+		for _, comp := range doc.Composition() {
+			scope := comp.Scope()
+			agg := comp.Aggregate()
+			if scope != sbom.ScopeDependencies && scope != sbom.ScopeGlobal {
+				continue
+			}
+			refs := append(comp.Dependencies(), comp.Assemblies()...)
+			if agg == sbom.AggregateComplete || agg == sbom.AggregateIncomplete {
+				for _, ref := range refs {
+					validCovered[ref] = true
+				}
+			} else if agg == sbom.AggregateUnknown {
+				for _, ref := range refs {
+					unknownCovered[ref] = true
+				}
+			}
+		}
+
+		// Verify every dependency-declaring component is covered
+		for compID := range depsDeclaring {
+			if !validCovered[compID] {
+				hasCompletenessIndication = false
+				if unknownCovered[compID] {
+					badValue = "unknown"
+				}
+				break
+			}
+		}
+
+		if len(doc.Composition()) == 0 {
+			badValue = ""
+		}
+
+	case string(sbom.SBOMSpecSPDX):
+		for _, rel := range doc.GetRelationships() {
+			if strings.EqualFold(rel.GetType(), "DEPENDS_ON") || strings.EqualFold(rel.GetType(), "CONTAINS") {
+				completeness := strings.ToLower(rel.GetCompleteness())
+				if completeness == "complete" || completeness == "incomplete" {
+					continue
+				}
+				hasCompletenessIndication = false
+				if completeness == "noassertion" {
+					badValue = "noAssertion"
+				}
+				break
+			}
+		}
+	}
+
+	if !hasCompletenessIndication {
+		msg := "Dependency graph complete but completeness indication missing"
+		if badValue != "" {
+			msg = fmt.Sprintf("Dependency graph complete but completeness explicitly declared as '%s'", badValue)
+		}
+		return catalog.ProfFeatScore{
+			Score:  5.0,
+			Desc:   msg + " (BSI v2.1 §5.2.2 requires explicit indication).",
+			Ignore: false,
+		}
+	}
+
+	return catalog.ProfFeatScore{
+		Score:  10.0,
+		Desc:   "Dependencies are recursively declared, structurally complete, and completeness explicitly indicated.",
+		Ignore: false,
+	}
+}
+
+/*
 REQUIRED FIELD: BSIV20CompAssociatedLicenses
 
 BSI 5.2.2 "Associated licence(s) of the component from the perspective of the SBOM creator."

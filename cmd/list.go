@@ -394,7 +394,8 @@ var bsiV21FeatureKeys = map[string]struct{}{
 	"sbom_timestamp":    {},
 
 	// Additional: sbom-level
-	"sbom_uri": {},
+	"sbom_uri":          {},
+	"sbom_completeness": {},
 
 	// Required: component-level
 	"comp_creator":              {},
@@ -472,7 +473,7 @@ var supportedProfiles = map[string]struct{}{
 var profileSectionName = map[string]string{
 	"bsiv11":    "BSI TR-03183-2 v1.1 (--profile bsiv11 / bsi-v1.1)",
 	"bsiv20":    "BSI TR-03183-2 v2.0 (--profile bsiv20 / bsi-v2.0)",
-	"bsiv21":    "BSI TR-03183-2 v2.1 (--profile bsiv21 / bsi-v2.1)",
+	"bsiv21":    "BSI TR-03183-2 v2.1 (--profile bsiv21)",
 	"ntia":      "NTIA Minimum Elements (2026) (--profile ntia / cisa-2026 / cisa / cisa2026)",
 	"ntia-2021": "NTIA Minimum Elements 2021 (--profile ntia-2021 / ntia2021 / cisa-2021 / cisa2021)",
 	"fsct":      "FSCT Framing 3rd Edition (--profile fsct)",
@@ -555,7 +556,7 @@ func validateparsedListCmd(uCmd *userListCmd) error {
 	case "bsiv21":
 		if _, ok := bsiV21FeatureKeys[cleaned]; !ok {
 			return fmt.Errorf(
-				"feature %q is not supported for profile %q.\n\nSupported features: sbom_spec_version, sbom_creator, sbom_timestamp, sbom_uri, sbom_bomlinks, comp_creator, comp_name, comp_version, comp_filename, comp_depth, comp_distribution_license, comp_deployable_hash, comp_executable_prop, comp_archive_prop, comp_structured_prop, comp_source_code_url, comp_download_url, comp_other_identifiers, comp_original_licenses, comp_effective_license, comp_source_hash, comp_security_txt_url",
+				"feature %q is not supported for profile %q.\n\nSupported features: sbom_spec_version, sbom_creator, sbom_timestamp, sbom_uri, sbom_completeness, sbom_bomlinks, comp_creator, comp_name, comp_version, comp_filename, comp_depth, comp_distribution_license, comp_deployable_hash, comp_executable_prop, comp_archive_prop, comp_structured_prop, comp_source_code_url, comp_download_url, comp_other_identifiers, comp_original_licenses, comp_effective_license, comp_source_hash, comp_security_txt_url",
 				cleaned, uCmd.profile,
 			)
 		}
@@ -777,6 +778,7 @@ var ProfileSections = []ProfileSection{
 			{Name: "sbom_creator", Description: "SBOM creator contact (email or URL)"},
 			{Name: "sbom_timestamp", Description: "SBOM creation timestamp"},
 			{Name: "sbom_uri", Description: "SBOM URI"},
+			{Name: "sbom_completeness", Description: "Dependency enumeration completeness (complete/incomplete/noAssertion/unknown)"},
 			// Component-level — required
 			{Name: "comp_creator", Description: "Component creator contact (email or URL)"},
 			{Name: "comp_name", Description: "Component name"},
