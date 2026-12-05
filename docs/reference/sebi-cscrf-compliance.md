@@ -11,25 +11,25 @@ This document maps the SBOM requirements in SEBI CSCRF §4 to SPDX and CycloneDX
 
 ## Background
 
-The SEBI CSCRF mandates that regulated entities (stock exchanges, clearing corporations, and depositories) maintain Software Bill of Materials (SBOMs) for their critical technology infrastructure.
+The SEBI CSCRF mandates that regulated entities (stock exchanges, clearing corporations, and depositories) maintain Software Bill of Materials (SBOMs) for their critical technology infrastructure. The framework recognizes SBOMs as essential for cyber resilience — enabling rapid vulnerability assessment, incident response, and supply chain transparency.
 
 ### Scope of This Reference
 
-SEBI CSCRF §4 lists nine SBOM requirements. `sbomqs` evaluates **five fields that can be directly represented** in SPDX and CycloneDX SBOM formats. The remaining **four fields are included in the profile but ignored in scoring** because the SBOM formats do not provide standard data fields for them.
+SEBI CSCRF lists nine SBOM requirements in §4. For implementation purposes, `sbomqs` focuses on the **four fields that can be directly represented** in SPDX and CycloneDX SBOM formats:
 
-| # | SEBI Requirement | Score Impact | Rationale |
-|---|------------------|--------------|-----------|
-| §4.a | License information | ✅ Scored | Native SPDX/CycloneDX field |
-| §4.b | Name of the supplier | ✅ Scored | Native SPDX/CycloneDX field |
-| §4.c | All primary components with transitive dependencies and relationships | ✅ Scored | Native SPDX/CycloneDX field |
-| §4.e | Cryptographic hash of the components | ✅ Scored | Native SPDX/CycloneDX field |
-| §4.g | Known unknown (incomplete dependency graph) | ✅ Scored | SPDX/CycloneDX completeness fields |
-| §4.d | Encryption used | ⚪ Ignored | No standard SBOM data field |
-| §4.f | Frequency of updates | ⚪ Ignored | Process metadata, not SBOM content |
-| §4.h | Access control | ⚪ Ignored | Governance metadata, not SBOM content |
-| §4.i | Methods for accommodating occasional incidental errors | ⚪ Ignored | Process/policy attribute, not SBOM data |
+| SEBI Requirement | Implementation Status | Rationale |
+|------------------|----------------------|-----------|
+| License information | ✅ Implemented | Native SPDX/CycloneDX field |
+| Name of the supplier | ✅ Implemented | Native SPDX/CycloneDX field |
+| All primary components with transitive dependencies and relationships | ✅ Implemented | Native SPDX/CycloneDX field |
+| Cryptographic hash of the components | ✅ Implemented | Native SPDX/CycloneDX field |
+| Encryption used | ❌ Out of scope | Not a standard SBOM data field |
+| Frequency of updates | ❌ Out of scope | Process/operational metadata, not SBOM content |
+| Known unknown (incomplete dependency graph) | ❌ Out of scope | Process indicator, not a component-level field |
+| Access control | ❌ Out of scope | Governance metadata, not SBOM content |
+| Methods for accommodating occasional incidental errors | ❌ Out of scope | Process/policy attribute, not SBOM content |
 
-The four ignored fields appear in the `sbomqs` report for awareness but do not affect the score. Organizations must address them through operational procedures outside the scope of automated SBOM tooling.
+The five out-of-scope fields represent **operational and governance practices** surrounding SBOM maintenance rather than data fields contained within the SBOM document itself. They are important for organizational compliance but cannot be verified from the SBOM file contents.
 
 ---
 
@@ -58,42 +58,43 @@ The component must declare its license. sbomqs checks `licenseConcluded` first, 
 **Accepted Values:**
 
 - Valid SPDX license identifier (e.g., `MIT`, `Apache-2.0`, `GPL-3.0-only`)
-- SPDX license expression (e.g., `MIT OR Apache-2.0`)
+- SPDX license expression (e.g., `MIT OR Apache-2.0`, `LGPL-2.1+ AND BSD-3-Clause`)
 - Proprietary or custom license name with clear identification
+
+> Empty, ambiguous, or invalid license strings are **not** accepted.
 
 **SBOM Mappings:**
 
 - SPDX v2.3+:
-  - `packages[].licenseConcluded`
-  - `packages[].licenseDeclared`
+  - `packages[].licenseConcluded` (primary)
+  - `packages[].licenseDeclared` (secondary)
+  - `packages[].licenseInfoFromFiles[]` (file-level)
+
 - SPDX v3.0.1+:
-  - `Relationship` with `relationshipType: hasConcludedLicense` → `simplelicensing_LicenseExpression` (primary)
-  - `Relationship` with `relationshipType: hasDeclaredLicense` → `simplelicensing_LicenseExpression` (fallback)
+  - `Relationship` with `relationshipType: hasConcludedLicense` → `simplelicensing_LicenseExpression.licenseExpression`
+  - `Relationship` with `relationshipType: hasDeclaredLicense` → `simplelicensing_LicenseExpression.licenseExpression`
+
 - CycloneDX v1.4+:
-  - `components[].licenses[]` with `license.id` or `license.name`
-  - `components[].licenses[].expression`
-- CycloneDX v1.6+:
-  - `components[].licenses[].license.acknowledgement`: `"concluded"` (primary) or `"declared"` (fallback)
+  - `components[].licenses[]` with `license.id` (SPDX-listed) or `license.name` (custom)
+  - `components[].licenses[].expression` (SPDX expression)
 
 ---
 
 ### 2. Name of the Supplier
 
-**SEBI Requirement (§4.b):**
+**Official Definition (SEBI CSCRF §4.b):**
 > "Name of the supplier"
 
-**sbomqs Interpretation:**
-SEBI requires an identifiable supplier entity. sbomqs checks the `supplier` field only and does **not** fall back to `originator` or `manufacturer`. The supplier must have a **name** or a valid **email**; URLs alone are not sufficient.
-
-> **Note:** In SPDX, `supplier` and `originator` are distinct. Supplier = entity that distributes the component. Originator = entity that originally authored it. SEBI asks for the supplier.
+**Motive:**
+Knowing the supplier (entity that produced or distributes the component) is essential for supply chain risk management, vulnerability notification, and incident response. When a component has a known vulnerability, the supplier name enables rapid lookup of security advisories and patches. It also helps identify concentration risks — situations where many components come from a single supplier.
 
 **Accepted Values:**
 
-- Organization name (e.g., `Apache Software Foundation`)
-- Person name (for individual-maintained projects)
-- Valid email address (as a machine-readable identifier)
+- Organization name (e.g., `Apache Software Foundation`, `Microsoft Corporation`)
+- Person name (for individual-maintained open-source projects)
+- Valid email address or URL (if name alone is not available)
 
-> Placeholder values (e.g., `Unknown`, `N/A`) are **not** accepted.
+> Anonymous, vague, or placeholder values (e.g., `Unknown`, `N/A`) are **not** accepted.
 
 **SBOM Mappings:**
 
