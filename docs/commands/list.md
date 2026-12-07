@@ -15,7 +15,7 @@ sbomqs list --feature <feature> [flags] <sbom-file>
 | Flag | Short | Default | Description |
 |------|-------|---------|-------------|
 | `--feature` | | _(required)_ | Feature to inspect. Run `sbomqs features` to see all supported features. |
-| `--profile` | | | Compliance profile to use for feature extraction (`bsi`, `bsiv11`, `bsiv20`, `bsiv21`, `ntia`, `fsct`, `interlynk`). `bsi` is an alias for the latest version (`bsiv21`). When set, only features defined for that profile are accepted. |
+| `--profile` | | | Compliance profile to use for feature extraction (`bsi`, `bsiv11`, `bsiv20`, `bsiv21`, `ntia`, `fsct`, `interlynk`).  When set, only features defined for that profile are accepted.  Note: `bsi` is an alias for TR-03183-2's latest version (i.e. currently: `bsiv21`). |
 | `--missing` | `-m` | false | Show only components or properties that do NOT have the feature. |
 | `--show` | `-s` | false | Show the actual field value alongside the presence indicator. |
 | `--basic` | `-b` | false | Output results in single-line format. |
