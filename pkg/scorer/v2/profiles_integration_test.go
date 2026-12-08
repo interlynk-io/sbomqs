@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/config"
@@ -1226,4 +1227,105 @@ func Test_InterlynkProfileForLicensing(t *testing.T) {
 	}
 
 	fmt.Printf("Interlynk Profile Licensing: ✓ All %d test cases completed\n", len(testCases))
+}
+
+// Test_SEBICSCRFProfileForStaticSBOMFiles tests SEBI CSCRF profile
+func Test_SEBICSCRFProfileForStaticSBOMFiles(t *testing.T) {
+	fmt.Println()
+	fmt.Println("==========================================")
+	fmt.Println("Running SEBI CSCRF Profile Integration Tests")
+	fmt.Println("==========================================")
+
+	base := filepath.Join("..", "..", "..", "testdata", "sebi")
+
+	// SEBI CSCRF has 5 scored fields (§4.a–g):
+	//   Required: comp_license, comp_supplier, comp_dependencies, comp_hash, comp_known_unknown
+	// SPDX 2.3 lacks a native completeness field → comp_known_unknown is ignored,
+	//   so only 4 scored fields for SPDX 2.x.
+	// The 4 ignored fields (encryption, update_frequency, access_control, error_handling)
+	//   are not evaluated and do not count toward scoring.
+	testCases := map[string]expectedProfileScore{
+		// ── Complete-valid fixtures (all fields present) ──
+		filepath.Join(base, "cdx", "complete-valid.cdx.json"):           {Score: 10.0, Grade: "A", Required: 5},
+		filepath.Join(base, "spdx", "complete-valid.spdx23.json"):       {Score: 10.0, Grade: "A", Required: 4},
+		filepath.Join(base, "spdx3", "complete-valid.spdx30.json"):      {Score: 10.0, Grade: "A", Required: 5},
+
+		// ── Missing one required field on all components ──
+		filepath.Join(base, "cdx", "missing-component-license.cdx.json"):    {Score: 8.0, Grade: "B", Required: 4},
+		filepath.Join(base, "spdx", "missing-component-license.spdx23.json"): {Score: 7.5, Grade: "C", Required: 3},
+		filepath.Join(base, "spdx3", "missing-component-license.spdx30.json"): {Score: 8.0, Grade: "B", Required: 4},
+
+		// ── Orphan component (1 of 3 components has no deps) ──
+		filepath.Join(base, "cdx", "orphan-component.cdx.json"):       {Score: 9.3, Grade: "A", Required: 4},
+		filepath.Join(base, "spdx", "orphan-component.spdx23.json"):    {Score: 9.2, Grade: "A", Required: 3},
+		filepath.Join(base, "spdx3", "orphan-component.spdx30.json"):   {Score: 9.3, Grade: "A", Required: 4},
+
+		// ── Invalid supplier (rejected placeholder / originator-only) ──
+		filepath.Join(base, "spdx", "invalid-supplier-noassertion.spdx23.json"):      {Score: 7.5, Grade: "C", Required: 3},
+		filepath.Join(base, "spdx3", "invalid-supplier-originator-only.spdx30.json"):  {Score: 8.0, Grade: "B", Required: 4},
+	}
+
+	for path, want := range testCases {
+		filename := filepath.Base(path)
+		testName := "SEBI_" + filename
+
+		t.Run(testName, func(t *testing.T) {
+			t.Parallel()
+
+			cfg := config.Config{
+				Profile: []string{string(registry.ProfileSEBI)},
+			}
+			paths := []string{path}
+
+			ctx := context.Background()
+
+			results, err := score.ScoreSBOM(ctx, cfg, paths)
+			require.NoError(t, err)
+
+			for _, r := range results {
+				require.NotNil(t, r.Profiles, "Profile results should not be nil")
+				require.Len(t, r.Profiles.ProfResult, 1, "Should have exactly one profile result")
+
+				profResult := r.Profiles.ProfResult[0]
+				require.Equal(t, "SEBI CSCRF", profResult.Name)
+
+				gotRaw := profResult.InterlynkScore
+				gotRounded := math.Round(gotRaw*10) / 10
+
+				// Count required fields with score >= 10.0
+				requiredCompliant := 0
+				for _, item := range profResult.Items {
+					if item.Required && item.Score >= 10.0 {
+						requiredCompliant++
+					}
+				}
+
+				// Determine total expected required fields based on format
+				totalRequired := 5
+				if strings.Contains(filename, "spdx23") {
+					totalRequired = 4 // SPDX 2.3 ignores comp_known_unknown
+				}
+
+				// Log the score for visibility
+				t.Logf("File: %s | Score: %.1f/10.0 | Grade: %s | Required: %d/%d",
+					filename, gotRounded, profResult.Grade, requiredCompliant, totalRequired)
+				t.Logf("  Expected: Score: %.1f | Grade: %s | Required: %d/%d",
+					want.Score, want.Grade, want.Required, totalRequired)
+
+				// compare SEBI score
+				require.InDelta(t, want.Score, gotRounded, 1e-9,
+					"SEBI score (rounded to 1 decimal) mismatch for %s", filename)
+
+				// compare grade
+				require.Equal(t, want.Grade, profResult.Grade,
+					"Grade mismatch for %s", filename)
+
+				// compare required fields count
+				require.Equal(t, want.Required, requiredCompliant,
+					"Required fields compliance count mismatch for %s", filename)
+			}
+		})
+	}
+
+	fmt.Printf("SEBI CSCRF Profile: ✓ All %d test cases completed\n", len(testCases))
 }

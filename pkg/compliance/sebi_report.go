@@ -127,9 +127,9 @@ func sebiDetailedReport(dtb *db.DB, fileName string, colorOutput bool) {
 	table := tablewriter.NewWriter(os.Stdout)
 	score := sebiAggregateScore(dtb)
 
-	fmt.Printf("SEBI CSCRF Compliance Report \n")
-	fmt.Printf("Compliance score by Interlynk Score:%0.1f RequiredScore:%0.1f OptionalScore:%0.1f for %s\n", score.totalScore(), score.totalRequiredScore(), score.totalOptionalScore(), fileName)
-	fmt.Printf("* indicates optional / ignored fields\n")
+	fmt.Printf("\nSEBI CSCRF Compliance Report\n")
+	fmt.Printf("Compliance score by Interlynk Score: %0.1f  RequiredScore: %0.1f  OptionalScore: %0.1f for %s\n", score.totalScore(), score.totalRequiredScore(), score.totalOptionalScore(), fileName)
+	fmt.Println()
 	table.SetHeader([]string{"ElementId", "Section", "Datafield", "Element Result", "Score"})
 	table.SetRowLine(true)
 	table.SetAutoMergeCellsByColumnIndex([]int{0})
@@ -159,10 +159,11 @@ func sebiDetailedReport(dtb *db.DB, fileName string, colorOutput bool) {
 		}
 	}
 	table.Render()
+	fmt.Printf("\nNOTE: * indicates optional / ignored fields\n")
 }
 
 func sebiBasicReport(dtb *db.DB, fileName string) {
 	score := sebiAggregateScore(dtb)
-	fmt.Printf("SEBI CSCRF Compliance Report\n")
-	fmt.Printf("Score:%0.1f RequiredScore:%0.1f OptionalScore:%0.1f for %s\n", score.totalScore(), score.totalRequiredScore(), score.totalOptionalScore(), fileName)
+	fmt.Printf("\nSEBI CSCRF Compliance Report\n")
+	fmt.Printf("Score: %0.1f  RequiredScore: %0.1f  OptionalScore: %0.1f for %s\n", score.totalScore(), score.totalRequiredScore(), score.totalOptionalScore(), fileName)
 }

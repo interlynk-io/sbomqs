@@ -134,8 +134,59 @@ func SEBICompHash(_ sbom.Document, comp sbom.GetComponent) (bool, string, error)
 // For the list command this reports direct dependencies by name,
 // or "leaf component" if none.  This is a per-component view of the
 // structural graph checked by profiles.SEBIDependencies.
+//
+// Unlike GenericCompDepth, this filters out non-dependency relationships
+// such as hasDistributionArtifact (SPDX 3.0) so orphan components that
+// only have artifact links are correctly reported as "not in dependency graph".
 func SEBICompDependencies(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	return GenericCompDepth(doc, comp)
+	// Only count actual dependency relationships.
+	var outgoing []sbom.GetRelationship
+	for _, r := range doc.GetOutgoingRelations(comp.GetID()) {
+		t := strings.ToUpper(r.GetType())
+		// Skip artifact-only links; keep everything else that represents
+		// a structural dependency (dependsOn, contains, etc.).
+		if t == "HAS_DISTRIBUTION_ARTIFACT" {
+			continue
+		}
+		outgoing = append(outgoing, r)
+	}
+	count := len(outgoing)
+
+	// A component is "in the graph" if it has outgoing deps OR appears as
+	// a target of any other component's relationship.
+	inGraph := count > 0
+	if !inGraph {
+		for _, r := range doc.GetRelationships() {
+			if r.GetTo() == comp.GetID() {
+				inGraph = true
+				break
+			}
+		}
+	}
+
+	if !inGraph {
+		return false, "not in dependency graph", nil
+	}
+	if count == 0 {
+		return true, "leaf component", nil
+	}
+
+	// Build an ID→name lookup so we can show human-readable names.
+	nameByID := make(map[string]string, len(doc.Components()))
+	for _, c := range doc.Components() {
+		nameByID[c.GetID()] = c.GetName()
+	}
+
+	depNames := make([]string, 0, count)
+	for _, r := range outgoing {
+		id := r.GetTo()
+		if name := nameByID[id]; name != "" {
+			depNames = append(depNames, name)
+		} else {
+			depNames = append(depNames, id)
+		}
+	}
+	return true, fmt.Sprintf("%d direct deps: %s", count, strings.Join(depNames, ", ")), nil
 }
 
 // SEBICompKnownUnknown reports the SBOM's explicit completeness declaration.
