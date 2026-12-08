@@ -15,6 +15,7 @@
 package profiles
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
@@ -24,25 +25,43 @@ import (
 	"github.com/samber/lo"
 )
 
+// sebiComponentScore returns a standard proportional score with a human-readable
+// description for component-level SEBI fields.  Mirrors componentScore in bsiv21.
+func sebiComponentScore(valid, total int, fieldLabel string) catalog.ProfFeatScore {
+	if total == 0 {
+		return formulae.ScoreProfNA(true)
+	}
+	if valid == total {
+		return catalog.ProfFeatScore{
+			Score: 10.0,
+			Desc:  fmt.Sprintf("%s declared for all components", fieldLabel),
+		}
+	}
+	if valid > 0 {
+		return catalog.ProfFeatScore{
+			Score: formulae.PerComponentScore(valid, total),
+			Desc:  fmt.Sprintf("%d/%d components declare %s", valid, total, fieldLabel),
+		}
+	}
+	return catalog.ProfFeatScore{
+		Score: 0.0,
+		Desc:  fmt.Sprintf("no components declare %s", fieldLabel),
+	}
+}
+
 // ---- SEBI CSCRF §4 Scored Fields -------------------------------------------
 
 // SEBICompLicense checks that components have a declared or concluded license.
 // sbomqs prefers concluded license, falling back to declared license.
 func SEBICompLicense(doc sbom.Document) catalog.ProfFeatScore {
 	comps := doc.Components()
-	if len(comps) == 0 {
-		return formulae.ScoreProfNA(true)
-	}
-
 	have := lo.CountBy(comps, func(c sbom.GetComponent) bool {
-		// Prefer concluded, fallback to declared
 		if common.ComponentHasAnyConcluded(c) {
 			return true
 		}
 		return common.ComponentHasAnyDeclared(c)
 	})
-
-	return formulae.ScoreProfFull(have, len(comps), false)
+	return sebiComponentScore(have, len(comps), "license information (concluded or declared)")
 }
 
 // SEBICompSupplier checks that components have an identifiable supplier.
@@ -50,32 +69,21 @@ func SEBICompLicense(doc sbom.Document) catalog.ProfFeatScore {
 // The supplier must have a name or a valid email; URLs alone are not sufficient.
 func SEBICompSupplier(doc sbom.Document) catalog.ProfFeatScore {
 	comps := doc.Components()
-	if len(comps) == 0 {
-		return formulae.ScoreProfNA(true)
-	}
-
 	have := lo.CountBy(comps, func(c sbom.GetComponent) bool {
 		supplier := c.Suppliers()
 		if supplier == nil || supplier.IsAbsent() {
 			return false
 		}
-		// Reject placeholder values
 		name := strings.TrimSpace(supplier.GetName())
 		if strings.EqualFold(name, "NOASSERTION") || strings.EqualFold(name, "NONE") {
 			return false
 		}
-
-		// SPDX 3.0 parser copies originatedBy (manufacturer) to Supplier when
-		// suppliedBy is absent. SEBI requires explicit supplier — reject copies.
 		mfr := c.Manufacturer()
 		if mfr != nil && !mfr.IsAbsent() {
 			if strings.EqualFold(name, strings.TrimSpace(mfr.GetName())) {
-				// Supplier name identical to manufacturer → copied from originator
 				return false
 			}
 		}
-
-		// Name is primary; email is accepted as machine-readable identifier
 		if name != "" {
 			return true
 		}
@@ -86,8 +94,7 @@ func SEBICompSupplier(doc sbom.Document) catalog.ProfFeatScore {
 		}
 		return false
 	})
-
-	return formulae.ScoreProfFull(have, len(comps), false)
+	return sebiComponentScore(have, len(comps), "supplier name")
 }
 
 // SEBIDependencies checks the structural completeness of the dependency graph:
@@ -97,22 +104,19 @@ func SEBIDependencies(doc sbom.Document) catalog.ProfFeatScore {
 	primary := doc.PrimaryComp()
 	if !primary.IsPresent() {
 		return catalog.ProfFeatScore{
-			Score:  0.0,
-			Desc:   "Primary component is missing",
-			Ignore: false,
+			Score: 0.0,
+			Desc:  "Primary component is missing",
 		}
 	}
 
 	rels := doc.GetRelationships()
 	if len(rels) == 0 {
 		return catalog.ProfFeatScore{
-			Score:  0.0,
-			Desc:   "Dependency information is missing",
-			Ignore: false,
+			Score: 0.0,
+			Desc:  "Dependency information is missing",
 		}
 	}
 
-	// Build component map for validation
 	componentMap := make(map[string]sbom.GetComponent)
 	for _, c := range doc.Components() {
 		componentMap[c.GetID()] = c
@@ -122,30 +126,24 @@ func SEBIDependencies(doc sbom.Document) catalog.ProfFeatScore {
 	}
 	componentMap[primary.GetID()] = primary.Component()
 
-	// Validate all relationships reference valid components
 	for _, r := range rels {
 		if r.GetType() == "DESCRIBES" {
 			continue
 		}
 		if _, ok := componentMap[r.GetFrom()]; !ok {
 			return catalog.ProfFeatScore{
-				Score:  0.0,
-				Desc:   "Broken dependency: source ref points to undefined component",
-				Ignore: false,
+				Score: 0.0,
+				Desc:  "Broken dependency: source ref points to undefined component",
 			}
 		}
 		if _, ok := componentMap[r.GetTo()]; !ok {
 			return catalog.ProfFeatScore{
-				Score:  0.0,
-				Desc:   "Broken dependency: target ref points to undefined component",
-				Ignore: false,
+				Score: 0.0,
+				Desc:  "Broken dependency: target ref points to undefined component",
 			}
 		}
 	}
 
-	// Recursive traversal to verify reachability from primary.
-	// A leaf primary (no outgoing DEPENDS_ON/CONTAINS) is valid —
-	// "all its transitive dependencies" is vacuously complete.
 	visited := make(map[string]bool)
 	var dfs func(string)
 	dfs = func(id string) {
@@ -161,8 +159,6 @@ func SEBIDependencies(doc sbom.Document) catalog.ProfFeatScore {
 	}
 	dfs(primary.GetID())
 
-	// Count reachable components (files excluded — they are leaf nodes linked via
-	// non-dependency relationships and should not affect dependency scoring).
 	comps := doc.Components()
 	total := len(comps)
 	if total == 0 {
@@ -170,13 +166,23 @@ func SEBIDependencies(doc sbom.Document) catalog.ProfFeatScore {
 	}
 
 	reachable := 0
+	orphanCount := 0
 	for _, c := range comps {
 		if visited[c.GetID()] {
 			reachable++
+		} else {
+			orphanCount++
 		}
 	}
 
-	return formulae.ScoreProfFull(reachable, total, false)
+	if orphanCount > 0 {
+		return catalog.ProfFeatScore{
+			Score: formulae.PerComponentScore(reachable, total),
+			Desc:  fmt.Sprintf("Dependency graph incomplete: %d orphan component(s) found", orphanCount),
+		}
+	}
+
+	return sebiComponentScore(reachable, total, "dependency relationships")
 }
 
 // SEBICompHash checks that components have a cryptographic hash.
@@ -184,16 +190,10 @@ func SEBIDependencies(doc sbom.Document) catalog.ProfFeatScore {
 // linked via hasDistributionArtifact; for SPDX 2.x and CDX they are on the component.
 func SEBICompHash(doc sbom.Document) catalog.ProfFeatScore {
 	comps := doc.Components()
-	if len(comps) == 0 {
-		return formulae.ScoreProfNA(true)
-	}
-
 	have := lo.CountBy(comps, func(c sbom.GetComponent) bool {
-		// Check 1: direct component checksums (SPDX 2.x, CDX)
 		if common.HasAnyChecksum(c) {
 			return true
 		}
-		// Check 2: distribution artifact hashes (SPDX 3.0)
 		for _, h := range c.DistributionArtifact().GetHashes() {
 			algo := common.NormalizeAlgoName(h.GetAlgo())
 			content := strings.TrimSpace(h.GetContent())
@@ -203,14 +203,13 @@ func SEBICompHash(doc sbom.Document) catalog.ProfFeatScore {
 		}
 		return false
 	})
-
-	return formulae.ScoreProfFull(have, len(comps), false)
+	return sebiComponentScore(have, len(comps), "cryptographic hash")
 }
 
 // SEBIKnownUnknown checks that the SBOM explicitly declares dependency completeness.
 // SEBI requires producers to acknowledge when the dependency graph is incomplete.
 //
-// SPDX 2.x: no native field — completeness is implicit (assumed complete if relationships exist).
+// SPDX 2.x: no native field — marked as ignored.
 // SPDX 3.0: Relationship.completeness field.
 // CycloneDX: compositions[].aggregate field.
 func SEBIKnownUnknown(doc sbom.Document) catalog.ProfFeatScore {
@@ -221,38 +220,49 @@ func SEBIKnownUnknown(doc sbom.Document) catalog.ProfFeatScore {
 	case string(sbom.SBOMSpecCDX):
 		compositions := doc.Composition()
 		if len(compositions) > 0 {
-			// Check if any composition declares completeness (complete, incomplete, or unknown)
 			haveDeclaration := lo.CountBy(compositions, func(comp sbom.GetComposition) bool {
 				agg := strings.TrimSpace(string(comp.Aggregate()))
 				return agg != "" && (agg == "complete" || agg == "incomplete" || agg == "unknown")
 			})
 			if haveDeclaration > 0 {
-				return formulae.ScoreSBOMProfFull("completeness declared", false)
+				return catalog.ProfFeatScore{
+					Score: 10.0,
+					Desc:  "Completeness declaration found in CycloneDX compositions",
+				}
 			}
-			return formulae.ScoreSBOMProfMissingNA("completeness declaration", false)
+			return catalog.ProfFeatScore{
+				Score: 0.0,
+				Desc:  "CycloneDX compositions present but aggregate not declared",
+			}
 		}
-		return formulae.ScoreSBOMProfMissingNA("completeness declaration", false)
+		return catalog.ProfFeatScore{
+			Score: 0.0,
+			Desc:  "no CycloneDX compositions found",
+		}
 
 	case string(sbom.SBOMSpecSPDX):
 		if strings.HasPrefix(ver, "3.") {
-			// SPDX 3.0: check per-Relationship completeness
 			rels := doc.GetRelationships()
 			if len(rels) > 0 {
 				haveDeclaration := lo.CountBy(rels, func(r sbom.GetRelationship) bool {
 					return strings.TrimSpace(r.GetCompleteness()) != ""
 				})
 				if haveDeclaration > 0 {
-					return formulae.ScoreSBOMProfFull("completeness declared", false)
+					return catalog.ProfFeatScore{
+						Score: 10.0,
+						Desc:  "Completeness declaration found in SPDX 3.0 relationships",
+					}
 				}
-				return formulae.ScoreSBOMProfMissingNA("completeness declaration", false)
+				return catalog.ProfFeatScore{
+					Score: 0.0,
+					Desc:  "SPDX 3.0 relationships present but completeness not declared",
+				}
 			}
-			return formulae.ScoreSBOMProfMissingNA("completeness declaration", false)
+			return catalog.ProfFeatScore{
+				Score: 0.0,
+				Desc:  "no SPDX 3.0 relationships found",
+			}
 		}
-		// SPDX 2.x: no native completeness field. There is no standard way for a
-		// producer to declare whether the dependency graph is complete, incomplete,
-		// or unknown. Without an explicit declaration, sbomqs cannot evaluate
-		// honesty about coverage — only structural integrity (see SEBIDependencies).
-		// Therefore this field is ignored for SPDX 2.x.
 		return catalog.ProfFeatScore{
 			Score:  0.0,
 			Desc:   "SPDX 2.x does not provide a standard field for dependency completeness declarations",

@@ -885,7 +885,7 @@ func TestSEBICompSupplier(t *testing.T) {
 		require.NoError(t, err)
 		got := SEBICompSupplier(doc)
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Contains(t, got.Desc, "add to 1 component")
+		assert.Contains(t, got.Desc, "no components declare supplier name")
 	})
 
 	t.Run("spdx23SupplierNoAssertion", func(t *testing.T) {
@@ -945,7 +945,7 @@ func TestSEBICompSupplier(t *testing.T) {
 		require.NoError(t, err)
 		got := SEBICompSupplier(doc)
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Contains(t, got.Desc, "add to 1 component")
+		assert.Contains(t, got.Desc, "no components declare supplier name")
 	})
 
 	t.Run("spdx3SupplierNone", func(t *testing.T) {
@@ -1728,7 +1728,7 @@ func TestSEBIKnownUnknown(t *testing.T) {
 		require.NoError(t, err)
 		got := SEBIKnownUnknown(doc)
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Contains(t, got.Desc, "complete")
+		assert.Contains(t, got.Desc, "Completeness declaration found")
 	})
 
 	t.Run("cdxCompletenessNone", func(t *testing.T) {
@@ -1736,7 +1736,7 @@ func TestSEBIKnownUnknown(t *testing.T) {
 		require.NoError(t, err)
 		got := SEBIKnownUnknown(doc)
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Contains(t, got.Desc, "completeness")
+		assert.Contains(t, got.Desc, "no CycloneDX compositions found")
 	})
 
 	t.Run("spdx23CompletenessImplicit", func(t *testing.T) {
@@ -1762,7 +1762,7 @@ func TestSEBIKnownUnknown(t *testing.T) {
 		require.NoError(t, err)
 		got := SEBIKnownUnknown(doc)
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
-		assert.Contains(t, got.Desc, "complete")
+		assert.Contains(t, got.Desc, "Completeness declaration found")
 	})
 
 	t.Run("spdx3NoAssertion", func(t *testing.T) {
@@ -1770,7 +1770,7 @@ func TestSEBIKnownUnknown(t *testing.T) {
 		require.NoError(t, err)
 		got := SEBIKnownUnknown(doc)
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Contains(t, got.Desc, "completeness")
+		assert.Contains(t, got.Desc, "relationships present but completeness not declared")
 	})
 
 	t.Run("spdx3CompletenessNoRels", func(t *testing.T) {
@@ -1778,7 +1778,7 @@ func TestSEBIKnownUnknown(t *testing.T) {
 		require.NoError(t, err)
 		got := SEBIKnownUnknown(doc)
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
-		assert.Contains(t, got.Desc, "completeness")
+		assert.Contains(t, got.Desc, "no SPDX 3.0 relationships found")
 	})
 }
 
