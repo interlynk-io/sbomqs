@@ -434,6 +434,52 @@ func TestNewSBOMDocumentFromBytes(t *testing.T) {
 	}
 }
 
+func TestCycloneDXSWID(t *testing.T) {
+	tests := []struct {
+		name  string
+		swid  string
+		valid bool
+	}{
+		{"valid SWID", `{"tagId":"example.swid","name":"Example component"}`, true},
+		{"missing tag ID", `{"name":"Example component"}`, false},
+		{"empty tag ID", `{"tagId":"","name":"Example component"}`, false},
+		{"whitespace-only tag ID", `{"tagId":" \t","name":"Example component"}`, false},
+		{"missing name", `{"tagId":"example.swid"}`, false},
+		{"empty name", `{"tagId":"example.swid","name":""}`, false},
+		{"whitespace-only name", `{"tagId":"example.swid","name":" \t"}`, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			input := fmt.Sprintf(`{
+				"bomFormat": "CycloneDX",
+				"specVersion": "1.6",
+				"version": 1,
+				"components": [{
+					"type": "library",
+					"bom-ref": "example",
+					"name": "Example component",
+					"version": "1.0.0",
+					"swid": %s
+				}]
+			}`, tt.swid)
+			doc, err := NewSBOMDocumentFromBytes(context.Background(), []byte(input), Signature{})
+			require.NoError(t, err)
+			components := doc.Components()
+			require.Len(t, components, 1)
+
+			ids := components[0].Swids()
+			if !tt.valid {
+				assert.Empty(t, ids)
+				return
+			}
+			require.Len(t, ids, 1)
+			assert.Equal(t, "example.swid", ids[0].GetTagID())
+			assert.Equal(t, "Example component", ids[0].GetName())
+		})
+	}
+}
+
 // TestSPDX3DocumentParsing tests comprehensive SPDX 3.0 document parsing
 func TestSPDX3DocumentParsing(t *testing.T) {
 	ctx := context.Background()

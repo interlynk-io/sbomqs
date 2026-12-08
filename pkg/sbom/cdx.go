@@ -623,7 +623,7 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 
 	if cdxc.SWID != nil {
 		nswid := swid.NewSWID(cdxc.SWID.TagID, cdxc.SWID.Name)
-		if nswid.Valid() {
+		if nswid.Valid() && strings.TrimSpace(cdxc.SWID.TagID) != "" && strings.TrimSpace(cdxc.SWID.Name) != "" {
 			nc.Swid = []swid.SWID{nswid}
 		} else {
 			c.addToLogs(fmt.Sprintf("cdx base doc component %s at index %d invalid swid found", cdxc.Name, -1))
