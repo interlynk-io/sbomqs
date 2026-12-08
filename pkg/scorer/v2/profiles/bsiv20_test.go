@@ -81,7 +81,7 @@ var cdxCompWithBSIExecutableFileProperties = []byte(`
       "properties": [
         {
           "name": "bsi:component:executable",
-          "value": "Bar"
+          "value": "executable"
         }
       ]
     }
@@ -103,7 +103,7 @@ var cdxCompWithBSIArchiveFileProperties = []byte(`
       "properties": [
         {
           "name": "bsi:component:archive",
-          "value": "Bar"
+          "value": "archive"
         }
       ]
     }
@@ -125,7 +125,7 @@ var cdxCompWithBSIStructuredFileProperties = []byte(`
       "properties": [
         {
           "name": "bsi:component:structured",
-          "value": "Bar"
+          "value": "structured"
         }
       ]
     }
