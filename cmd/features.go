@@ -109,6 +109,9 @@ func printFeaturesHuman(sections []ProfileSection, profile string) {
 		for _, f := range section.Features {
 			fmt.Printf("  - %-35s %s\n", f.Name, f.Description)
 		}
+		if section.Note != "" {
+			fmt.Printf("\n  Note: %s\n", section.Note)
+		}
 		fmt.Println()
 	}
 }
