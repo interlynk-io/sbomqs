@@ -3302,6 +3302,53 @@ var spdx3TwoCompsPositiveNegative = []byte(`
 }
 `)
 
+func TestBSIV21CycloneDXFilePropertyCounts(t *testing.T) {
+	doc, err := sbom.NewSBOMDocumentFromBytes(context.Background(), []byte(`{
+		"bomFormat": "CycloneDX",
+		"specVersion": "1.6",
+		"version": 1,
+		"components": [
+			{"type": "file", "name": "positive", "properties": [
+				{"name": "bsi:component:executable", "value": "executable"},
+				{"name": "bsi:component:archive", "value": "archive"},
+				{"name": "bsi:component:structured", "value": "structured"}
+			]},
+			{"type": "file", "name": "negative", "properties": [
+				{"name": "bsi:component:executable", "value": "non-executable"},
+				{"name": "bsi:component:archive", "value": "no archive"},
+				{"name": "bsi:component:structured", "value": "unstructured"}
+			]},
+			{"type": "file", "name": "malformed", "properties": [
+				{"name": "bsi:component:executable", "value": "true"},
+				{"name": "bsi:component:archive", "value": "no-archive"},
+				{"name": "bsi:component:structured", "value": ""}
+			]},
+			{"type": "file", "name": "duplicate", "properties": [
+				{"name": "bsi:component:executable", "value": "executable"},
+				{"name": "bsi:component:executable", "value": "non-executable"},
+				{"name": "bsi:component:archive", "value": "archive"},
+				{"name": "bsi:component:archive", "value": "archive"},
+				{"name": "bsi:component:structured", "value": ""},
+				{"name": "bsi:component:structured", "value": "structured"}
+			]},
+			{"type": "file", "name": "missing"}
+		]
+	}`), sbom.Signature{})
+	require.NoError(t, err)
+
+	executable := BSIV21CompExecutableProperty(doc)
+	assert.Equal(t, 4.0, executable.Score)
+	assert.Equal(t, "2/5: 1 executable, 1 non-executable", executable.Desc)
+
+	archive := BSIV21CompArchiveProperty(doc)
+	assert.Equal(t, 4.0, archive.Score)
+	assert.Equal(t, "2/5: 1 archive, 1 no-archive", archive.Desc)
+
+	structured := BSIV21CompStructuredProperty(doc)
+	assert.Equal(t, 4.0, structured.Score)
+	assert.Equal(t, "2/5: 1 structured, 1 unstructured", structured.Desc)
+}
+
 // ===========================================================================
 // TestBSIV21CompExecutableProperty
 // ===========================================================================
