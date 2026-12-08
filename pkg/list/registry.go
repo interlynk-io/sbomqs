@@ -40,6 +40,9 @@ const ProfileNTIA = "ntia"
 // ProfileNTIA2021 is the profile key for NTIA Minimum Elements (2021).
 const ProfileNTIA2021 = "ntia-2021"
 
+// ProfileSEBI is the profile key for SEBI CSCRF.
+const ProfileSEBI = "sebi-cscrf"
+
 // fsctCompExtractors maps FSCT feature keys to per-component extractors.
 // Features without the standard comp_/sbom_ prefix are routed via profile-aware dispatch.
 var fsctCompExtractors = map[string]extractors.CompExtractor{
@@ -476,6 +479,21 @@ var interlynkDocExtractors = map[string]extractors.DocExtractor{
 	"sbom_spec_version":  extractors.InterlynkSBOMSpecVersion,
 	"sbom_file_format":   extractors.InterlynkSBOMFileFormat,
 	"sbom_schema_valid":  extractors.InterlynkSBOMSchemaValid,
+}
+
+// sebiCompExtractors maps SEBI CSCRF feature keys to per-component extractors.
+var sebiCompExtractors = map[string]extractors.CompExtractor{
+	"comp_license":       extractors.SEBICompLicense,
+	"comp_supplier":      extractors.SEBICompSupplier,
+	"comp_hash":          extractors.SEBICompHash,
+	"comp_dependencies":  extractors.SEBICompDependencies,
+	"comp_known_unknown": extractors.SEBICompKnownUnknown,
+}
+
+// LookupSEBICompExtractor returns the SEBI per-component extractor for the given feature key.
+func LookupSEBICompExtractor(feature string) (extractors.CompExtractor, bool) {
+	e, ok := sebiCompExtractors[feature]
+	return e, ok
 }
 
 // IsKnownFeature reports whether key is a recognised generic feature name or alias.

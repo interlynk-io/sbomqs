@@ -78,6 +78,8 @@ func ComplianceRun(ctx context.Context, ep *Params) error {
 		reportType = "OCT"
 	case ep.Fsct:
 		reportType = "FSCT"
+	case ep.Sebi:
+		reportType = "SEBI"
 	case ep.Cisa2026:
 		reportType = "NTIA"
 	case ep.Ntia:

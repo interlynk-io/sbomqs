@@ -398,6 +398,8 @@ func profileCompFeatureLookup(feature, profile string) (interface{}, bool) {
 	switch profile {
 	case ProfileFSCT:
 		return LookupFSCTCompExtractor(feature)
+	case ProfileSEBI:
+		return LookupSEBICompExtractor(feature)
 	}
 	return nil, false
 }
@@ -451,6 +453,12 @@ func evaluateFeaturePerComponent(feature, profile string, comp sbom.GetComponent
 
 	if profile == ProfileInterlynk {
 		if ext, ok := LookupInterlynkCompExtractor(feature); ok {
+			return ext(doc, comp)
+		}
+	}
+
+	if profile == ProfileSEBI {
+		if ext, ok := LookupSEBICompExtractor(feature); ok {
 			return ext(doc, comp)
 		}
 	}
