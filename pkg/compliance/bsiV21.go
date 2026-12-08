@@ -522,9 +522,9 @@ func bsiV21ComponentDeployableHash(component sbom.GetComponent) *db.Record {
 		t := er.GetRefType()
 		if t == "distribution" || t == "distribution-intake" {
 			for _, h := range er.GetRefHashes() {
-				content := strings.TrimSpace(h.GetContent())
+				content := h.GetContent()
 				algo := strings.ToUpper(strings.ReplaceAll(h.GetAlgo(), "-", ""))
-				if content != "" && algo == "SHA512" {
+				if algo == "SHA512" && sbom.IsSHA512Digest(content) {
 					return db.NewRecordStmt(COMP_DEPLOYABLE_HASH, id, algo+": "+content, 10.0, "")
 				}
 			}
@@ -533,9 +533,9 @@ func bsiV21ComponentDeployableHash(component sbom.GetComponent) *db.Record {
 
 	// Check 2: distribution artifact hash (SPDX 3.0)
 	for _, h := range component.DistributionArtifact().GetHashes() {
-		content := strings.TrimSpace(h.GetContent())
+		content := h.GetContent()
 		algo := strings.ToUpper(strings.ReplaceAll(h.GetAlgo(), "-", ""))
-		if content != "" && algo == "SHA512" {
+		if algo == "SHA512" && sbom.IsSHA512Digest(content) {
 			return db.NewRecordStmt(COMP_DEPLOYABLE_HASH, id, algo+": "+content, 10.0, "")
 		}
 	}

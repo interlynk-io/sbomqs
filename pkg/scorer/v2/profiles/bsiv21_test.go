@@ -16,6 +16,8 @@ package profiles
 
 import (
 	"context"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
@@ -2583,6 +2585,46 @@ var spdx3CompWithDeployableHashMD5Only = []byte(`
 
 func TestBSIV21CompDeployableHash(t *testing.T) {
 	ctx := context.Background()
+
+	t.Run("cycloneDXValidAndMalformedDigests", func(t *testing.T) {
+		validDigest := strings.Repeat("aB", 64)
+		shortDigest := strings.Repeat("a", 64)
+		nonHexDigest := strings.Repeat("g", 128)
+		raw := fmt.Sprintf(`{
+			"bomFormat": "CycloneDX",
+			"specVersion": "1.6",
+			"version": 1,
+			"components": [
+				{"type": "file", "name": "file-a", "externalReferences": [
+					{"type": "distribution", "url": "https://example.com/a", "hashes": [
+						{"alg": "SHA-512", "content": %q},
+						{"alg": "SHA-512", "content": %q}
+					]}
+				]},
+				{"type": "file", "name": "file-b", "externalReferences": [
+					{"type": "distribution-intake", "url": "https://example.com/b", "hashes": [
+						{"alg": "SHA-512", "content": %q}
+					]}
+				]},
+				{"type": "file", "name": "file-c", "externalReferences": [
+					{"type": "distribution", "url": "https://example.com/c", "hashes": [
+						{"alg": "SHA-512", "content": %q}
+					]}
+				]},
+				{"type": "file", "name": "file-d", "externalReferences": [
+					{"type": "distribution-intake", "url": "https://example.com/d", "hashes": [
+						{"alg": "SHA-512", "content": %q}
+					]}
+				]}
+			]
+		}`, shortDigest, validDigest, validDigest, shortDigest, nonHexDigest)
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, []byte(raw), sbom.Signature{})
+		require.NoError(t, err)
+
+		got := BSIV21CompDeployableHash(doc)
+		assert.Equal(t, 5.0, got.Score)
+		assert.Equal(t, "2/4 components declare deployable component hash", got.Desc)
+	})
 
 	// SPDX 3.0: distribution artifact file with SHA-512 hash → score 10.0
 	t.Run("spdx3CompWithDeployableHash", func(t *testing.T) {
