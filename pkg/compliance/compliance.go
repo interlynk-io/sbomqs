@@ -49,6 +49,8 @@ const (
 	FSCT_V3 = "FSCT"
 	// NTIA_2026_REPORT represents the NTIA Minimum Elements (2026) compliance framework.
 	NTIA_2026_REPORT = "NTIA"
+	// SEBI_REPORT represents the SEBI Cyber Security and Cyber Resilience Framework.
+	SEBI_REPORT = "SEBI"
 )
 
 func validReportTypes() map[string]bool {
@@ -60,6 +62,7 @@ func validReportTypes() map[string]bool {
 		OCT_TELCO:        true,
 		FSCT_V3:          true,
 		NTIA_2026_REPORT: true,
+		SEBI_REPORT:      true,
 	}
 }
 
@@ -141,6 +144,10 @@ func ComplianceResult(ctx context.Context, doc sbom.Document, reportType, fileNa
 	case reportType == NTIA_2026_REPORT:
 		log.Debug("Running NTIA 2026 compliance report")
 		ntia2026Result(ctx, doc, fileName, outFormat, coloredOutput)
+
+	case reportType == SEBI_REPORT:
+		log.Debug("Running SEBI CSCRF compliance report")
+		sebiResult(ctx, doc, fileName, outFormat, coloredOutput)
 
 	default:
 		log.Warn("No compliance report generated",
