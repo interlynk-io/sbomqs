@@ -1,0 +1,104 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://example.org/SPDXRef-DOCUMENT",
+      "name": "sebi-originator-only",
+      "creationInfo": "_:creationinfo",
+      "element": [
+        "https://example.org/SPDXRef-Primary",
+        "_:originator1"
+      ],
+      "profileConformance": [
+        "core",
+        "software"
+      ]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-01T00:00:00Z",
+      "createdBy": [
+        "_:author"
+      ]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "Organization",
+      "@id": "_:originator1",
+      "name": "Original Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.org/SPDXRef-Primary",
+      "name": "my-application",
+      "software_packageVersion": "1.0.0",
+      "originatedBy": [
+        "_:originator1"
+      ]
+    },
+    {
+      "type": "software_File",
+      "spdxId": "https://example.org/SPDXRef-File-Primary",
+      "name": "my-app.jar",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://example.org/SPDXRef-License-MIT",
+      "simplelicensing_licenseExpression": "MIT",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-DOCUMENT",
+      "to": [
+        "https://example.org/SPDXRef-Primary"
+      ],
+      "relationshipType": "describes",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-Primary",
+      "to": [
+        "https://example.org/SPDXRef-File-Primary"
+      ],
+      "relationshipType": "hasDistributionArtifact",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-Primary",
+      "to": [
+        "https://example.org/SPDXRef-License-MIT"
+      ],
+      "relationshipType": "hasConcludedLicense",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-Primary",
+      "to": [
+        "https://example.org/SPDXRef-Primary"
+      ],
+      "relationshipType": "dependsOn",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo"
+    }
+  ]
+}

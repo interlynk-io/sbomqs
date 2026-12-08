@@ -1,0 +1,35 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:sebi-missing-hash",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "primary",
+      "name": "my-application",
+      "version": "1.0.0",
+      "supplier": {"name": "Acme Corp"},
+      "licenses": [{"license": {"id": "MIT"}}]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "dep",
+      "name": "my-library",
+      "version": "2.0.0",
+      "supplier": {"name": "Library Vendor"},
+      "licenses": [{"license": {"id": "Apache-2.0"}}]
+    }
+  ],
+  "dependencies": [
+    {"ref": "primary", "dependsOn": ["dep"]}
+  ],
+  "compositions": [
+    {
+      "assembly": ["primary", "dep"],
+      "aggregate": "complete"
+    }
+  ]
+}
