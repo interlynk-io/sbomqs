@@ -59,6 +59,7 @@ type CdxDoc struct {
 	CdxAuthors       []GetAuthor
 	CdxTools         []GetTool
 	Relationships    []GetRelationship
+	dependencyRefs   map[string]struct{}
 	logs             []string
 	Lifecycle        []string
 	CdxSupplier      GetSupplier
@@ -143,6 +144,12 @@ func (c CdxDoc) Tools() []GetTool {
 
 func (c CdxDoc) GetRelationships() []GetRelationship {
 	return c.Relationships
+}
+
+// HasDependencyRecord reports whether the BOM explicitly lists a dependency record for bomRef.
+func (c CdxDoc) HasDependencyRecord(bomRef string) bool {
+	_, declared := c.dependencyRefs[bomRef]
+	return declared
 }
 
 func (c CdxDoc) GetOutgoingRelations(compID string) []GetRelationship {
@@ -1076,9 +1083,14 @@ func (c *CdxDoc) parsePrimaryComponent() {
 
 func (c *CdxDoc) parseDependencies() {
 	c.Relationships = []GetRelationship{}
+	dependencies := lo.FromPtr(c.doc.Dependencies)
+	c.dependencyRefs = make(map[string]struct{}, len(dependencies))
 
-	for _, d := range lo.FromPtr(c.doc.Dependencies) {
+	for _, d := range dependencies {
 		from := d.Ref
+		if from != "" {
+			c.dependencyRefs[from] = struct{}{}
+		}
 		for _, to := range lo.FromPtr(d.Dependencies) {
 			rel := Relationship{
 				From: from,

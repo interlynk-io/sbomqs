@@ -632,7 +632,7 @@ var FeatureRegistry = []Feature{
 	{Name: "comp_external_refs", Category: "Component", Description: "All external references (type: locator)"},
 
 	// == Component: Structure & Relationships ==
-	{Name: "comp_depth", Category: "Component", Description: "Direct dependency names, or 'leaf component' if none"},
+	{Name: "comp_depth", Category: "Component", Description: "Direct dependency names or 'leaf component' for known leaves"},
 	{Name: "comp_dependencies", Category: "Component", Description: "Component dependency declarations"},
 
 	// == Component: Integrity & Checksums ==
@@ -710,7 +710,7 @@ var ProfileSections = []ProfileSection{
 			{Name: "comp_author", Description: "Component authors (name, email)"},
 			{Name: "comp_external_refs", Description: "All external references (type: locator)"},
 			{Name: "comp_all_licenses", Description: "All licenses: concluded and declared, labeled by type"},
-			{Name: "comp_depth", Description: "Direct dependencies by name, or 'leaf component' if none"},
+			{Name: "comp_depth", Description: "Direct dependency names or 'leaf component' for known leaves"},
 			{Name: "comp_uniq_ids", Description: "All unique identifiers: PURL, CPE, SWHID, SWID, OmniBOR"},
 			{Name: "comp_purl", Description: "Component PURL"},
 			{Name: "comp_cpe", Description: "Component CPE"},
