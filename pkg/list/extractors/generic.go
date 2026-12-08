@@ -77,30 +77,27 @@ func GenericCompAllLicenses(_ sbom.Document, comp sbom.GetComponent) (bool, stri
 }
 
 // GenericCompDepth shows the direct dependencies of a component by name.
-// If the component is present in the dependency graph but has no outgoing
-// edges it is reported as "leaf component". Components absent from the
-// graph entirely are reported as "not in dependency graph".
+// CycloneDX uses an explicit empty dependency record to declare a leaf.
 func GenericCompDepth(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	outgoing := doc.GetOutgoingRelations(comp.GetID())
+	id := comp.GetID()
+	outgoing := doc.GetOutgoingRelations(id)
 	count := len(outgoing)
 
-	// A component is "in the graph" if it has outgoing deps OR appears as
-	// a target of any other component's relationship.
-	inGraph := count > 0
-	if !inGraph {
+	if count == 0 {
+		if records, ok := doc.(interface{ HasDependencyRecord(string) bool }); ok {
+			if records.HasDependencyRecord(id) {
+				return true, "leaf component", nil
+			}
+			return false, "dependencies unknown (no dependency record)", nil
+		}
+
+		// In formats without explicit dependency records, retain the edge-based check.
 		for _, r := range doc.GetRelationships() {
-			if r.GetTo() == comp.GetID() {
-				inGraph = true
-				break
+			if r.GetTo() == id {
+				return true, "leaf component", nil
 			}
 		}
-	}
-
-	if !inGraph {
 		return false, "not in dependency graph", nil
-	}
-	if count == 0 {
-		return true, "leaf component", nil
 	}
 
 	// Build an ID→name lookup so we can show human-readable names.
