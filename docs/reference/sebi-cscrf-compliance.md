@@ -246,6 +246,6 @@ The SEBI CSCRF profile in `sbomqs` uses a simple proportional scoring model:
 
 ## References
 
-- SEBI CSCRF Framework (2024): *Cyber Security and Cyber Resilience Framework* for Stock Exchanges, Clearing Corporations, and Depositories
+- [SEBI CSCRF Framework (2024): *Cyber Security and Cyber Resilience Framework* for Stock Exchanges, Clearing Corporations, and Depositories](../../specs/SEBI-CSCRF-India-2024.pdf) — Official SEBI circular
 - SPDX Specification: https://spdx.dev/specifications/
 - CycloneDX Specification: https://cyclonedx.org/specification/

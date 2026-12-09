@@ -585,6 +585,9 @@ sbomqs compliance --bsi-v2 my-app.cdx.json
 
 # Check FSCT compliance
 sbomqs compliance --fsct my-app.spdx.json
+
+# Check SEBI CSCRF compliance
+sbomqs compliance --sebi my-app.spdx.json
 ```
 
 ### Score Specific Features
@@ -600,6 +603,9 @@ sbomqs score my-app.cdx.json --profile bsi --feature sbom_spec_version,sbom_crea
 
 # Score multiple NTIA features
 sbomqs score my-app.spdx.json --profile ntia --feature comp_supplier,comp_name,comp_version,comp_uniq_id,comp_dependencies,sbom_relationships,sbom_timestamp
+
+# Score SEBI CSCRF features
+sbomqs score my-app.spdx.json --profile sebi-cscrf --feature comp_license,comp_supplier,comp_dependencies,comp_hash,comp_known_unknown
 
 # Score comprehensive features (default Interlynk profile)
 sbomqs score my-app.spdx.json --feature comp_with_name,comp_with_version
@@ -676,4 +682,5 @@ sbomqs score app-fixed.spdx.json
 - **[Command Reference](./commands/)** - Detailed documentation for all commands
 - **[Customization Guide](./guides/customization.md)** - Create organization-specific profiles
 - **[Integration Guide](./guides/integrations.md)** - CI/CD and tool integrations
-- **[Compliance Standards](./reference/compliance-standards.md)** - Detailed compliance mappings
+- **[Compliance Standards](./reference/compliance-standards.md)** - Detailed compliance mappings for all supported standards
+- **[SEBI CSCRF Compliance Reference](./reference/sebi-cscrf-compliance.md)** - SEBI field mappings and scoring logic

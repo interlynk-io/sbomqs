@@ -52,7 +52,7 @@ sbomqs score [flags] <SBOM file(s)>
 - `--category, -c <category>`: Score only specific categories (comma-separated)
 - `--feature, -f <features>`: Score only specific features (comma-separated)
 - `--configpath <path>`: Use custom scoring configuration file. See [Weightage Scoring Guide](../guides/weightage-scoring.md) for details on creating custom weight configurations.
-- `--profile <profiles>`: Apply specific compliance profiles (comma-separated: 'ntia', 'bsi', 'bsi-v1.1', 'bsi-v2.0', 'bsi-v2.1', 'oct', 'interlynk')
+- `--profile <profiles>`: Apply specific compliance profiles (comma-separated: 'ntia', 'bsi', 'bsi-v1.1', 'bsi-v2.0', 'bsi-v2.1', 'oct', 'sebi', 'sebi-cscrf', 'interlynk')
 - `--legacy, -e`: Use legacy scoring mode (prior to sbomqs version 2.0)
 
 ### Other Flags
@@ -125,6 +125,7 @@ These flags are deprecated but still available for backward compatibility:
 - `bsi-v2.0`: BSI TR-03183-2 v2.0 specific
 - `bsi-v2.1`: BSI TR-03183-2 v2.1 specific
 - `oct`: OpenChain Telco compliance
+- `sebi` or `sebi-cscrf`: SEBI Cyber Security and Cyber Resilience Framework compliance
 - `interlynk`: Interlynk comprehensive quality profile
 
 ## Examples
@@ -315,6 +316,7 @@ Each profile has its own set of feature keys:
 | **bsi** (v2.1) | `sbom_spec_version`, `sbom_creator`, `sbom_timestamp`, `sbom_uri`, `comp_creator`, `comp_name`, `comp_version`, `comp_filename`, `comp_depth`, `comp_distribution_license`, `comp_deployable_hash`, `comp_executable_prop`, `comp_archive_prop`, `comp_structured_prop`, `comp_source_code_url`, `comp_download_url`, `comp_other_identifiers`, `comp_original_licenses`, `comp_effective_license`, `comp_source_hash`, `comp_security_txt_url` |
 | **oct-v1.1** | `sbom_spec`, `sbom_spec_version`, `sbom_data_license`, `sbom_identifier`, `sbom_name`, `sbom_namespace`, `sbom_creator`, `sbom_timestamp`, `sbom_creator_comment`, `comp_name`, `comp_identifier`, `comp_version`, `comp_supplier`, `comp_download_location`, `comp_license_concluded`, `comp_license_declared`, `comp_copyright`, `sbom_relationships` |
 | **fsct** | `sbom_provenance`, `sbom_primary_component`, `comp_identity`, `supplier_attribution`, `comp_unique_id`, `artifact_integrity`, `relationships_coverage`, `license_coverage`, `copyright_coverage` |
+| **sebi** (v1.0) | `comp_license`, `comp_supplier`, `comp_dependencies`, `comp_hash`, `comp_known_unknown` |
 
 **Error Messages:**
 If you try to use a feature that doesn't belong to the specified profile, you'll get a helpful error message:
@@ -730,3 +732,8 @@ sbomqs score large-sbom.json --json | jq '.files[0].avg_score'
 - [`list`](./list.md) - Analyze specific SBOM features
 - [`share`](./share.md) - Generate shareable score reports
 - [`generate`](./generate.md) - Create custom scoring profiles
+
+## References
+
+- [Compliance Standards](../reference/compliance-standards.md) — Mapping of all supported standards to SBOM format fields
+- [SEBI CSCRF Compliance Reference](../reference/sebi-cscrf-compliance.md) — Detailed SEBI field mappings and scoring logic
