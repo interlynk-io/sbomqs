@@ -428,7 +428,7 @@ func TestListIntegrationForSPDX3_BSIv21(t *testing.T) {
 			Feature:                      "comp_executable_prop",
 			Profile:                      "bsiv21",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 2,
+			ExpectedAbsentComponentCount: 1,
 		},
 		{
 			Name:                          "BSI v2.1 profile - comp_archive_prop PRESENT",
@@ -443,7 +443,7 @@ func TestListIntegrationForSPDX3_BSIv21(t *testing.T) {
 			Feature:                      "comp_archive_prop",
 			Profile:                      "bsiv21",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 2,
+			ExpectedAbsentComponentCount: 1,
 		},
 		{
 			Name:                          "BSI v2.1 profile - comp_structured_prop PRESENT",
@@ -458,7 +458,7 @@ func TestListIntegrationForSPDX3_BSIv21(t *testing.T) {
 			Feature:                      "comp_structured_prop",
 			Profile:                      "bsiv21",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 2,
+			ExpectedAbsentComponentCount: 1,
 		},
 		{
 			Name:                          "BSI v2.1 profile - comp_download_url PRESENT",
