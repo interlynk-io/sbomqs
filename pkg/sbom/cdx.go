@@ -608,6 +608,7 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 	nc := NewComponent()
 	nc.Version = cdxc.Version
 	nc.Name = cdxc.Name
+	nc.Description = cdxc.Description
 	nc.Purpose = string(cdxc.Type)
 	nc.isReqFieldsPresent = c.pkgRequiredFields(cdxc)
 	nc.CopyRight = cdxc.Copyright
