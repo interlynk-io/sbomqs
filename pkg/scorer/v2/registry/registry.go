@@ -205,6 +205,38 @@ var SEBIKeyToEvaluatingFunction = map[string]catalog.ProfFeatEval{
 	"sbom_error_handling":   profiles.SEBIErrorHandling,
 }
 
+var CERTINKeyToEvaluatingFunction = map[string]catalog.ProfFeatEval{
+	// Scored fields
+	"comp_name":              profiles.CertInCompName,
+	"comp_version":           profiles.CertInCompVersion,
+	"comp_description":       profiles.CertInCompDescription,
+	"comp_supplier":          profiles.CertInCompSupplier,
+	"comp_license":           profiles.CertInCompLicense,
+	"comp_dependencies":      profiles.CertInCompDependencies,
+	"comp_known_unknown":     profiles.CertInKnownUnknown,
+	"comp_hash":              profiles.CertInCompHash,
+	"sbom_author":            profiles.CertInSBOMAuthor,
+	"sbom_timestamp":         profiles.CertInSBOMTimestamp,
+	"comp_executable_prop":   profiles.CertInCompExecutableProp,
+	"comp_archive_prop":      profiles.CertInCompArchiveProp,
+	"comp_structured_prop":   profiles.CertInCompStructuredProp,
+	"comp_uniq_id":           profiles.CertInCompUniqueID,
+	// Ignored fields
+	"comp_origin":            profiles.CertInCompOrigin,
+	"comp_vulnerabilities":   profiles.CertInCompVulnerabilities,
+	"comp_patch_status":      profiles.CertInCompPatchStatus,
+	"comp_release_date":      profiles.CertInCompReleaseDate,
+	"comp_eol_date":          profiles.CertInCompEOLDate,
+	"comp_criticality":       profiles.CertInCompCriticality,
+	"comp_usage_restrictions": profiles.CertInCompUsageRestrictions,
+	"comp_comments":          profiles.CertInCompComments,
+	"sbom_frequency":         profiles.CertInFrequency,
+	"sbom_depth":             profiles.CertInDepth,
+	"sbom_distribution":      profiles.CertInDistributionDelivery,
+	"sbom_access_control":    profiles.CertInAccessControl,
+	"sbom_accommodation":     profiles.CertInAccommodationMistakes,
+}
+
 var OCTV11KeyToEvaluatingFunction = map[string]catalog.ProfFeatEval{
 	"sbom_spec":              profiles.OCTV11SBOMSpec,
 	"sbom_spec_version":      profiles.OCTV11SBOMSpecVersion,
@@ -290,6 +322,18 @@ var ProfileSpecificFeatures = map[string][]string{
 		"comp_license", "comp_supplier", "comp_dependencies", "comp_hash",
 		"comp_known_unknown", "comp_encryption", "sbom_update_frequency",
 		"sbom_access_control", "sbom_error_handling",
+	},
+	"cert-in": {
+		// Scored fields
+		"comp_name", "comp_version", "comp_description", "comp_supplier",
+		"comp_license", "comp_dependencies", "comp_known_unknown", "comp_hash",
+		"sbom_author", "sbom_timestamp", "comp_executable_prop", "comp_archive_prop",
+		"comp_structured_prop", "comp_uniq_id",
+		// Ignored fields
+		"comp_origin", "comp_vulnerabilities", "comp_patch_status", "comp_release_date",
+		"comp_eol_date", "comp_criticality", "comp_usage_restrictions", "comp_comments",
+		"sbom_frequency", "sbom_depth", "sbom_distribution", "sbom_access_control",
+		"sbom_accommodation",
 	},
 }
 
@@ -450,6 +494,7 @@ const (
 	ProfileInterlynk catalog.ProfileKey = "interlynk"
 	ProfileFSCT      catalog.ProfileKey = "fsct"
 	ProfileSEBI      catalog.ProfileKey = "sebi-cscrf"
+	ProfileCERTIN    catalog.ProfileKey = "cert-in"
 )
 
 var profileAliases = map[string]catalog.ProfileKey{
@@ -505,6 +550,12 @@ var profileAliases = map[string]catalog.ProfileKey{
 	"SEBI":                  ProfileSEBI,
 	"sebi-cscrf":            ProfileSEBI,
 	"SEBI-CSCRF":            ProfileSEBI,
+	"cert-in":               ProfileCERTIN,
+	"certin":                ProfileCERTIN,
+	"cert":                  ProfileCERTIN,
+	"CERT-IN":               ProfileCERTIN,
+	"CERTIN":                ProfileCERTIN,
+	"CERT":                  ProfileCERTIN,
 }
 
 // Returns an error on serious IO / decode failures only.
@@ -926,6 +977,9 @@ func getProfileDisplayName(profile string) string {
 	case "interlynk":
 		return "Interlynk Comprehensive"
 
+	case "cert-in", "certin", "cert", "CERT-IN", "CERTIN", "CERT":
+		return "CERT-In Technical Guidelines v2.0"
+
 	default:
 		return profile
 	}
@@ -987,6 +1041,9 @@ func filterProfiles(ctx context.Context, profiles []string) ([]catalog.ProfSpec,
 
 		case string(ProfileSEBI), "sebi":
 			finalProfiles = append(finalProfiles, profileSEBISpec)
+
+		case string(ProfileCERTIN), "certin", "cert", "CERT-IN", "CERTIN", "CERT":
+			finalProfiles = append(finalProfiles, profileCERTINSpec)
 
 		default:
 			unknown = append(unknown, profile)
@@ -1136,6 +1193,7 @@ var defaultProfiles = []catalog.ProfSpec{
 	profileBSI11Spec,
 	profileOCTV11Spec,
 	profileSEBISpec,
+	profileCERTINSpec,
 }
 
 var profileInterlynkSpec = catalog.ProfSpec{
@@ -1434,6 +1492,44 @@ var profileSEBISpec = catalog.ProfSpec{
 	},
 }
 
+var profileCERTINSpec = catalog.ProfSpec{
+	Key:         ProfileCERTIN,
+	Name:        "CERT-In Technical Guidelines v2.0",
+	Description: "Indian Computer Emergency Response Team (CERT-In) Technical Guidelines on SBOM, Version 2.0 (09.07.2025)",
+	Features: []catalog.ProfFeatSpec{
+		// §4.2 Scored fields (14)
+		{Key: "comp_name", Name: "Component Name", Required: true, Description: "Name of each component", Evaluate: profiles.CertInCompName},
+		{Key: "comp_version", Name: "Component Version", Required: true, Description: "Version of each component", Evaluate: profiles.CertInCompVersion},
+		{Key: "comp_description", Name: "Component Description", Required: true, Description: "Description or summary of each component", Evaluate: profiles.CertInCompDescription},
+		{Key: "comp_supplier", Name: "Component Supplier", Required: true, Description: "Supplier of each component (name or email)", Evaluate: profiles.CertInCompSupplier},
+		{Key: "comp_license", Name: "Component License", Required: true, Description: "License information (concluded or declared)", Evaluate: profiles.CertInCompLicense},
+		{Key: "comp_dependencies", Name: "Component Dependencies", Required: true, Description: "Dependency relationships and graph completeness", Evaluate: profiles.CertInCompDependencies},
+		{Key: "comp_known_unknown", Name: "Known Unknown", Required: true, Description: "Explicit dependency completeness declaration", Evaluate: profiles.CertInKnownUnknown},
+		{Key: "comp_hash", Name: "Checksums or Hashes", Required: true, Description: "Cryptographic hash of components", Evaluate: profiles.CertInCompHash},
+		{Key: "sbom_author", Name: "Author of SBOM Data", Required: true, Description: "SBOM author (tool, person, or organization)", Evaluate: profiles.CertInSBOMAuthor},
+		{Key: "sbom_timestamp", Name: "Timestamp", Required: true, Description: "SBOM creation timestamp", Evaluate: profiles.CertInSBOMTimestamp},
+		{Key: "comp_executable_prop", Name: "Executable Property", Required: true, Description: "Whether component is executable or not (logical components exempt)", Evaluate: profiles.CertInCompExecutableProp},
+		{Key: "comp_archive_prop", Name: "Archive Property", Required: true, Description: "Whether component is an archive or not (logical components exempt)", Evaluate: profiles.CertInCompArchiveProp},
+		{Key: "comp_structured_prop", Name: "Structured Property", Required: true, Description: "Whether component is structured or unstructured (logical components exempt)", Evaluate: profiles.CertInCompStructuredProp},
+		{Key: "comp_uniq_id", Name: "Unique Identifier", Required: true, Description: "PURL, CPE, or SPDX ID for each component", Evaluate: profiles.CertInCompUniqueID},
+
+		// §4.2 Ignored fields (13) — Evaluate functions return Ignore:true in score
+		{Key: "comp_origin", Name: "Component Origin", Required: true, Description: "Origin of component (proprietary/open-source/third-party)", Evaluate: profiles.CertInCompOrigin},
+		{Key: "comp_vulnerabilities", Name: "Vulnerabilities", Required: true, Description: "Known vulnerabilities (requires external CVE/VEX lookup)", Evaluate: profiles.CertInCompVulnerabilities},
+		{Key: "comp_patch_status", Name: "Patch Status", Required: true, Description: "Patch status (process metadata)", Evaluate: profiles.CertInCompPatchStatus},
+		{Key: "comp_release_date", Name: "Release Date", Required: true, Description: "Component release date (no standard SBOM field)", Evaluate: profiles.CertInCompReleaseDate},
+		{Key: "comp_eol_date", Name: "EOL Date", Required: true, Description: "End-of-life date (no standard SBOM field)", Evaluate: profiles.CertInCompEOLDate},
+		{Key: "comp_criticality", Name: "Criticality", Required: true, Description: "Organizational criticality classification", Evaluate: profiles.CertInCompCriticality},
+		{Key: "comp_usage_restrictions", Name: "Usage Restrictions", Required: true, Description: "Governance metadata on usage restrictions", Evaluate: profiles.CertInCompUsageRestrictions},
+		{Key: "comp_comments", Name: "Comments or Notes", Required: true, Description: "Per-component comments (no CycloneDX support)", Evaluate: profiles.CertInCompComments},
+		{Key: "sbom_frequency", Name: "Frequency", Required: true, Description: "Update frequency (process attribute)", Evaluate: profiles.CertInFrequency},
+		{Key: "sbom_depth", Name: "Depth", Required: true, Description: "Dependency depth (generator configuration)", Evaluate: profiles.CertInDepth},
+		{Key: "sbom_distribution", Name: "Distribution/Delivery", Required: true, Description: "Distribution method (operational procedure)", Evaluate: profiles.CertInDistributionDelivery},
+		{Key: "sbom_access_control", Name: "Access Control", Required: true, Description: "Access control metadata (governance attribute)", Evaluate: profiles.CertInAccessControl},
+		{Key: "sbom_accommodation", Name: "Accommodation of Mistakes", Required: true, Description: "Error-handling policy (process attribute)", Evaluate: profiles.CertInAccommodationMistakes},
+	},
+}
+
 var Profile = []catalog.ProfSpec{
 	profileNTIASpec,     // now CISA 2026 (latest NTIA)
 	profileNTIA2021Spec, // legacy NTIA 2021
@@ -1445,22 +1541,26 @@ var Profile = []catalog.ProfSpec{
 	profileInterlynkSpec,
 	profileFSCTSpec,
 	profileSEBISpec,
+	profileCERTINSpec,
 }
 
 // ProfileSpecsMap provides easy access to profile specifications by key
 var ProfileSpecsMap = map[string]catalog.ProfSpec{
-	"ntia":      profileNTIASpec, // NTIA Minimum Elements (2026)
-	"ntia-2021": profileNTIA2021Spec,
-	"ntia-2025": profileNTIA2025Spec,
-	"bsi-v1.1":  profileBSI11Spec,
-	"bsi-v2.0":  profileBSI20Spec,
-	"bsi-v2.1":  profileBSI21Spec,
-	"bsi":       profileBSI21Spec,
-	"oct-v1.1":  profileOCTV11Spec,
-	"fsct":      profileFSCTSpec,
-	"interlynk": profileInterlynkSpec,
-	"sebi":      profileSEBISpec,
+	"ntia":       profileNTIASpec, // NTIA Minimum Elements (2026)
+	"ntia-2021":  profileNTIA2021Spec,
+	"ntia-2025":  profileNTIA2025Spec,
+	"bsi-v1.1":   profileBSI11Spec,
+	"bsi-v2.0":   profileBSI20Spec,
+	"bsi-v2.1":   profileBSI21Spec,
+	"bsi":        profileBSI21Spec,
+	"oct-v1.1":   profileOCTV11Spec,
+	"fsct":       profileFSCTSpec,
+	"interlynk":  profileInterlynkSpec,
+	"sebi":       profileSEBISpec,
 	"sebi-cscrf": profileSEBISpec,
+	"cert-in":    profileCERTINSpec,
+	"certin":     profileCERTINSpec,
+	"cert":       profileCERTINSpec,
 }
 
 // getProfileFeatureInfo looks up a feature in a profile spec and returns its metadata
