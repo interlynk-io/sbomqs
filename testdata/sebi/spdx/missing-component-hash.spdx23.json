@@ -1,0 +1,40 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "sebi-missing-hash",
+  "documentNamespace": "https://example.org/sebi-missing-hash",
+  "creationInfo": {
+    "created": "2024-01-01T00:00:00Z",
+    "creators": ["Tool: test"]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Primary",
+      "name": "my-application",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "supplier": "Organization: Acme Corp",
+      "licenseConcluded": "MIT"
+    },
+    {
+      "SPDXID": "SPDXRef-Dep",
+      "name": "my-library",
+      "versionInfo": "2.0.0",
+      "downloadLocation": "NOASSERTION",
+      "supplier": "Organization: Library Vendor",
+      "licenseConcluded": "Apache-2.0"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relatedSpdxElement": "SPDXRef-Primary",
+      "relationshipType": "DESCRIBES"
+    },
+    {
+      "spdxElementId": "SPDXRef-Primary",
+      "relatedSpdxElement": "SPDXRef-Dep",
+      "relationshipType": "DEPENDS_ON"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://example.org/SPDXRef-DOCUMENT",
+      "name": "sebi-missing-hash",
+      "creationInfo": "_:creationinfo",
+      "element": [
+        "https://example.org/SPDXRef-Primary",
+        "https://example.org/SPDXRef-Dep",
+        "_:supplier1",
+        "_:supplier2"
+      ],
+      "profileConformance": [
+        "core",
+        "software"
+      ]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-01T00:00:00Z",
+      "createdBy": [
+        "_:author"
+      ]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier1",
+      "name": "Acme Corp"
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier2",
+      "name": "Library Vendor"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.org/SPDXRef-Primary",
+      "name": "my-application",
+      "software_packageVersion": "1.0.0",
+      "suppliedBy": "_:supplier1"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.org/SPDXRef-Dep",
+      "name": "my-library",
+      "software_packageVersion": "2.0.0",
+      "suppliedBy": "_:supplier2"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://example.org/SPDXRef-License-MIT",
+      "simplelicensing_licenseExpression": "MIT",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://example.org/SPDXRef-License-Apache",
+      "simplelicensing_licenseExpression": "Apache-2.0",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-DOCUMENT",
+      "to": [
+        "https://example.org/SPDXRef-Primary"
+      ],
+      "relationshipType": "describes",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-Primary",
+      "to": [
+        "https://example.org/SPDXRef-License-MIT"
+      ],
+      "relationshipType": "hasConcludedLicense",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-Dep",
+      "to": [
+        "https://example.org/SPDXRef-License-Apache"
+      ],
+      "relationshipType": "hasConcludedLicense",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-Primary",
+      "to": [
+        "https://example.org/SPDXRef-Dep"
+      ],
+      "relationshipType": "dependsOn",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo"
+    }
+  ]
+}

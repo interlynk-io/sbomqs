@@ -15,7 +15,7 @@ sbomqs list --feature <feature> [flags] <sbom-file>
 | Flag | Short | Default | Description |
 |------|-------|---------|-------------|
 | `--feature` | | _(required)_ | Feature to inspect. Run `sbomqs features` to see all supported features. |
-| `--profile` | | | Compliance profile to use for feature extraction (`bsi`, `bsiv11`, `bsiv20`, `bsiv21`, `ntia`, `fsct`, `interlynk`). `bsi` is an alias for the latest version (`bsiv21`). When set, only features defined for that profile are accepted. |
+| `--profile` | | | Compliance profile to use for feature extraction (`bsi`, `bsiv11`, `bsiv20`, `bsiv21`, `ntia`, `fsct`, `sebi`, `sebi-cscrf`, `interlynk`). `bsi` is an alias for the latest version (`bsiv21`). When set, only features defined for that profile are accepted. |
 | `--missing` | `-m` | false | Show only components or properties that do NOT have the feature. |
 | `--show` | `-s` | false | Show the actual field value alongside the presence indicator. |
 | `--basic` | `-b` | false | Output results in single-line format. |
@@ -186,6 +186,18 @@ When `--profile` is specified, feature extraction follows the rules of that comp
 | `license_coverage` | Component | License information present |
 | `copyright_coverage` | Component | Copyright information present |
 
+#### SEBI CSCRF (`--profile sebi` or `--profile sebi-cscrf`) — 5 features
+
+| Feature | Level | Description |
+|---------|-------|-------------|
+| `comp_license` | Component | License information (concluded preferred, declared fallback) |
+| `comp_supplier` | Component | Name of the supplier (strict — no originator/manufacturer fallback) |
+| `comp_hash` | Component | Cryptographic hash of the component |
+| `comp_dependencies` | Component | Dependency relationships (direct dependencies by component) |
+| `comp_known_unknown` | Component | Explicit completeness declaration (SPDX 3.0 / CycloneDX) |
+
+> **Note:** SEBI CSCRF §4 also requires Encryption used, Frequency of updates, Access control, and Error handling methods. These are not supported by SPDX/CycloneDX formats and appear only in the compliance report.
+
 #### Interlynk (`--profile interlynk`) — 29 features
 
 | Feature | Level | Section | Description |
@@ -328,3 +340,8 @@ sbomqs list --feature comp_supplier --basic my-app.spdx.json
 - FSCT feature keys (`supplier_attribution`, `artifact_integrity`, etc.) do not follow the `comp_`/`sbom_` prefix convention — they are routed correctly when `--profile fsct` is used.
 - Some Interlynk profile features are CycloneDX-only: `sbom_supplier`, `sbom_lifecycle`, `sbom_signature`, `sbom_completeness`. On SPDX documents these return "not supported in SPDX".
 - Old feature names containing `_with_` (e.g. `comp_with_supplier`, `sbom_with_vuln`) are still accepted as backwards-compatible aliases and route to their canonical equivalents.
+
+## References
+
+- [Compliance Standards](../reference/compliance-standards.md) — Mapping of all supported standards to SBOM format fields
+- [SEBI CSCRF Compliance Reference](../reference/sebi-cscrf-compliance.md) — Detailed SEBI field mappings and scoring logic

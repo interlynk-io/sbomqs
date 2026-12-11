@@ -193,6 +193,18 @@ var BSIV21KeyToEvaluatingFunction = map[string]catalog.ProfFeatEval{
 	"comp_security_txt_url":  profiles.BSIV21CompSecurityTxtURL,
 }
 
+var SEBIKeyToEvaluatingFunction = map[string]catalog.ProfFeatEval{
+	"comp_license":          profiles.SEBICompLicense,
+	"comp_supplier":         profiles.SEBICompSupplier,
+	"comp_dependencies":     profiles.SEBIDependencies,
+	"comp_hash":             profiles.SEBICompHash,
+	"comp_known_unknown":    profiles.SEBIKnownUnknown,
+	"comp_encryption":       profiles.SEBICompEncryption,
+	"sbom_update_frequency": profiles.SEBIUpdateFrequency,
+	"sbom_access_control":   profiles.SEBIAccessControl,
+	"sbom_error_handling":   profiles.SEBIErrorHandling,
+}
+
 var OCTV11KeyToEvaluatingFunction = map[string]catalog.ProfFeatEval{
 	"sbom_spec":              profiles.OCTV11SBOMSpec,
 	"sbom_spec_version":      profiles.OCTV11SBOMSpecVersion,
@@ -272,6 +284,12 @@ var ProfileSpecificFeatures = map[string][]string{
 		"sbom_provenance", "sbom_primary_component", "comp_identity",
 		"supplier_attribution", "comp_unique_id", "artifact_integrity",
 		"relationships_coverage", "license_coverage", "copyright_coverage",
+	},
+	"sebi-cscrf": {
+		// Profile-specific keys (aliases)
+		"comp_license", "comp_supplier", "comp_dependencies", "comp_hash",
+		"comp_known_unknown", "comp_encryption", "sbom_update_frequency",
+		"sbom_access_control", "sbom_error_handling",
 	},
 }
 
@@ -431,6 +449,7 @@ const (
 	ProfileOCTV11    catalog.ProfileKey = "oct-v1.1"
 	ProfileInterlynk catalog.ProfileKey = "interlynk"
 	ProfileFSCT      catalog.ProfileKey = "fsct"
+	ProfileSEBI      catalog.ProfileKey = "sebi-cscrf"
 )
 
 var profileAliases = map[string]catalog.ProfileKey{
@@ -482,6 +501,10 @@ var profileAliases = map[string]catalog.ProfileKey{
 	"OpenChain-Telco-v1.1":  ProfileOCTV11,
 	"oct":                   ProfileOCTV11,
 	"OCT":                   ProfileOCTV11,
+	"sebi":                  ProfileSEBI,
+	"SEBI":                  ProfileSEBI,
+	"sebi-cscrf":            ProfileSEBI,
+	"SEBI-CSCRF":            ProfileSEBI,
 }
 
 // Returns an error on serious IO / decode failures only.
@@ -962,6 +985,9 @@ func filterProfiles(ctx context.Context, profiles []string) ([]catalog.ProfSpec,
 		case string(ProfileInterlynk):
 			finalProfiles = append(finalProfiles, profileInterlynkSpec)
 
+		case string(ProfileSEBI), "sebi":
+			finalProfiles = append(finalProfiles, profileSEBISpec)
+
 		default:
 			unknown = append(unknown, profile)
 		}
@@ -1109,6 +1135,7 @@ var defaultProfiles = []catalog.ProfSpec{
 	profileFSCTSpec,
 	profileBSI11Spec,
 	profileOCTV11Spec,
+	profileSEBISpec,
 }
 
 var profileInterlynkSpec = catalog.ProfSpec{
@@ -1387,6 +1414,26 @@ var profileOCTV11Spec = catalog.ProfSpec{
 	},
 }
 
+var profileSEBISpec = catalog.ProfSpec{
+	Key:         ProfileSEBI,
+	Name:        "SEBI CSCRF",
+	Description: "SEBI Cyber Security and Cyber Resilience Framework (CSCRF) SBOM Profile",
+	Features: []catalog.ProfFeatSpec{
+		// §4 Scored fields
+		{Key: "comp_license", Name: "License Information", Required: true, Description: "Component license (concluded or declared)", Evaluate: profiles.SEBICompLicense},
+		{Key: "comp_supplier", Name: "Supplier Name", Required: true, Description: "Component supplier (name or email)", Evaluate: profiles.SEBICompSupplier},
+		{Key: "comp_dependencies", Name: "Dependencies", Required: true, Description: "Primary components with transitive dependencies and relationships", Evaluate: profiles.SEBIDependencies},
+		{Key: "comp_hash", Name: "Cryptographic Hash", Required: true, Description: "Cryptographic hash of components", Evaluate: profiles.SEBICompHash},
+		{Key: "comp_known_unknown", Name: "Known Unknown", Required: true, Description: "Explicit dependency completeness declaration", Evaluate: profiles.SEBIKnownUnknown},
+
+		// §4 Ignored fields (not supported by SBOM formats)
+		{Key: "comp_encryption", Name: "Encryption Used", Required: true, Description: "Encryption used by components", Evaluate: profiles.SEBICompEncryption},
+		{Key: "sbom_update_frequency", Name: "Frequency of Updates", Required: true, Description: "How often the SBOM is refreshed", Evaluate: profiles.SEBIUpdateFrequency},
+		{Key: "sbom_access_control", Name: "Access Control", Required: true, Description: "SBOM access control metadata", Evaluate: profiles.SEBIAccessControl},
+		{Key: "sbom_error_handling", Name: "Error Handling Methods", Required: true, Description: "Methods for accommodating occasional incidental errors", Evaluate: profiles.SEBIErrorHandling},
+	},
+}
+
 var Profile = []catalog.ProfSpec{
 	profileNTIASpec,     // now CISA 2026 (latest NTIA)
 	profileNTIA2021Spec, // legacy NTIA 2021
@@ -1397,6 +1444,7 @@ var Profile = []catalog.ProfSpec{
 	profileOCTV11Spec,
 	profileInterlynkSpec,
 	profileFSCTSpec,
+	profileSEBISpec,
 }
 
 // ProfileSpecsMap provides easy access to profile specifications by key
@@ -1411,6 +1459,8 @@ var ProfileSpecsMap = map[string]catalog.ProfSpec{
 	"oct-v1.1":  profileOCTV11Spec,
 	"fsct":      profileFSCTSpec,
 	"interlynk": profileInterlynkSpec,
+	"sebi":      profileSEBISpec,
+	"sebi-cscrf": profileSEBISpec,
 }
 
 // getProfileFeatureInfo looks up a feature in a profile spec and returns its metadata
