@@ -6,7 +6,7 @@
       "spdxId": "SPDXRef-DOCUMENT",
       "name": "certin-complete",
       "creationInfo": "_:creationinfo",
-      "element": ["SPDXRef-App", "SPDXRef-Lib", "SPDXRef-File-App"],
+      "element": ["SPDXRef-App", "SPDXRef-Lib", "SPDXRef-File-App", "SPDXRef-License-MIT", "SPDXRef-License-Apache"],
       "profileConformance": ["core", "software", "licensing"]
     },
     {
@@ -31,7 +31,6 @@
       "software_primaryLanguage": "Java",
       "downloadLocation": "https://example.org/app.jar",
       "packageUrl": "pkg:maven/com.example/app@1.0.0",
-      "licenseConcluded": "SPDXRef-License-MIT",
       "suppliedBy": "_:supplier-app",
       "verifiedUsing": [
         {
@@ -50,7 +49,6 @@
       "primaryPurpose": "library",
       "downloadLocation": "NOASSERTION",
       "packageUrl": "pkg:maven/com.example/lib@2.0.0",
-      "licenseConcluded": "SPDXRef-License-Apache",
       "suppliedBy": "_:supplier-lib",
       "verifiedUsing": [
         {
@@ -69,6 +67,18 @@
       }
     },
     {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "SPDXRef-License-MIT",
+      "simplelicensing_licenseExpression": "MIT",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "SPDXRef-License-Apache",
+      "simplelicensing_licenseExpression": "Apache-2.0",
+      "creationInfo": "_:creationinfo"
+    },
+    {
       "type": "Organization",
       "@id": "_:supplier-app",
       "name": "Example Inc"
@@ -79,28 +89,45 @@
       "name": "Open Source Org"
     },
     {
-      "type": "SpdxDocument",
-      "spdxId": "SPDXRef-DOCUMENT",
-      "relationship": [
-        {
-          "type": "Relationship",
-          "relationshipType": "DESCRIBES",
-          "from": "SPDXRef-DOCUMENT",
-          "to": ["SPDXRef-App"]
-        },
-        {
-          "type": "Relationship",
-          "relationshipType": "DEPENDS_ON",
-          "from": "SPDXRef-App",
-          "to": ["SPDXRef-Lib"]
-        },
-        {
-          "type": "Relationship",
-          "relationshipType": "hasDistributionArtifact",
-          "from": "SPDXRef-App",
-          "to": ["SPDXRef-File-App"]
-        }
-      ]
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Describes",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "DESCRIBES",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-App"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Depends",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "DEPENDS_ON",
+      "from": "SPDXRef-App",
+      "to": ["SPDXRef-Lib"],
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Dist",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasDistributionArtifact",
+      "from": "SPDXRef-App",
+      "to": ["SPDXRef-File-App"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-License-App",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasConcludedLicense",
+      "from": "SPDXRef-App",
+      "to": ["SPDXRef-License-MIT"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-License-Lib",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasConcludedLicense",
+      "from": "SPDXRef-Lib",
+      "to": ["SPDXRef-License-Apache"]
     }
   ]
 }
