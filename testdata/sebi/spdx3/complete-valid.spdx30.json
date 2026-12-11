@@ -47,6 +47,7 @@
       "spdxId": "https://example.org/SPDXRef-Primary",
       "name": "my-application",
       "software_packageVersion": "1.0.0",
+      "description": "Primary application component",
       "suppliedBy": "_:supplier1"
     },
     {
@@ -54,6 +55,7 @@
       "spdxId": "https://example.org/SPDXRef-Dep",
       "name": "my-library",
       "software_packageVersion": "2.0.0",
+      "description": "Library component",
       "suppliedBy": "_:supplier2"
     },
     {

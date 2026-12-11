@@ -400,6 +400,8 @@ func profileCompFeatureLookup(feature, profile string) (interface{}, bool) {
 		return LookupFSCTCompExtractor(feature)
 	case ProfileSEBI, "sebi":
 		return LookupSEBICompExtractor(feature)
+	case ProfileCERTIN, "certin", "cert":
+		return LookupCERTINCompExtractor(feature)
 	}
 	return nil, false
 }
@@ -409,6 +411,8 @@ func profileDocFeatureLookup(feature, profile string) (interface{}, bool) {
 	switch profile {
 	case ProfileFSCT:
 		return LookupFSCTDocExtractor(feature)
+	case ProfileCERTIN, "certin", "cert":
+		return LookupCERTINDocExtractor(feature)
 	}
 	return nil, false
 }
@@ -459,6 +463,12 @@ func evaluateFeaturePerComponent(feature, profile string, comp sbom.GetComponent
 
 	if profile == ProfileSEBI || profile == "sebi" {
 		if ext, ok := LookupSEBICompExtractor(feature); ok {
+			return ext(doc, comp)
+		}
+	}
+
+	if profile == ProfileCERTIN || profile == "cert-in" || profile == "certin" || profile == "cert" {
+		if ext, ok := LookupCERTINCompExtractor(feature); ok {
 			return ext(doc, comp)
 		}
 	}
@@ -519,6 +529,12 @@ func evaluateSBOMFeature(feature, profile string, doc sbom.Document) (bool, stri
 
 	if profile == ProfileInterlynk {
 		if ext, ok := LookupInterlynkDocExtractor(feature); ok {
+			return ext(doc)
+		}
+	}
+
+	if profile == ProfileCERTIN || profile == "cert-in" || profile == "certin" || profile == "cert" {
+		if ext, ok := LookupCERTINDocExtractor(feature); ok {
 			return ext(doc)
 		}
 	}

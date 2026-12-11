@@ -1429,13 +1429,13 @@ func TestListIntegrationForSPDX3_SEBI(t *testing.T) {
 			ExpectedAbsentComponentCount: 1,
 			ExpectedTotalComponents:      1,
 		},
-		// -- ORPHAN (3 components, 1 orphan → dependencies incomplete for 1)
+		// -- ORPHAN (3 components, 1 orphan → all shown with orphan message)
 		{
 			Name:                          "SEBI SPDX3 - comp_dependencies ORPHAN",
 			SBOMFile:                      filepath.Join(base, "orphan-component.spdx30.json"),
 			Feature:                       "comp_dependencies",
 			Profile:                       "sebi",
-			ExpectedPresentComponentCount: 2, // 2 components in graph; 1 orphan excluded
+			ExpectedPresentComponentCount: 3, // 3 components shown; orphan flagged explicitly
 			ExpectedTotalComponents:       3,
 		},
 	}
@@ -1531,13 +1531,13 @@ func TestListIntegrationForSPDX23_SEBI(t *testing.T) {
 			ExpectedAbsentComponentCount: 1,
 			ExpectedTotalComponents:      1,
 		},
-		// -- ORPHAN (3 components, 1 orphan → dependencies incomplete for 1)
+		// -- ORPHAN (3 components, 1 orphan → all shown with orphan message)
 		{
 			Name:                          "SEBI SPDX23 - comp_dependencies ORPHAN",
 			SBOMFile:                      filepath.Join(base, "orphan-component.spdx23.json"),
 			Feature:                       "comp_dependencies",
 			Profile:                       "sebi",
-			ExpectedPresentComponentCount: 2, // 2 components in graph; 1 orphan excluded
+			ExpectedPresentComponentCount: 3, // 3 components shown; orphan flagged explicitly
 			ExpectedTotalComponents:       3,
 		},
 	}
@@ -1620,14 +1620,802 @@ func TestListIntegrationForCDX_SEBI(t *testing.T) {
 			ExpectedAbsentComponentCount: 2,
 			ExpectedTotalComponents:      2,
 		},
-		// -- ORPHAN (3 components, 1 orphan → dependencies incomplete for 1)
+		// -- ORPHAN (3 components, 1 orphan → all shown with orphan message)
 		{
 			Name:                          "SEBI CDX - comp_dependencies ORPHAN",
 			SBOMFile:                      filepath.Join(base, "orphan-component.cdx.json"),
 			Feature:                       "comp_dependencies",
 			Profile:                       "sebi",
-			ExpectedPresentComponentCount: 2, // 2 components in graph; 1 orphan excluded
+			ExpectedPresentComponentCount: 3, // 3 components shown; orphan flagged explicitly
 			ExpectedTotalComponents:       3,
+		},
+	}
+
+	runListTestCases(t, testCases)
+}
+
+// ============================================================================
+// CERT-In Technical Guidelines v2.0 Integration Tests
+// ============================================================================
+
+func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
+	base := filepath.Join("..", "..", "testdata", "certin", "spdx3")
+
+	testCases := []ListTestCase{
+		// ------------------------------------------------------------------
+		// comp_name
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_name present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_name",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX3 comp_name absent: 1 component missing name",
+			SBOMFile:                     filepath.Join(base, "missing-component-name.spdx30.json"),
+			Feature:                      "comp_name",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_version
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_version present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_version",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX3 comp_version absent: 1 component missing version",
+			SBOMFile:                     filepath.Join(base, "missing-component-version.spdx30.json"),
+			Feature:                      "comp_version",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_description
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_description present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_description",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX3 comp_description absent: 1 component missing description",
+			SBOMFile:                     filepath.Join(base, "missing-description.spdx30.json"),
+			Feature:                      "comp_description",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_supplier
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_supplier present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_supplier",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX3 comp_supplier absent: 1 component missing supplier",
+			SBOMFile:                     filepath.Join(base, "missing-component-supplier.spdx30.json"),
+			Feature:                      "comp_supplier",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_license
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_license present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_license",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX3 comp_license absent: 1 component missing license",
+			SBOMFile:                     filepath.Join(base, "missing-component-license.spdx30.json"),
+			Feature:                      "comp_license",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_hash
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_hash present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_hash",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX3 comp_hash absent: 1 component missing hash",
+			SBOMFile:                     filepath.Join(base, "missing-component-hash.spdx30.json"),
+			Feature:                      "comp_hash",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_uniq_id
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_uniq_id present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_uniq_id",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX3 comp_uniq_id absent: 1 component missing PURL",
+			SBOMFile:                     filepath.Join(base, "missing-component-uniq-id.spdx30.json"),
+			Feature:                      "comp_uniq_id",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_dependencies
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_dependencies present: 2 components in graph",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_dependencies",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                          "cert-in SPDX3 comp_dependencies orphan: 2 components (orphan due to parser)",
+			SBOMFile:                      filepath.Join(base, "orphan-component.spdx30.json"),
+			Feature:                       "comp_dependencies",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		// ------------------------------------------------------------------
+		// comp_known_unknown
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_known_unknown present: 2 components complete",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_known_unknown",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX3 comp_known_unknown absent: 2 components missing completeness",
+			SBOMFile:                     filepath.Join(base, "missing-known-unknown.spdx30.json"),
+			Feature:                      "comp_known_unknown",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_executable_prop (logical exempt — no filename in SPDX 3.0 packages)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_executable_prop: logical exempt → 2 present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_executable_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		// ------------------------------------------------------------------
+		// comp_archive_prop (logical exempt)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_archive_prop: logical exempt → 2 present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_archive_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		// ------------------------------------------------------------------
+		// comp_structured_prop (logical exempt)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 comp_structured_prop: logical exempt → 2 present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "comp_structured_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		// ------------------------------------------------------------------
+		// sbom_author (document-level)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 sbom_author present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "sbom_author",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 1,
+		},
+		{
+			Name:     "cert-in SPDX3 sbom_author absent",
+			SBOMFile: filepath.Join(base, "missing-sbom-author.spdx30.json"),
+			Feature:  "sbom_author",
+			Profile:  "cert-in",
+			Missing:  true,
+		},
+		// ------------------------------------------------------------------
+		// sbom_timestamp (document-level)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX3 sbom_timestamp present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx30.json"),
+			Feature:                       "sbom_timestamp",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 1,
+		},
+		{
+			Name:     "cert-in SPDX3 sbom_timestamp absent",
+			SBOMFile: filepath.Join(base, "missing-sbom-timestamp.spdx30.json"),
+			Feature:  "sbom_timestamp",
+			Profile:  "cert-in",
+			Missing:  true,
+		},
+	}
+
+	runListTestCases(t, testCases)
+}
+
+func TestListIntegrationForSPDX23_CERTIN(t *testing.T) {
+	base := filepath.Join("..", "..", "testdata", "certin", "spdx")
+
+	testCases := []ListTestCase{
+		// ------------------------------------------------------------------
+		// comp_name
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_name present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_name",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX23 comp_name absent: 1 component missing name",
+			SBOMFile:                     filepath.Join(base, "missing-component-name.spdx23.json"),
+			Feature:                      "comp_name",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_version
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_version present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_version",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX23 comp_version absent: 1 component missing version",
+			SBOMFile:                     filepath.Join(base, "missing-component-version.spdx23.json"),
+			Feature:                      "comp_version",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_description
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_description present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_description",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX23 comp_description absent: 1 component missing description",
+			SBOMFile:                     filepath.Join(base, "missing-description.spdx23.json"),
+			Feature:                      "comp_description",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_supplier
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_supplier present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_supplier",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX23 comp_supplier absent: 1 component missing supplier",
+			SBOMFile:                     filepath.Join(base, "missing-component-supplier.spdx23.json"),
+			Feature:                      "comp_supplier",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_license
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_license present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_license",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX23 comp_license absent: 1 component missing license",
+			SBOMFile:                     filepath.Join(base, "missing-component-license.spdx23.json"),
+			Feature:                      "comp_license",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_hash
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_hash present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_hash",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX23 comp_hash absent: 1 component missing hash",
+			SBOMFile:                     filepath.Join(base, "missing-component-hash.spdx23.json"),
+			Feature:                      "comp_hash",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_uniq_id
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_uniq_id present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_uniq_id",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in SPDX23 comp_uniq_id absent: 1 component missing PURL",
+			SBOMFile:                     filepath.Join(base, "missing-component-uniq-id.spdx23.json"),
+			Feature:                      "comp_uniq_id",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      1,
+		},
+		// ------------------------------------------------------------------
+		// comp_dependencies
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_dependencies present: 2 components in graph",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_dependencies",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                          "cert-in SPDX23 comp_dependencies orphan: 3 components (1 orphan)",
+			SBOMFile:                      filepath.Join(base, "orphan-component.spdx23.json"),
+			Feature:                       "comp_dependencies",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 3,
+			ExpectedTotalComponents:       3,
+		},
+		// ------------------------------------------------------------------
+		// comp_known_unknown
+		// SPDX 2.x does not support completeness declarations → 0 present
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_known_unknown: SPDX 2.x not supported → 0 present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_known_unknown",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 0,
+			ExpectedTotalComponents:       2,
+		},
+		// ------------------------------------------------------------------
+		// comp_executable_prop (logical exempt — no filename in SPDX 2.3 packages)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_executable_prop: logical exempt → 2 present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_executable_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		// ------------------------------------------------------------------
+		// comp_archive_prop (logical exempt)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_archive_prop: logical exempt → 2 present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_archive_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		// ------------------------------------------------------------------
+		// comp_structured_prop (logical exempt)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 comp_structured_prop: logical exempt → 2 present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "comp_structured_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		// ------------------------------------------------------------------
+		// sbom_author (document-level)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 sbom_author present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "sbom_author",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 1,
+		},
+		{
+			Name:     "cert-in SPDX23 sbom_author absent",
+			SBOMFile: filepath.Join(base, "missing-sbom-author.spdx23.json"),
+			Feature:  "sbom_author",
+			Profile:  "cert-in",
+			Missing:  true,
+		},
+		// ------------------------------------------------------------------
+		// sbom_timestamp (document-level)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in SPDX23 sbom_timestamp present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.spdx23.json"),
+			Feature:                       "sbom_timestamp",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 1,
+		},
+		{
+			Name:     "cert-in SPDX23 sbom_timestamp absent",
+			SBOMFile: filepath.Join(base, "missing-sbom-timestamp.spdx23.json"),
+			Feature:  "sbom_timestamp",
+			Profile:  "cert-in",
+			Missing:  true,
+		},
+	}
+
+	runListTestCases(t, testCases)
+}
+
+func TestListIntegrationForCDX_CERTIN(t *testing.T) {
+	base := filepath.Join("..", "..", "testdata", "certin", "cdx")
+
+	testCases := []ListTestCase{
+		// ------------------------------------------------------------------
+		// comp_name
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_name present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_name",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_name absent: 1 component missing name",
+			SBOMFile:                     filepath.Join(base, "missing-component-name.cdx.json"),
+			Feature:                      "comp_name",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_version
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_version present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_version",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_version absent: 2 components missing version",
+			SBOMFile:                     filepath.Join(base, "missing-component-version.cdx.json"),
+			Feature:                      "comp_version",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_description
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_description present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_description",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_description absent: 2 components missing description",
+			SBOMFile:                     filepath.Join(base, "missing-description.cdx.json"),
+			Feature:                      "comp_description",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_supplier
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_supplier present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_supplier",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_supplier absent: 2 components missing supplier",
+			SBOMFile:                     filepath.Join(base, "missing-component-supplier.cdx.json"),
+			Feature:                      "comp_supplier",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_license
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_license present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_license",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_license absent: 2 components missing license",
+			SBOMFile:                     filepath.Join(base, "missing-component-license.cdx.json"),
+			Feature:                      "comp_license",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_hash
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_hash present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_hash",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_hash absent: 2 components missing hash",
+			SBOMFile:                     filepath.Join(base, "missing-component-hash.cdx.json"),
+			Feature:                      "comp_hash",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_uniq_id
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_uniq_id present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_uniq_id",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_uniq_id absent: 2 components missing PURL",
+			SBOMFile:                     filepath.Join(base, "missing-component-uniq-id.cdx.json"),
+			Feature:                      "comp_uniq_id",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_dependencies
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_dependencies present: 2 components in graph",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_dependencies",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                          "cert-in CDX comp_dependencies orphan: 3 components (1 orphan)",
+			SBOMFile:                      filepath.Join(base, "orphan-component.cdx.json"),
+			Feature:                       "comp_dependencies",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 3,
+			ExpectedTotalComponents:       3,
+		},
+		// ------------------------------------------------------------------
+		// comp_known_unknown
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_known_unknown present: 2 components",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_known_unknown",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_known_unknown absent: 2 components missing completeness",
+			SBOMFile:                     filepath.Join(base, "missing-known-unknown.cdx.json"),
+			Feature:                      "comp_known_unknown",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_executable_prop
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_executable_prop present: 2 components declared",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_executable_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_executable_prop absent: 2 components not declared",
+			SBOMFile:                     filepath.Join(base, "missing-component-executable-prop.cdx.json"),
+			Feature:                      "comp_executable_prop",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_archive_prop
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_archive_prop present: 2 components declared",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_archive_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_archive_prop absent: 2 components not declared",
+			SBOMFile:                     filepath.Join(base, "missing-component-archive-prop.cdx.json"),
+			Feature:                      "comp_archive_prop",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// comp_structured_prop
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX comp_structured_prop present: 2 components declared",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "comp_structured_prop",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 2,
+			ExpectedTotalComponents:       2,
+		},
+		{
+			Name:                         "cert-in CDX comp_structured_prop absent: 2 components not declared",
+			SBOMFile:                     filepath.Join(base, "missing-component-structured-prop.cdx.json"),
+			Feature:                      "comp_structured_prop",
+			Profile:                      "cert-in",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
+		},
+		// ------------------------------------------------------------------
+		// sbom_author (document-level)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX sbom_author present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "sbom_author",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 1,
+		},
+		{
+			Name:     "cert-in CDX sbom_author absent",
+			SBOMFile: filepath.Join(base, "missing-sbom-author.cdx.json"),
+			Feature:  "sbom_author",
+			Profile:  "cert-in",
+			Missing:  true,
+		},
+		// ------------------------------------------------------------------
+		// sbom_timestamp (document-level)
+		// ------------------------------------------------------------------
+		{
+			Name:                          "cert-in CDX sbom_timestamp present",
+			SBOMFile:                      filepath.Join(base, "complete-valid.cdx.json"),
+			Feature:                       "sbom_timestamp",
+			Profile:                       "cert-in",
+			ExpectedPresentComponentCount: 1,
+		},
+		{
+			Name:     "cert-in CDX sbom_timestamp absent",
+			SBOMFile: filepath.Join(base, "missing-sbom-timestamp.cdx.json"),
+			Feature:  "sbom_timestamp",
+			Profile:  "cert-in",
+			Missing:  true,
 		},
 	}
 

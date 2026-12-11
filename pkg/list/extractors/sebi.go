@@ -165,7 +165,9 @@ func SEBICompDependencies(doc sbom.Document, comp sbom.GetComponent) (bool, stri
 	}
 
 	if !inGraph {
-		return false, "not in dependency graph", nil
+		// Orphan component: exists in SBOM but is not referenced by any
+		// dependency relationship. Show it so the user is aware.
+		return true, "orphan component (not referenced by any dependency)", nil
 	}
 	if count == 0 {
 		return true, "leaf component", nil
