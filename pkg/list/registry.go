@@ -43,6 +43,9 @@ const ProfileNTIA2021 = "ntia-2021"
 // ProfileSEBI is the profile key for SEBI CSCRF.
 const ProfileSEBI = "sebi-cscrf"
 
+// ProfileCERTIN is the profile key for CERT-In Technical Guidelines v2.0.
+const ProfileCERTIN = "cert-in"
+
 // fsctCompExtractors maps FSCT feature keys to per-component extractors.
 // Features without the standard comp_/sbom_ prefix are routed via profile-aware dispatch.
 var fsctCompExtractors = map[string]extractors.CompExtractor{
@@ -493,6 +496,41 @@ var sebiCompExtractors = map[string]extractors.CompExtractor{
 // LookupSEBICompExtractor returns the SEBI per-component extractor for the given feature key.
 func LookupSEBICompExtractor(feature string) (extractors.CompExtractor, bool) {
 	e, ok := sebiCompExtractors[feature]
+	return e, ok
+}
+
+// certinCompExtractors maps CERT-In v2.0 feature keys to per-component extractors.
+var certinCompExtractors = map[string]extractors.CompExtractor{
+	// Scored fields
+	"comp_name":            extractors.CertInCompName,
+	"comp_version":         extractors.CertInCompVersion,
+	"comp_description":     extractors.CertInCompDescription,
+	"comp_supplier":        extractors.CertInCompSupplier,
+	"comp_license":         extractors.CertInCompLicense,
+	"comp_dependencies":    extractors.CertInCompDependencies,
+	"comp_known_unknown":   extractors.CertInCompKnownUnknown,
+	"comp_hash":            extractors.CertInCompHash,
+	"comp_executable_prop": extractors.CertInCompExecutableProp,
+	"comp_archive_prop":    extractors.CertInCompArchiveProp,
+	"comp_structured_prop": extractors.CertInCompStructuredProp,
+	"comp_uniq_id":         extractors.CertInCompUniqID,
+}
+
+// certinDocExtractors maps CERT-In v2.0 feature keys to SBOM-level extractors.
+var certinDocExtractors = map[string]extractors.DocExtractor{
+	"sbom_author":    extractors.CertInSBOMAuthor,
+	"sbom_timestamp": extractors.CertInSBOMTimestamp,
+}
+
+// LookupCERTINCompExtractor returns the CERT-In per-component extractor for the given feature key.
+func LookupCERTINCompExtractor(feature string) (extractors.CompExtractor, bool) {
+	e, ok := certinCompExtractors[feature]
+	return e, ok
+}
+
+// LookupCERTINDocExtractor returns the CERT-In document-level extractor for the given feature key.
+func LookupCERTINDocExtractor(feature string) (extractors.DocExtractor, bool) {
+	e, ok := certinDocExtractors[feature]
 	return e, ok
 }
 
