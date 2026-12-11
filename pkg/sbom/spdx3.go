@@ -848,6 +848,7 @@ func (s *Spdx3Doc) parseComps() {
 
 		nc.Version = pkg.PackageVersion
 		nc.Name = pkg.Name
+		nc.Description = pkg.Description
 		nc.Purpose = string(pkg.PrimaryPurpose)
 		nc.Spdxid = pkg.SpdxID
 		nc.CopyRight = pkg.CopyrightText

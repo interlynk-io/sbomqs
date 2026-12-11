@@ -1,0 +1,59 @@
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "certin-missing-version",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-App"],
+      "profileConformance": ["core", "software", "licensing"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-01T00:00:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-App",
+      "name": "my-application",
+      "description": "Application component",
+      "primaryPurpose": "application",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "MIT",
+      "suppliedBy": "_:supplier-app",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier-app",
+      "name": "Example Inc"
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "relationship": [
+        {
+          "type": "Relationship",
+          "relationshipType": "DESCRIBES",
+          "from": "SPDXRef-DOCUMENT",
+          "to": ["SPDXRef-App"]
+        }
+      ]
+    }
+  ]
+}

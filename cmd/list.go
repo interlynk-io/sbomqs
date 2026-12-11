@@ -199,7 +199,7 @@ func init() {
 
 	listCmd.Flags().BoolP("missing", "m", false, "List components or properties missing the specified feature")
 
-	listCmd.Flags().String("profile", "", "Compliance profile for feature extraction (e.g. bsi [=bsiv21], bsiv11|bsi-v1.1, bsiv20|bsi-v2.0, bsiv21|bsi-v2.1, ntia|cisa-2026|cisa|cisa2026, ntia-2021|cisa-2021|cisa2021, fsct, oct|oct-v1.1, interlynk, sebi|sebi-cscrf). Run 'sbomqs features --profile <profile>' to see supported features for each profile.")
+	listCmd.Flags().String("profile", "", "Compliance profile for feature extraction (e.g. bsi [=bsiv21], bsiv11|bsi-v1.1, bsiv20|bsi-v2.0, bsiv21|bsi-v2.1, cert|certin|cert-in, ntia|cisa-2026|cisa|cisa2026, ntia-2021|cisa-2021|cisa2021, fsct, oct|oct-v1.1, interlynk, sebi|sebi-cscrf). Run 'sbomqs features --profile <profile>' to see supported features for each profile.")
 
 	// -- Signature Control --
 	listCmd.Flags().String("signature", "", "Path to detached signature file for SPDX SBOMs")
@@ -434,6 +434,26 @@ var sebiFeatureKeys = map[string]struct{}{
 	"comp_known_unknown": {},
 }
 
+// certinFeatureKeys lists the feature keys supported by the CERT-In v2.0 profile.
+var certinFeatureKeys = map[string]struct{}{
+	// SBOM-level
+	"sbom_author":    {},
+	"sbom_timestamp": {},
+	// Component-level
+	"comp_name":            {},
+	"comp_version":         {},
+	"comp_description":     {},
+	"comp_supplier":        {},
+	"comp_license":         {},
+	"comp_dependencies":    {},
+	"comp_known_unknown":   {},
+	"comp_hash":            {},
+	"comp_executable_prop": {},
+	"comp_archive_prop":    {},
+	"comp_structured_prop": {},
+	"comp_uniq_id":         {},
+}
+
 // normalizeProfile resolves profile aliases to their canonical names.
 // "bsi" is an alias for "bsiv21" (the latest BSI version).
 // "ntia" is an alias for "cisa-2026" (CISA 2026, the updated NTIA).
@@ -463,6 +483,9 @@ func normalizeProfile(profile string) string {
 	case "sebi", "sebi-cscrf":
 		return "sebi-cscrf"
 
+	case "cert", "certin", "cert-in":
+		return "cert-in"
+
 	default:
 		return profile
 	}
@@ -480,6 +503,7 @@ var supportedProfiles = map[string]struct{}{
 	"oct-v1.1":   {},
 	"interlynk":  {},
 	"sebi-cscrf": {},
+	"cert-in":    {},
 }
 
 // profileSectionName maps a --profile value to the display section name used
@@ -489,6 +513,7 @@ var profileSectionName = map[string]string{
 	"bsiv20":     "BSI TR-03183-2 v2.0 (--profile bsiv20 / bsi-v2.0)",
 	"bsiv21":     "BSI TR-03183-2 v2.1 (--profile bsiv21 / bsi-v2.1)",
 	"sebi-cscrf": "SEBI CSCRF (--profile sebi / sebi-cscrf)",
+	"cert-in":    "CERT-In Technical Guidelines v2.0 (--profile cert / certin / cert-in)",
 	"ntia":       "NTIA Minimum Elements (2026) (--profile ntia / cisa-2026 / cisa / cisa2026)",
 	"ntia-2021":  "NTIA Minimum Elements 2021 (--profile ntia-2021 / ntia2021 / cisa-2021 / cisa2021)",
 	"fsct":       "FSCT Framing 3rd Edition (--profile fsct)",
@@ -506,7 +531,7 @@ func validateparsedListCmd(uCmd *userListCmd) error {
 	if uCmd.profile != "" {
 		if _, ok := supportedProfiles[uCmd.profile]; !ok {
 			return fmt.Errorf(
-				"profile %q is not supported. Supported profiles: bsi (=bsiv21), bsiv11|bsi-v1.1, bsiv20|bsi-v2.0, bsiv21|bsi-v2.1, ntia|cisa-2026|cisa|cisa2026, ntia-2021|ntia2021|cisa-2021|cisa2021, oct|oct-v1.1, fsct, interlynk, sebi|sebi-cscrf",
+				"profile %q is not supported. Supported profiles: bsi (=bsiv21), bsiv11|bsi-v1.1, bsiv20|bsi-v2.0, bsiv21|bsi-v2.1, cert|certin|cert-in, ntia|cisa-2026|cisa|cisa2026, ntia-2021|ntia2021|cisa-2021|cisa2021, oct|oct-v1.1, fsct, interlynk, sebi|sebi-cscrf",
 				uCmd.profile,
 			)
 		}
@@ -586,6 +611,13 @@ func validateparsedListCmd(uCmd *userListCmd) error {
 		if _, ok := sebiFeatureKeys[cleaned]; !ok {
 			return fmt.Errorf(
 				"feature %q is not supported for profile %q.\n\nSupported features: comp_license, comp_supplier, comp_hash, comp_dependencies, comp_known_unknown",
+				cleaned, uCmd.profile,
+			)
+		}
+	case "cert-in":
+		if _, ok := certinFeatureKeys[cleaned]; !ok {
+			return fmt.Errorf(
+				"feature %q is not supported for profile %q.\n\nSupported features: sbom_author, sbom_timestamp, comp_name, comp_version, comp_description, comp_supplier, comp_license, comp_dependencies, comp_known_unknown, comp_hash, comp_executable_prop, comp_archive_prop, comp_structured_prop, comp_uniq_id",
 				cleaned, uCmd.profile,
 			)
 		}
@@ -823,6 +855,28 @@ var ProfileSections = []ProfileSection{
 			{Name: "comp_source_hash", Description: "Source code hash"},
 			{Name: "comp_security_txt_url", Description: "security.txt URL"},
 		},
+	},
+	{
+		Name: "CERT-In Technical Guidelines v2.0 (--profile cert / certin / cert-in)",
+		Features: []ProfileFeature{
+			// SBOM-level
+			{Name: "sbom_author", Description: "SBOM author (tool, person, or organization)"},
+			{Name: "sbom_timestamp", Description: "SBOM creation timestamp"},
+			// Component-level — required
+			{Name: "comp_name", Description: "Component name"},
+			{Name: "comp_version", Description: "Component version"},
+			{Name: "comp_description", Description: "Component description or summary"},
+			{Name: "comp_supplier", Description: "Component supplier (name or email)"},
+			{Name: "comp_license", Description: "License information (concluded or declared)"},
+			{Name: "comp_dependencies", Description: "Dependency relationships and graph completeness"},
+			{Name: "comp_known_unknown", Description: "Explicit dependency completeness declaration"},
+			{Name: "comp_hash", Description: "Cryptographic hash of components"},
+			{Name: "comp_executable_prop", Description: "Whether component is executable (logical components exempt)"},
+			{Name: "comp_archive_prop", Description: "Whether component is an archive (logical components exempt)"},
+			{Name: "comp_structured_prop", Description: "Whether component is structured or unstructured (logical components exempt)"},
+			{Name: "comp_uniq_id", Description: "PURL, CPE, or SPDX ID for each component"},
+		},
+		Note: "CERT-In also requires Component Origin, Vulnerabilities, Patch Status, Release Date, EOL Date, Criticality, Usage Restrictions, Comments, Frequency, Depth, Distribution/Delivery, Access Control, and Accommodation of Mistakes. These are not supported by SPDX/CycloneDX formats and are shown only in the compliance report.",
 	},
 	{
 		Name: "NTIA Minimum Elements (2026) (--profile ntia / cisa-2026 / cisa / cisa2026)",

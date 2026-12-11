@@ -589,6 +589,7 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 	nc := NewComponent()
 	nc.Version = cdxc.Version
 	nc.Name = cdxc.Name
+	nc.Description = cdxc.Description
 	nc.Purpose = string(cdxc.Type)
 	nc.isReqFieldsPresent = c.pkgRequiredFields(cdxc)
 	nc.CopyRight = cdxc.Copyright
@@ -763,15 +764,15 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 				nc.DistArtifact.Filename = p.Value
 			case "bsi:component:executable":
 				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsExec = true
+				nc.DistArtifact.IsExec = strings.EqualFold(p.Value, "true")
 				nc.DistArtifact.DeclExec = true
 			case "bsi:component:archive":
 				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsArch = true
+				nc.DistArtifact.IsArch = strings.EqualFold(p.Value, "true")
 				nc.DistArtifact.DeclArch = true
 			case "bsi:component:structured":
 				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsStruct = true
+				nc.DistArtifact.IsStruct = strings.EqualFold(p.Value, "true")
 				nc.DistArtifact.DeclStruct = true
 			}
 		}
