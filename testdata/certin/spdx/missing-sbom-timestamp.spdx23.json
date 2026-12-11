@@ -1,0 +1,29 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "certin-missing-timestamp",
+  "documentNamespace": "https://example.org/certin-missing-timestamp",
+  "creationInfo": {
+    "creators": ["Person: Test Author"]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-App",
+      "name": "my-application",
+      "versionInfo": "1.0.0",
+      "description": "Application component",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "MIT",
+      "supplier": "Organization: Example Inc",
+      "checksums": [
+        {"algorithm": "SHA256", "checksumValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      ],
+      "externalRefs": [
+        {"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:maven/com.example/app@1.0.0"}
+      ]
+    }
+  ],
+  "relationships": [
+    {"spdxElementId": "SPDXRef-DOCUMENT", "relatedSpdxElement": "SPDXRef-App", "relationshipType": "DESCRIBES"}
+  ]
+}
