@@ -1,0 +1,106 @@
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "certin-complete",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-App", "SPDXRef-Lib", "SPDXRef-File-App"],
+      "profileConformance": ["core", "software", "licensing"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-01T00:00:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-App",
+      "name": "my-application",
+      "packageVersion": "1.0.0",
+      "description": "Application component",
+      "primaryPurpose": "application",
+      "software_primaryLanguage": "Java",
+      "downloadLocation": "https://example.org/app.jar",
+      "packageUrl": "pkg:maven/com.example/app@1.0.0",
+      "licenseConcluded": "SPDXRef-License-MIT",
+      "suppliedBy": "_:supplier-app",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Lib",
+      "name": "my-library",
+      "packageVersion": "2.0.0",
+      "description": "Library component",
+      "primaryPurpose": "library",
+      "downloadLocation": "NOASSERTION",
+      "packageUrl": "pkg:maven/com.example/lib@2.0.0",
+      "licenseConcluded": "SPDXRef-License-Apache",
+      "suppliedBy": "_:supplier-lib",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "type": "software_SoftwareArtifact",
+      "spdxId": "SPDXRef-File-App",
+      "name": "app.jar",
+      "software_artifact": {
+        "software_contentIdentifier": "pkg:maven/com.example/app@1.0.0"
+      }
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier-app",
+      "name": "Example Inc"
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier-lib",
+      "name": "Open Source Org"
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "relationship": [
+        {
+          "type": "Relationship",
+          "relationshipType": "DESCRIBES",
+          "from": "SPDXRef-DOCUMENT",
+          "to": ["SPDXRef-App"]
+        },
+        {
+          "type": "Relationship",
+          "relationshipType": "DEPENDS_ON",
+          "from": "SPDXRef-App",
+          "to": ["SPDXRef-Lib"]
+        },
+        {
+          "type": "Relationship",
+          "relationshipType": "hasDistributionArtifact",
+          "from": "SPDXRef-App",
+          "to": ["SPDXRef-File-App"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "certin-missing-known-unknown",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-App", "SPDXRef-Lib"],
+      "profileConformance": ["core", "software", "licensing"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-01T00:00:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-App",
+      "name": "my-application",
+      "packageVersion": "1.0.0",
+      "description": "Application component",
+      "primaryPurpose": "application",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "MIT",
+      "suppliedBy": "_:supplier-app",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Lib",
+      "name": "my-library",
+      "packageVersion": "2.0.0",
+      "description": "Library component",
+      "primaryPurpose": "library",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "Apache-2.0",
+      "suppliedBy": "_:supplier-lib",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier-app",
+      "name": "Example Inc"
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier-lib",
+      "name": "Open Source Org"
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "relationship": [
+        {
+          "type": "Relationship",
+          "relationshipType": "DESCRIBES",
+          "from": "SPDXRef-DOCUMENT",
+          "to": ["SPDXRef-App"]
+        },
+        {
+          "type": "Relationship",
+          "relationshipType": "DEPENDS_ON",
+          "from": "SPDXRef-App",
+          "to": ["SPDXRef-Lib"]
+        }
+      ]
+    }
+  ]
+}

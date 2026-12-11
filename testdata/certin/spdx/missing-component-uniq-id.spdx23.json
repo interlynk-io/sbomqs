@@ -1,0 +1,27 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "certin-missing-uniq-id",
+  "documentNamespace": "https://example.org/certin-missing-uniq-id",
+  "creationInfo": {
+    "created": "2024-01-01T00:00:00Z",
+    "creators": ["Person: Test Author"]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-App",
+      "name": "my-application",
+      "versionInfo": "1.0.0",
+      "description": "Application component",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "MIT",
+      "supplier": "Organization: Example Inc",
+      "checksums": [
+        {"algorithm": "SHA256", "checksumValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      ]
+    }
+  ],
+  "relationships": [
+    {"spdxElementId": "SPDXRef-DOCUMENT", "relatedSpdxElement": "SPDXRef-App", "relationshipType": "DESCRIBES"}
+  ]
+}

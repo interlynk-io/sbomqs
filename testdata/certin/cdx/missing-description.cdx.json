@@ -1,0 +1,53 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:certin-missing-desc",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2024-01-01T00:00:00Z",
+    "authors": [
+      {
+        "name": "Test Author"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "primary",
+      "name": "my-application",
+      "version": "1.0.0",
+      "supplier": {"name": "Example Inc"},
+      "purl": "pkg:maven/com.example/app@1.0.0",
+      "hashes": [
+        {"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      ],
+      "licenses": [
+        {"license": {"id": "MIT"}}
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "dep",
+      "name": "my-library",
+      "version": "2.0.0",
+      "supplier": {"name": "Open Source Org"},
+      "purl": "pkg:maven/com.example/lib@2.0.0",
+      "hashes": [
+        {"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+      ],
+      "licenses": [
+        {"license": {"id": "Apache-2.0"}}
+      ]
+    }
+  ],
+  "dependencies": [
+    {"ref": "primary", "dependsOn": ["dep"]}
+  ],
+  "compositions": [
+    {
+      "assembly": ["primary", "dep"],
+      "aggregate": "complete"
+    }
+  ]
+}
