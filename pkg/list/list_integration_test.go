@@ -25,6 +25,84 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestListCycloneDXDependencyRecords(t *testing.T) {
+	for _, fixture := range []struct {
+		extension string
+		bom       string
+	}{
+		{
+			extension: "json",
+			bom: `{
+				"bomFormat": "CycloneDX",
+				"specVersion": "1.6",
+				"version": 1,
+				"components": [
+					{"type": "application", "bom-ref": "app", "name": "App"},
+					{"type": "library", "bom-ref": "linked-leaf", "name": "Linked leaf"},
+					{"type": "library", "bom-ref": "isolated-leaf", "name": "Isolated leaf"},
+					{"type": "library", "bom-ref": "ref-only", "name": "Ref-only leaf"},
+					{"type": "library", "bom-ref": "target-only", "name": "Target only"},
+					{"type": "library", "bom-ref": "omitted", "name": "Omitted"}
+				],
+				"dependencies": [
+					{"ref": "app", "dependsOn": ["linked-leaf", "target-only"]},
+					{"ref": "linked-leaf", "dependsOn": []},
+					{"ref": "isolated-leaf", "dependsOn": []},
+					{"ref": "ref-only"}
+				]
+			}`,
+		},
+		{
+			extension: "xml",
+			bom: `<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">
+				<components>
+					<component type="application" bom-ref="app"><name>App</name></component>
+					<component type="library" bom-ref="linked-leaf"><name>Linked leaf</name></component>
+					<component type="library" bom-ref="isolated-leaf"><name>Isolated leaf</name></component>
+					<component type="library" bom-ref="ref-only"><name>Ref-only leaf</name></component>
+					<component type="library" bom-ref="target-only"><name>Target only</name></component>
+					<component type="library" bom-ref="omitted"><name>Omitted</name></component>
+				</components>
+				<dependencies>
+					<dependency ref="app">
+						<dependency ref="linked-leaf"/>
+						<dependency ref="target-only"/>
+					</dependency>
+					<dependency ref="linked-leaf"/>
+					<dependency ref="isolated-leaf"/>
+					<dependency ref="ref-only"/>
+				</dependencies>
+			</bom>`,
+		},
+	} {
+		t.Run(fixture.extension, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "dependencies.cdx."+fixture.extension)
+			require.NoError(t, os.WriteFile(path, []byte(fixture.bom), 0o600))
+
+			params := &list.Params{Path: []string{path}, Features: []string{"comp_depth"}, Show: true}
+			present, err := list.ComponentsListResult(t.Context(), params)
+			require.NoError(t, err)
+			require.NotNil(t, present)
+			assert.Equal(t, 6, present.TotalComponents)
+			assert.ElementsMatch(t, []list.ComponentResult{
+				{Name: "App", Values: "2 direct deps: Linked leaf, Target only"},
+				{Name: "Linked leaf", Values: "leaf component"},
+				{Name: "Isolated leaf", Values: "leaf component"},
+				{Name: "Ref-only leaf", Values: "leaf component"},
+			}, present.Components)
+
+			params.Missing = true
+			missing, err := list.ComponentsListResult(t.Context(), params)
+			require.NoError(t, err)
+			require.NotNil(t, missing)
+			assert.ElementsMatch(t, []list.ComponentResult{
+				{Name: "Target only", Values: "dependencies unknown (no dependency record)"},
+				{Name: "Omitted", Values: "dependencies unknown (no dependency record)"},
+			}, missing.Components)
+		})
+	}
+}
+
 // ListTestCase represents a single list command integration test
 type ListTestCase struct {
 	Name                          string

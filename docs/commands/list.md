@@ -73,7 +73,7 @@ Without `--profile`, the command uses the generic feature registry. These featur
 | `comp_author` | Component authors (name, email) |
 | `comp_external_refs` | All external references as "type: locator" |
 | `comp_all_licenses` | All licenses: concluded and declared, labeled by type |
-| `comp_depth` | Direct dependency names, or "leaf component" if none |
+| `comp_depth` | Direct dependency names or "leaf component" for known leaves. CycloneDX components without a dependency record appear under `--missing`. |
 | `comp_uniq_ids` | All unique identifiers: PURL, CPE, SWHID, SWID, OmniBOR |
 | `comp_purl` | Component PURL |
 | `comp_cpe` | Component CPE |
