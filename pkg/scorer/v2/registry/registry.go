@@ -177,7 +177,7 @@ var BSIV21KeyToEvaluatingFunction = map[string]catalog.ProfFeatEval{
 	"comp_name":                 profiles.BSIV11CompName,
 	"comp_version":              profiles.BSIV11CompVersion,
 	"comp_filename":             profiles.BSIV21CompFilename,
-	"comp_depth":                profiles.BSIV20CompDependencies,
+	"comp_depth":                profiles.BSIV21CompDependencies,
 	"comp_distribution_license": profiles.BSIV21CompDistributionLicence,
 	"comp_deployable_hash":      profiles.BSIV21CompDeployableHash,
 	"comp_executable_prop":      profiles.BSIV21CompExecutableProperty,
