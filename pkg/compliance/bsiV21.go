@@ -17,6 +17,7 @@ package compliance
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 
 	pkgcommon "github.com/interlynk-io/sbomqs/v2/pkg/common"
@@ -52,7 +53,7 @@ func bsiV21Result(ctx context.Context, doc sbom.Document, fileName string, outFo
 	dtb.AddRecords(bsiV21Components(doc))
 
 	if outFormat == pkgcommon.FormatJSON {
-		bsiV21JSONReport(dtb, fileName)
+		bsiV21JSONReport(os.Stdout, dtb, fileName)
 	}
 
 	if outFormat == pkgcommon.ReportBasic {
@@ -60,7 +61,7 @@ func bsiV21Result(ctx context.Context, doc sbom.Document, fileName string, outFo
 	}
 
 	if outFormat == pkgcommon.ReportDetailed {
-		bsiV21DetailedReport(dtb, fileName)
+		bsiV21DetailedReport(os.Stdout, dtb, fileName)
 	}
 }
 
