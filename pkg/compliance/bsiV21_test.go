@@ -16,6 +16,7 @@ package compliance
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
@@ -850,4 +851,30 @@ func TestBSIV21SBOMDepthCompleteness(t *testing.T) {
 		assert.Equal(t, "doc", got.ID)
 		assert.Contains(t, got.CheckValue, "orphan component(s) found")
 	})
+}
+
+func TestBSIV21ComponentDeployableHash(t *testing.T) {
+	component := sbom.NewComponent()
+	component.ID = "artifact"
+	digest := strings.Repeat("aB", 64)
+	component.ExternalRefs = []sbom.GetExternalReference{
+		sbom.ExternalReference{
+			RefType: "distribution-intake",
+			RefHashes: []sbom.GetChecksum{
+				sbom.Checksum{Alg: "SHA-512", Content: " " + digest},
+			},
+		},
+	}
+	component.DistArtifact.Hashes = []sbom.GetChecksum{
+		sbom.Checksum{Alg: "sha512", Content: strings.Repeat("g", 128)},
+	}
+
+	malformed := bsiV21ComponentDeployableHash(component)
+	assert.Equal(t, 0.0, malformed.Score)
+	assert.Empty(t, malformed.CheckValue)
+
+	component.DistArtifact.Hashes = append(component.DistArtifact.Hashes, sbom.Checksum{Alg: "sha512", Content: digest})
+	valid := bsiV21ComponentDeployableHash(component)
+	assert.Equal(t, 10.0, valid.Score)
+	assert.Equal(t, "SHA512: "+digest, valid.CheckValue)
 }
