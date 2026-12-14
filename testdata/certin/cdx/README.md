@@ -8,7 +8,7 @@ These fixtures are consumed by:
 
 ## Fixture Design
 
-- **`complete-valid.cdx.json`** — 2 components (primary app + lib), all 14 scored fields present
+- **`complete-valid.cdx.json`** — 2 components (primary app + lib), all 14 CDX-scorable fields present (Component Comment is not supported by CycloneDX)
 - **`missing-*.cdx.json`** — 2 components with the target field removed from both
 - **`orphan-component.cdx.json`** — 3 components (primary app + lib + orphan-lib), 1 orphan
 

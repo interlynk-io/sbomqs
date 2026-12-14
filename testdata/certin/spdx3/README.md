@@ -14,7 +14,7 @@ See `complete-valid.spdx30.json` for the correct structure.
 
 ## Fixture Design
 
-- **`complete-valid.spdx30.json`** — 2 components (app + lib), all 14 scored fields present
+- **`complete-valid.spdx30.json`** — 2 components (app + lib), all 15 scored fields present
 - **`missing-*.spdx30.json`** — 1-2 components with the target field removed
 - **`orphan-component.spdx30.json`** — 2 components (app + orphan-lib), no dependency relationships
 
@@ -22,7 +22,7 @@ See `complete-valid.spdx30.json` for the correct structure.
 
 | File | Field Tested | Components | Expected State |
 |------|-------------|------------|----------------|
-| `complete-valid.spdx30.json` | All present | 2 (app, lib) | All 14 fields present |
+| `complete-valid.spdx30.json` | All present | 2 (app, lib) | All 15 fields present |
 | `missing-component-name.spdx30.json` | `comp_name` | 1 (app, name removed) | 1 absent |
 | `missing-component-version.spdx30.json` | `comp_version` | 1 (app, packageVersion removed) | 1 absent |
 | `missing-component-description.spdx30.json` | `comp_description` | 2 (app+lib, descriptions removed) | 2 absent |
@@ -37,10 +37,10 @@ See `complete-valid.spdx30.json` for the correct structure.
 
 ## Component Structure (complete-valid)
 
-| Component | `name` | `packageVersion` | `description` | `suppliedBy` | `hasConcludedLicense` | `verifiedUsing` | `packageUrl` |
-|-----------|--------|------------------|---------------|--------------|----------------------|-----------------|--------------|
-| my-application | ✓ | 1.0.0 | ✓ | Example Inc | MIT (via rel) | SHA256 | pkg:maven/com.example/app@1.0.0 |
-| my-library | ✓ | 2.0.0 | ✓ | Open Source Org | Apache-2.0 (via rel) | SHA256 | pkg:maven/com.example/lib@2.0.0 |
+| Component | `name` | `packageVersion` | `description` | `comment` | `suppliedBy` | `hasConcludedLicense` | `verifiedUsing` | `packageUrl` |
+|-----------|--------|------------------|---------------|-----------|--------------|----------------------|-----------------|--------------|
+| my-application | ✓ | 1.0.0 | ✓ | Application package for demo purposes | Example Inc | MIT (via rel) | SHA256 | pkg:maven/com.example/app@1.0.0 |
+| my-library | ✓ | 2.0.0 | ✓ | Library package for demo purposes | Open Source Org | Apache-2.0 (via rel) | SHA256 | pkg:maven/com.example/lib@2.0.0 |
 
 ## SPDX 3.0 License Representation
 

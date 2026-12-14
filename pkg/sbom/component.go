@@ -106,6 +106,8 @@ type GetComponent interface {
 	GetFilename() string
 	// DistributionArtifact returns the component's distribution artifact (deployable file)
 	DistributionArtifact() GetDistributionArtifact
+	// GetComment returns any comments or notes associated with the component
+	GetComment() string
 	// GetComposition returns the composition information for the specified component ID
 	// GetCompositions() []GetComposition
 }
@@ -157,6 +159,7 @@ type Component struct {
 	Props                   []ComponentProperty
 	PackageFilename         string
 	DistArtifact            DistributionArtifact
+	Comment                 string
 	// composition             map[string]string
 }
 
@@ -375,6 +378,11 @@ func (c Component) GetFilename() string {
 // DistributionArtifact returns the component's distribution artifact.
 func (c Component) DistributionArtifact() GetDistributionArtifact {
 	return c.DistArtifact
+}
+
+// GetComment returns any comments or notes associated with the component.
+func (c Component) GetComment() string {
+	return c.Comment
 }
 
 // // GetComposition returns the composition information for the specified component ID

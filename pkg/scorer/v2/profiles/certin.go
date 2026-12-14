@@ -468,6 +468,29 @@ func CertInCompStructuredProp(doc sbom.Document) catalog.ProfFeatScore {
 	})
 }
 
+// CertInCompComment checks that components have a non-empty comment or note.
+// CycloneDX has no standard per-component comment field, so this field
+// is evaluated only for SPDX formats.
+func CertInCompComment(doc sbom.Document) catalog.ProfFeatScore {
+	spec := strings.TrimSpace(strings.ToLower(doc.Spec().GetSpecType()))
+	comps := doc.Components()
+
+	// CycloneDX has no standard per-component comment field
+	if spec == string(sbom.SBOMSpecCDX) {
+		return catalog.ProfFeatScore{
+			Score:  0.0,
+			Desc:   "CycloneDX has no standard per-component comment field",
+			Ignore: true,
+		}
+	}
+
+	have := lo.CountBy(comps, func(c sbom.GetComponent) bool {
+		comment := strings.TrimSpace(c.GetComment())
+		return comment != "" && !strings.EqualFold(comment, "N/A") && !strings.EqualFold(comment, "NOASSERTION")
+	})
+	return certinComponentScore(have, len(comps), "component comment")
+}
+
 // CertInCompUniqueID checks that components have at least one unique identifier
 // (PURL, CPE, or SWID). SPDXID is an internal SBOM reference, not an
 // interoperability identifier, and is therefore not counted.

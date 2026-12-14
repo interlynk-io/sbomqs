@@ -95,6 +95,15 @@ type FakeGetComponent struct {
 	getChecksumsReturnsOnCall map[int]struct {
 		result1 []sbom.GetChecksum
 	}
+	GetCommentStub        func() string
+	getCommentMutex       sync.RWMutex
+	getCommentArgsForCall []struct{}
+	getCommentReturns     struct {
+		result1 string
+	}
+	getCommentReturnsOnCall map[int]struct {
+		result1 string
+	}
 	GetCopyRightStub        func() string
 	getCopyRightMutex       sync.RWMutex
 	getCopyRightArgsForCall []struct{}
@@ -840,6 +849,58 @@ func (fake *FakeGetComponent) GetChecksumsReturnsOnCall(i int, result1 []sbom.Ge
 	}
 	fake.getChecksumsReturnsOnCall[i] = struct {
 		result1 []sbom.GetChecksum
+	}{result1}
+}
+
+func (fake *FakeGetComponent) GetComment() string {
+	fake.getCommentMutex.Lock()
+	ret, specificReturn := fake.getCommentReturnsOnCall[len(fake.getCommentArgsForCall)]
+	fake.getCommentArgsForCall = append(fake.getCommentArgsForCall, struct{}{})
+	stub := fake.GetCommentStub
+	fakeReturns := fake.getCommentReturns
+	fake.recordInvocation("GetComment", []interface{}{})
+	fake.getCommentMutex.Unlock()
+	if stub != nil {
+		return stub()
+	}
+	if specificReturn {
+		return ret.result1
+	}
+	return fakeReturns.result1
+}
+
+func (fake *FakeGetComponent) GetCommentCallCount() int {
+	fake.getCommentMutex.RLock()
+	defer fake.getCommentMutex.RUnlock()
+	return len(fake.getCommentArgsForCall)
+}
+
+func (fake *FakeGetComponent) GetCommentCalls(stub func() string) {
+	fake.getCommentMutex.Lock()
+	defer fake.getCommentMutex.Unlock()
+	fake.GetCommentStub = stub
+}
+
+func (fake *FakeGetComponent) GetCommentReturns(result1 string) {
+	fake.getCommentMutex.Lock()
+	defer fake.getCommentMutex.Unlock()
+	fake.GetCommentStub = nil
+	fake.getCommentReturns = struct {
+		result1 string
+	}{result1}
+}
+
+func (fake *FakeGetComponent) GetCommentReturnsOnCall(i int, result1 string) {
+	fake.getCommentMutex.Lock()
+	defer fake.getCommentMutex.Unlock()
+	fake.GetCommentStub = nil
+	if fake.getCommentReturnsOnCall == nil {
+		fake.getCommentReturnsOnCall = make(map[int]struct {
+			result1 string
+		})
+	}
+	fake.getCommentReturnsOnCall[i] = struct {
+		result1 string
 	}{result1}
 }
 

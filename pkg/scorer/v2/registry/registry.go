@@ -221,6 +221,7 @@ var CERTINKeyToEvaluatingFunction = map[string]catalog.ProfFeatEval{
 	"comp_archive_prop":      profiles.CertInCompArchiveProp,
 	"comp_structured_prop":   profiles.CertInCompStructuredProp,
 	"comp_uniq_id":           profiles.CertInCompUniqueID,
+	"comp_comment":           profiles.CertInCompComment,
 	// Ignored fields
 	"comp_origin":            profiles.CertInCompOrigin,
 	"comp_vulnerabilities":   profiles.CertInCompVulnerabilities,
@@ -1512,6 +1513,7 @@ var profileCERTINSpec = catalog.ProfSpec{
 		{Key: "comp_archive_prop", Name: "Archive Property", Required: true, Description: "Whether component is an archive or not (logical components exempt)", Evaluate: profiles.CertInCompArchiveProp},
 		{Key: "comp_structured_prop", Name: "Structured Property", Required: true, Description: "Whether component is structured or unstructured (logical components exempt)", Evaluate: profiles.CertInCompStructuredProp},
 		{Key: "comp_uniq_id", Name: "Unique Identifier", Required: true, Description: "PURL, CPE, or SPDX ID for each component", Evaluate: profiles.CertInCompUniqueID},
+		{Key: "comp_comment", Name: "Component Comment", Required: true, Description: "Per-component comments or notes (SPDX only; CycloneDX not supported)", Evaluate: profiles.CertInCompComment},
 
 		// §4.2 Ignored fields (13) — Evaluate functions return Ignore:true in score
 		{Key: "comp_origin", Name: "Component Origin", Required: true, Description: "Origin of component (proprietary/open-source/third-party)", Evaluate: profiles.CertInCompOrigin},
