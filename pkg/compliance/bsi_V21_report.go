@@ -117,14 +117,17 @@ func constructV21Sections(dtb *db.DB) []bsiSection {
 			if !ok {
 				continue
 			}
+			// A field is effectively optional if the section says so OR
+			// the actual record is marked Additional+Ignore.
+			effectivelyRequired := section.Required && !(r.Additional && r.Ignore)
 			newSection := bsiSection{
 				Title:     section.Title,
 				ID:        section.ID,
 				DataField: section.DataField,
-				Required:  section.Required,
+				Required:  effectivelyRequired,
 			}
 			score := bsiKeyIDScore(dtb, r.CheckKey, r.ID)
-			if section.Required {
+			if effectivelyRequired {
 				newSection.Score = score.totalScore()
 			} else {
 				newSection.Score = score.totalOptionalScore()
