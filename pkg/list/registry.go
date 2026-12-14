@@ -514,6 +514,7 @@ var certinCompExtractors = map[string]extractors.CompExtractor{
 	"comp_archive_prop":    extractors.CertInCompArchiveProp,
 	"comp_structured_prop": extractors.CertInCompStructuredProp,
 	"comp_uniq_id":         extractors.CertInCompUniqID,
+	"comp_comment":         extractors.CertInCompComment,
 }
 
 // certinDocExtractors maps CERT-In v2.0 feature keys to SBOM-level extractors.

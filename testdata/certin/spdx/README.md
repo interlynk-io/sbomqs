@@ -10,7 +10,7 @@ These fixtures are consumed by:
 
 Each fixture isolates **one field** to test present vs absent behavior:
 
-- **`complete-valid.spdx23.json`** — 2 components (app + lib), all 14 scored fields present
+- **`complete-valid.spdx23.json`** — 2 components (app + lib), all 15 scored fields present
 - **`missing-*.spdx23.json`** — 1 component with the target field removed
 - **`orphan-component.spdx23.json`** — 3 components (app + lib + orphan-lib) to test dependency graph orphan detection
 
@@ -18,7 +18,7 @@ Each fixture isolates **one field** to test present vs absent behavior:
 
 | File | Field Tested | Components | Expected State |
 |------|-------------|------------|----------------|
-| `complete-valid.spdx23.json` | All present | 2 (app, lib) | All 14 fields present on both |
+| `complete-valid.spdx23.json` | All present | 2 (app, lib) | All 15 fields present on both |
 | `missing-component-name.spdx23.json` | `comp_name` | 1 (app, name empty) | 1 absent |
 | `missing-component-version.spdx23.json` | `comp_version` | 1 (app, versionInfo removed) | 1 absent |
 | `missing-component-description.spdx23.json` | `comp_description` | 2 (app+lib, descriptions removed) | 2 absent |
@@ -32,10 +32,10 @@ Each fixture isolates **one field** to test present vs absent behavior:
 
 ## Component Structure (complete-valid)
 
-| Component | `name` | `versionInfo` | `description` | `supplier` | `licenseConcluded` | `checksums` | `externalRefs` (PURL) |
-|-----------|--------|---------------|---------------|------------|-------------------|-------------|---------------------|
-| my-application | ✓ | 1.0.0 | ✓ | Example Inc | MIT | SHA256 | pkg:maven/com.example/app@1.0.0 |
-| my-library | ✓ | 2.0.0 | ✓ | Open Source Org | Apache-2.0 | SHA256 | pkg:maven/com.example/lib@2.0.0 |
+| Component | `name` | `versionInfo` | `description` | `comment` | `supplier` | `licenseConcluded` | `checksums` | `externalRefs` (PURL) |
+|-----------|--------|---------------|---------------|-----------|------------|-------------------|-------------|---------------------|
+| my-application | ✓ | 1.0.0 | ✓ | Application package for demo purposes | Example Inc | MIT | SHA256 | pkg:maven/com.example/app@1.0.0 |
+| my-library | ✓ | 2.0.0 | ✓ | Library package for demo purposes | Open Source Org | Apache-2.0 | SHA256 | pkg:maven/com.example/lib@2.0.0 |
 
 ## SPDX 2.3 Property Notes
 

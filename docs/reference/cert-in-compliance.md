@@ -155,7 +155,14 @@ CERT-In requires an identifiable supplier entity. `sbomqs` checks the `supplier`
 - Person name (for individual-maintained projects)
 - Valid email address (as a machine-readable identifier)
 
-> Placeholder values (e.g., `Unknown`, `N/A`) are **not** accepted.
+> Placeholder values (e.g., `Unknown`, `N/A`, `NOASSERTION`, `NONE`) are **not** accepted.
+
+**Evaluation Results:**
+
+- `compliant` — supplier has a valid name or email
+- `missing` — no supplier is declared
+- `rejected-placeholder` — supplier is set to `NOASSERTION` or `NONE`
+- `rejected-originator-copy` — SPDX 3.0 supplier is a copy of the manufacturer/originator (parser artifact)
 
 **SBOM Mappings:**
 
@@ -169,7 +176,7 @@ CERT-In requires an identifiable supplier entity. `sbomqs` checks the `supplier`
 
 ---
 
-### 4. Component License
+### 5. Component License
 
 **CERT-In Requirement:**
 > "The license under which the software component is distributed, including details such as the license type, terms, and restrictions."
@@ -199,7 +206,7 @@ The component must declare its license. `sbomqs` checks `licenseConcluded` first
 
 ---
 
-### 5. Component Dependencies
+### 6. Component Dependencies
 
 **CERT-In Requirement:**
 > "Any other software components or libraries that the current component depends on, including their names and versions."
@@ -215,6 +222,15 @@ This evaluates the **structural integrity** of the dependency graph: whether dep
 - All referenced dependencies exist as components in the SBOM (no dangling refs)
 - No orphaned components (all components reachable from the primary)
 
+**Evaluation Results:**
+
+- `compliant` — component is reachable from the primary component via dependency relationships
+- `missing-primary` — no primary component is declared in the SBOM
+- `missing-relationships` — no dependency relationships exist in the SBOM
+- `broken-source-ref` — a relationship references a component that does not exist in the SBOM
+- `broken-target-ref` — a relationship points to a target component that does not exist in the SBOM
+- `not-reachable-from-primary` — component exists but is not reachable from the primary (orphan component)
+
 **SBOM Mappings:**
 
 - SPDX v2.3+:
@@ -226,7 +242,7 @@ This evaluates the **structural integrity** of the dependency graph: whether dep
 
 ---
 
-### 6. Known Unknowns (Completeness)
+### 7. Known Unknowns (Completeness)
 
 **CERT-In Requirement (from Practices and Processes):**
 > "Known Unknowns"
@@ -242,6 +258,13 @@ CERT-In requires the producer to explicitly declare when the dependency graph is
 - **Incomplete** — producer explicitly acknowledges partial graph
 - **Unknown / No assertion** — producer makes no assertion (acceptable but scores lower)
 
+**Evaluation Results:**
+
+- `compliant` — a completeness declaration was found in the SBOM
+- `missing-declaration` — the format supports completeness declarations but none were found
+- `SPDX-2.x-no-native-field` — SPDX 2.3 has no standard field for completeness declarations (marked as ignored, does not affect score)
+- `unknown-spec` — the SBOM format is not recognized
+
 > Absence of any completeness declaration is treated as a gap for formats that support it.
 
 **SBOM Mappings:**
@@ -255,18 +278,21 @@ CERT-In requires the producer to explicitly declare when the dependency graph is
 
 ---
 
-### 7. Checksums or Hashes
+### 8. Checksums or Hashes
 
 **CERT-In Requirement:**
 > "Cryptographic checksums or hashes of the software component files to ensure integrity and authenticity."
 
 **sbomqs Interpretation:**
-The component must include a cryptographic hash for integrity verification. CERT-In does not specify a hash algorithm; `sbomqs` accepts SHA-256 and stronger, and flags MD5/SHA-1 as weak.
+The component must include a cryptographic hash for integrity verification. CERT-In does not specify a hash algorithm.
+
+> **Compliance Report vs Score Profile:** The `sbomqs compliance` command checks that **any** non-empty hash is present (algorithm and content both populated). The `sbomqs score` command (used with the CERT-In profile) additionally evaluates algorithm strength — it accepts SHA-256 and stronger, and flags MD5/SHA-1 as weak.
 
 **Accepted Values:**
 
-- Strong algorithms: `SHA-256`, `SHA-384`, `SHA-512`, `SHA3-256`, `SHA3-384`, `SHA3-512`
-- Weak algorithms (accepted but flagged): `MD5`, `SHA-1`
+- Any non-empty hash with a valid algorithm identifier
+- Strong algorithms (preferred): `SHA-256`, `SHA-384`, `SHA-512`, `SHA3-256`, `SHA3-384`, `SHA3-512`
+- Weak algorithms (accepted but flagged by the scorer): `MD5`, `SHA-1`
 
 **SBOM Mappings:**
 
@@ -280,7 +306,7 @@ The component must include a cryptographic hash for integrity verification. CERT
 
 ---
 
-### 8. Author of SBOM Data
+### 9. Author of SBOM Data
 
 **CERT-In Requirement:**
 > "The name of the entity that creates the SBOM data for this component."
@@ -307,7 +333,7 @@ This is a document-level field. The SBOM must identify who created it. `sbomqs` 
 
 ---
 
-### 9. Timestamp
+### 10. Timestamp
 
 **CERT-In Requirement:**
 > "Record of the date and time of the SBOM data assembly."
@@ -330,20 +356,24 @@ This is a document-level field. The SBOM must record when it was generated. Miss
 
 ---
 
-### 10. Executable Property
+### 11. Executable Property
 
 **CERT-In Requirement:**
 > "Attributes indicating whether a component within an SBOM can be executed."
 
 **sbomqs Interpretation:**
-The component must indicate whether its distribution artifact is an executable. In SPDX 3.0, this is derived from `software_File.additionalPurpose`. In CycloneDX, it is represented via component properties. Absence of any executable declaration is treated as the negative (non-executable).
+The component must explicitly declare whether its distribution artifact is an executable. In SPDX 3.0, this is derived from `software_File.additionalPurpose`. In CycloneDX, it is represented via component properties.
 
 > **Logical Component Exemption:** If a component has **no filename** (no distribution artifact), it is treated as a **logical component** per BSI TR-03183-2 v2.1 principles. Logical components are **exempt** from executable, archive, and structured property checks — these fields do not apply to them. An empty filename string (length zero) is treated as an error.
+>
+> **Absence vs Negative Declaration:** If a component has a filename but **no executable declaration is found**, the result is `not-declared` (score 0.0). This is distinct from an explicit `non-executable` declaration, which scores 10.0. Only explicit declarations (positive or negative) are accepted as compliant.
 
 **Accepted Values:**
 
 - `executable` — the artifact is an executable file
 - `non-executable` — the artifact is not an executable file
+- `not-declared` — no executable/non-executable declaration was found (score 0.0)
+- `exempt-logical-component` — component has no distribution artifact (no filename), so property checks do not apply
 
 **SBOM Mappings:**
 
@@ -356,20 +386,24 @@ The component must indicate whether its distribution artifact is an executable. 
 
 ---
 
-### 11. Archive Property
+### 12. Archive Property
 
 **CERT-In Requirement:**
 > "Characteristics denoting if a component within an SBOM is stored as an archive or compressed file."
 
 **sbomqs Interpretation:**
-The component must indicate whether its distribution artifact is an archive. Absence of any archive declaration is treated as the negative (not an archive).
+The component must explicitly declare whether its distribution artifact is an archive.
 
 > **Logical Component Exemption:** See Executable Property above — logical components (no filename) are exempt from this check.
+>
+> **Absence vs Negative Declaration:** If a component has a filename but **no archive declaration is found**, the result is `not-declared` (score 0.0). This is distinct from an explicit `no-archive` declaration, which scores 10.0.
 
 **Accepted Values:**
 
-- `archive` — the artifact is an archive or compressed file
-- `no archive` — the artifact is not an archive
+- `archive` — the artifact is explicitly declared as an archive or compressed file
+- `no-archive` — the artifact is explicitly declared as not an archive
+- `not-declared` — no archive/no-archive declaration was found (score 0.0)
+- `exempt-logical-component` — component has no distribution artifact (no filename), so property checks do not apply
 
 **SBOM Mappings:**
 
@@ -382,22 +416,26 @@ The component must indicate whether its distribution artifact is an archive. Abs
 
 ---
 
-### 12. Structured Property
+### 13. Structured Property
 
 **CERT-In Requirement:**
 > "Descriptors defining the organized format of data within a component listed in an SBOM."
 
 **sbomqs Interpretation:**
-The component must indicate whether its distribution artifact has a structured data format (e.g., container image, firmware). Absence of any structured declaration is treated as the negative (unstructured).
+The component must explicitly declare whether its distribution artifact has a structured data format (e.g., container image, firmware).
 
 > **Note:** `firmware` in SPDX 3.0 is explicitly treated as **unstructured** per the specification.
 
 > **Logical Component Exemption:** See Executable Property above — logical components (no filename) are exempt from this check.
+>
+> **Absence vs Negative Declaration:** If a component has a filename but **no structured declaration is found**, the result is `not-declared` (score 0.0). This is distinct from an explicit `unstructured` declaration, which scores 10.0.
 
 **Accepted Values:**
 
-- `structured` — the artifact has an organized data format
-- `unstructured` — the artifact does not have an organized data format
+- `structured` — the artifact is explicitly declared as having an organized data format
+- `unstructured` — the artifact is explicitly declared as not having an organized data format
+- `not-declared` — no structured/unstructured declaration was found (score 0.0)
+- `exempt-logical-component` — component has no distribution artifact (no filename), so property checks do not apply
 
 **SBOM Mappings:**
 
@@ -410,7 +448,7 @@ The component must indicate whether its distribution artifact has a structured d
 
 ---
 
-### 13. Unique Identifier
+### 14. Unique Identifier
 
 **CERT-In Requirement:**
 > "A unique identifier is a distinct code assigned to each software component, structured as 'pkg:supplier/OrganizationName/ComponentName@Version?qualifiers&subpath,' aiding in tracking ownership changes and version updates."
@@ -435,6 +473,7 @@ The component must have at least one unique identifier. `sbomqs` prefers PURL (P
 - CycloneDX v1.4+:
   - `components[].purl` → PURL
   - `components[].cpe` → CPE
+  - `components[].swid` → SWID
 
 ---
 
@@ -455,7 +494,7 @@ The component must have at least one unique identifier. `sbomqs` prefers PURL (P
 | 11 | Executable Property | Component | §4.2 #18 | Limited support | `software_File.additionalPurpose` (`executable`) | Component `properties[]` / inferred from `type` |
 | 12 | Archive Property | Component | §4.2 #19 | Limited support | `software_File.additionalPurpose` (`archive`) | Component `properties[]` / inferred from `type` |
 | 13 | Structured Property | Component | §4.2 #20 | Limited support | `software_File.additionalPurpose` (`container`) | Component `properties[]` / inferred from `type` |
-| 14 | Unique Identifier | Component | §4.2 #21 | `packages[].externalRefs[]` (PURL/CPE) | `software_Package.externalIdentifier` (PURL/CPE) | `components[].purl` / `components[].cpe` |
+| 14 | Unique Identifier | Component | §4.2 #21 | `packages[].externalRefs[]` (PURL/CPE/SWID) | `software_Package.externalIdentifier` (PURL/CPE) | `components[].purl` / `components[].cpe` / `components[].swid` |
 
 ## Fields Not Supported by SBOM Formats
 

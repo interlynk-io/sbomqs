@@ -43,6 +43,7 @@ const (
 	CERTIN_COMP_ARCHIVE_PROP
 	CERTIN_COMP_STRUCTURED_PROP
 	CERTIN_COMP_UNIQ_ID
+	CERTIN_COMP_COMMENT
 	// Ignored fields
 	CERTIN_COMP_ORIGIN
 	CERTIN_COMP_VULNERABILITIES
@@ -119,6 +120,7 @@ func certinComponents(doc sbom.Document) []*db.Record {
 		records = append(records, certinCompArchiveProp(doc, comp, id))
 		records = append(records, certinCompStructuredProp(doc, comp, id))
 		records = append(records, certinCompUniqID(doc, comp, id))
+		records = append(records, certinCompComment(doc, comp, id))
 	}
 	return records
 }
@@ -395,6 +397,21 @@ func certinCompUniqID(_ sbom.Document, comp sbom.GetComponent, id string) *db.Re
 	return db.NewRecordStmt(CERTIN_COMP_UNIQ_ID, id, "missing", 0.0, "")
 }
 
+// compComment checks that a component has a non-empty comment or note.
+// CycloneDX has no standard per-component comment field, so this field
+// is treated as optional for CDX.
+func certinCompComment(doc sbom.Document, comp sbom.GetComponent, id string) *db.Record {
+	spec := strings.TrimSpace(strings.ToLower(doc.Spec().GetSpecType()))
+	if spec == string(sbom.SBOMSpecCDX) {
+		return db.NewRecordStmtAdditional(CERTIN_COMP_COMMENT, id, "no-cyclonedx-per-component-comment-field", 0.0, true)
+	}
+	comment := strings.TrimSpace(comp.GetComment())
+	if comment != "" && !strings.EqualFold(comment, "N/A") && !strings.EqualFold(comment, "NOASSERTION") {
+		return db.NewRecordStmt(CERTIN_COMP_COMMENT, id, "compliant", 10.0, "")
+	}
+	return db.NewRecordStmt(CERTIN_COMP_COMMENT, id, "missing", 0.0, "")
+}
+
 // ============================================================================
 // Ignored fields (shown for awareness, do not affect score)
 // ============================================================================
@@ -428,7 +445,7 @@ func certinCompUsageRestrictions(_ sbom.Document) *db.Record {
 }
 
 func certinCompComments(_ sbom.Document) *db.Record {
-	return db.NewRecordStmtAdditional(CERTIN_COMP_COMMENTS, "doc", "no-cyclonedx-per-component-comment-field", 0.0, true)
+	return db.NewRecordStmtAdditional(CERTIN_COMP_COMMENTS, "doc", "scored-per-component-for-spdx", 0.0, true)
 }
 
 func certinFrequency(_ sbom.Document) *db.Record {

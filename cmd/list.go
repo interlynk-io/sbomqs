@@ -453,6 +453,7 @@ var certinFeatureKeys = map[string]struct{}{
 	"comp_archive_prop":    {},
 	"comp_structured_prop": {},
 	"comp_uniq_id":         {},
+	"comp_comment":         {},
 }
 
 // normalizeProfile resolves profile aliases to their canonical names.

@@ -158,6 +158,21 @@ func CertInCompUniqID(_ sbom.Document, comp sbom.GetComponent) (bool, string, er
 	return false, "missing", nil
 }
 
+// CertInCompComment returns the component's comment or notes.
+// For CycloneDX, always returns "not supported" since there is no
+// standard per-component comment field.
+func CertInCompComment(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
+	spec := strings.TrimSpace(strings.ToLower(doc.Spec().GetSpecType()))
+	if spec == string(sbom.SBOMSpecCDX) {
+		return true, "not supported by CycloneDX", nil
+	}
+	comment := strings.TrimSpace(comp.GetComment())
+	if comment != "" {
+		return true, comment, nil
+	}
+	return false, "missing", nil
+}
+
 // ============================================================
 // CERT-In v2.0 — Document-level extractors (DocExtractor)
 // ============================================================
