@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 	"sort"
 	"strings"
 
@@ -525,6 +526,11 @@ func validateparsedListCmd(uCmd *userListCmd) error {
 	// Check path
 	if len(uCmd.path) == 0 {
 		return errors.New("path is required")
+	}
+
+	// Validate file exists
+	if _, err := os.Stat(uCmd.path); err != nil {
+		return fmt.Errorf("no valid paths provided")
 	}
 
 	// Validate profile if given

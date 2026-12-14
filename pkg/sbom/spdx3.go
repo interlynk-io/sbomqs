@@ -1024,6 +1024,11 @@ func (s *Spdx3Doc) extractDistributionArtifactFilename(pkgSpdxID string) string 
 					return f.Name
 				}
 			}
+			// Also check software_SoftwareArtifact elements (abstract type used
+			// in some SPDX 3.0 documents instead of software_File)
+			if sa := s.doc.GetSoftwareArtifactByID(targetID); sa != nil {
+				return sa.Name
+			}
 		}
 	}
 	return ""
@@ -1070,6 +1075,38 @@ func (s *Spdx3Doc) extractDistributionArtifact(pkgSpdxID string) DistributionArt
 				}
 				// Extract hashes from verifiedUsing
 				for _, vu := range f.VerifiedUsing {
+					if h, ok := interface{}(vu).(spdx.Hash); ok {
+						da.Hashes = append(da.Hashes, Checksum{
+							Alg:     string(h.Algorithm),
+							Content: h.HashValue,
+						})
+					}
+				}
+				return da
+			}
+			// Also check software_SoftwareArtifact elements (abstract type used
+			// in some SPDX 3.0 documents instead of software_File)
+			if sa := s.doc.GetSoftwareArtifactByID(targetID); sa != nil {
+				da := DistributionArtifact{
+					Filename: sa.Name,
+					Absent:   false,
+				}
+				da.DeclExec = true
+				da.DeclArch = true
+				da.DeclStruct = true
+				for _, purpose := range sa.AdditionalPurpose {
+					switch purpose {
+					case spdx.SoftwarePurposeExecutable:
+						da.IsExec = true
+					case spdx.SoftwarePurposeArchive:
+						da.IsArch = true
+					case spdx.SoftwarePurposeContainer:
+						da.IsStruct = true
+					case spdx.SoftwarePurposeFirmware:
+						da.IsStruct = false
+					}
+				}
+				for _, vu := range sa.VerifiedUsing {
 					if h, ok := interface{}(vu).(spdx.Hash); ok {
 						da.Hashes = append(da.Hashes, Checksum{
 							Alg:     string(h.Algorithm),
