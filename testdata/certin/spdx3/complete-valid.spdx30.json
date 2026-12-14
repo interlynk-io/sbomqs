@@ -6,7 +6,7 @@
       "spdxId": "SPDXRef-DOCUMENT",
       "name": "certin-complete",
       "creationInfo": "_:creationinfo",
-      "element": ["SPDXRef-App", "SPDXRef-Lib", "SPDXRef-File-App", "SPDXRef-License-MIT", "SPDXRef-License-Apache"],
+      "element": ["SPDXRef-App", "SPDXRef-Lib", "SPDXRef-File-App", "SPDXRef-File-Lib", "SPDXRef-License-MIT", "SPDXRef-License-Apache"],
       "profileConformance": ["core", "software", "licensing"]
     },
     {
@@ -67,6 +67,14 @@
       }
     },
     {
+      "type": "software_SoftwareArtifact",
+      "spdxId": "SPDXRef-File-Lib",
+      "name": "lib.jar",
+      "software_artifact": {
+        "software_contentIdentifier": "pkg:maven/com.example/lib@2.0.0"
+      }
+    },
+    {
       "type": "simplelicensing_LicenseExpression",
       "spdxId": "SPDXRef-License-MIT",
       "simplelicensing_licenseExpression": "MIT",
@@ -107,11 +115,19 @@
     },
     {
       "type": "Relationship",
-      "spdxId": "SPDXRef-Rel-Dist",
+      "spdxId": "SPDXRef-Rel-Dist-App",
       "creationInfo": "_:creationinfo",
       "relationshipType": "hasDistributionArtifact",
       "from": "SPDXRef-App",
       "to": ["SPDXRef-File-App"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Dist-Lib",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasDistributionArtifact",
+      "from": "SPDXRef-Lib",
+      "to": ["SPDXRef-File-Lib"]
     },
     {
       "type": "Relationship",

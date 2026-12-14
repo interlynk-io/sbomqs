@@ -1,25 +1,49 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:certin-missing-hash",
+  "serialNumber": "urn:uuid:certin-missing-component-hash",
   "version": 1,
   "metadata": {
     "timestamp": "2024-01-01T00:00:00Z",
-    "authors": [{"name": "Test Author"}],
+    "authors": [
+      {
+        "name": "Test Author"
+      }
+    ],
     "component": {
       "type": "application",
       "bom-ref": "primary",
       "name": "my-application",
       "version": "1.0.0",
       "description": "Primary application component",
-      "supplier": {"name": "Example Inc"},
+      "supplier": {
+        "name": "Example Inc"
+      },
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "licenses": [{"license": {"id": "MIT"}}],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
       "properties": [
-        {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {
+          "name": "bsi:component:filename",
+          "value": "app.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "true"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "false"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "true"
+        }
       ]
     }
   },
@@ -30,21 +54,52 @@
       "name": "my-library",
       "version": "2.0.0",
       "description": "Library component",
-      "supplier": {"name": "Open Source Org"},
+      "supplier": {
+        "name": "Open Source Org"
+      },
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "licenses": [{"license": {"id": "Apache-2.0"}}],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
       "properties": [
-        {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {
+          "name": "bsi:component:filename",
+          "value": "lib.jar"
+        },
+        {
+          "name": "bsi:component:executable",
+          "value": "false"
+        },
+        {
+          "name": "bsi:component:archive",
+          "value": "true"
+        },
+        {
+          "name": "bsi:component:structured",
+          "value": "true"
+        }
       ]
     }
   ],
   "dependencies": [
-    {"ref": "primary", "dependsOn": ["dep"]}
+    {
+      "ref": "primary",
+      "dependsOn": [
+        "dep"
+      ]
+    }
   ],
   "compositions": [
-    {"assembly": ["primary", "dep"], "aggregate": "complete"}
+    {
+      "assembly": [
+        "primary",
+        "dep"
+      ],
+      "aggregate": "complete"
+    }
   ]
 }

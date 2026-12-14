@@ -1,10 +1,12 @@
 {
   "spdxVersion": "SPDX-2.3",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "certin-missing-timestamp",
-  "documentNamespace": "https://example.org/certin-missing-timestamp",
+  "name": "certin-missing-sbom-timestamp",
+  "documentNamespace": "https://example.org/certin-complete",
   "creationInfo": {
-    "creators": ["Person: Test Author"]
+    "creators": [
+      "Person: Test Author"
+    ]
   },
   "packages": [
     {
@@ -16,14 +18,52 @@
       "licenseConcluded": "MIT",
       "supplier": "Organization: Example Inc",
       "checksums": [
-        {"algorithm": "SHA256", "checksumValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
       ],
       "externalRefs": [
-        {"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:maven/com.example/app@1.0.0"}
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/com.example/app@1.0.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Lib",
+      "name": "my-library",
+      "versionInfo": "2.0.0",
+      "description": "Library component",
+      "downloadLocation": "NOASSERTION",
+      "licenseConcluded": "Apache-2.0",
+      "supplier": "Organization: Open Source Org",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/com.example/lib@2.0.0"
+        }
       ]
     }
   ],
   "relationships": [
-    {"spdxElementId": "SPDXRef-DOCUMENT", "relatedSpdxElement": "SPDXRef-App", "relationshipType": "DESCRIBES"}
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relatedSpdxElement": "SPDXRef-App",
+      "relationshipType": "DESCRIBES"
+    },
+    {
+      "spdxElementId": "SPDXRef-App",
+      "relatedSpdxElement": "SPDXRef-Lib",
+      "relationshipType": "DEPENDS_ON"
+    }
   ]
 }
