@@ -1654,13 +1654,13 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX3 comp_name absent: 1 component missing name",
+			Name:                         "cert-in SPDX3 comp_name absent: 2 components missing name",
 			SBOMFile:                     filepath.Join(base, "missing-component-name.spdx30.json"),
 			Feature:                      "comp_name",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_version
@@ -1674,13 +1674,13 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX3 comp_version absent: 1 component missing version",
+			Name:                         "cert-in SPDX3 comp_version absent: 2 components missing version",
 			SBOMFile:                     filepath.Join(base, "missing-component-version.spdx30.json"),
 			Feature:                      "comp_version",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_description
@@ -1694,13 +1694,13 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX3 comp_description absent: 1 component missing description",
-			SBOMFile:                     filepath.Join(base, "missing-description.spdx30.json"),
+			Name:                         "cert-in SPDX3 comp_description absent: 2 components missing description",
+			SBOMFile:                     filepath.Join(base, "missing-component-description.spdx30.json"),
 			Feature:                      "comp_description",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_supplier
@@ -1714,13 +1714,13 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX3 comp_supplier absent: 1 component missing supplier",
+			Name:                         "cert-in SPDX3 comp_supplier absent: 2 components missing supplier",
 			SBOMFile:                     filepath.Join(base, "missing-component-supplier.spdx30.json"),
 			Feature:                      "comp_supplier",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_license
@@ -1734,13 +1734,13 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX3 comp_license absent: 1 component missing license",
+			Name:                         "cert-in SPDX3 comp_license absent: 2 components missing license",
 			SBOMFile:                     filepath.Join(base, "missing-component-license.spdx30.json"),
 			Feature:                      "comp_license",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_hash
@@ -1754,13 +1754,13 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX3 comp_hash absent: 1 component missing hash",
+			Name:                         "cert-in SPDX3 comp_hash absent: 2 components missing hash",
 			SBOMFile:                     filepath.Join(base, "missing-component-hash.spdx30.json"),
 			Feature:                      "comp_hash",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_uniq_id
@@ -1774,13 +1774,13 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX3 comp_uniq_id absent: 1 component missing PURL",
+			Name:                         "cert-in SPDX3 comp_uniq_id absent: 2 components missing PURL",
 			SBOMFile:                     filepath.Join(base, "missing-component-uniq-id.spdx30.json"),
 			Feature:                      "comp_uniq_id",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_dependencies
@@ -1794,12 +1794,12 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                          "cert-in SPDX3 comp_dependencies orphan: 2 components (orphan due to parser)",
+			Name:                          "cert-in SPDX3 comp_dependencies orphan: 3 components (1 orphan)",
 			SBOMFile:                      filepath.Join(base, "orphan-component.spdx30.json"),
 			Feature:                       "comp_dependencies",
 			Profile:                       "cert-in",
-			ExpectedPresentComponentCount: 2,
-			ExpectedTotalComponents:       2,
+			ExpectedPresentComponentCount: 3,
+			ExpectedTotalComponents:       3,
 		},
 		// ------------------------------------------------------------------
 		// comp_known_unknown
@@ -1814,7 +1814,7 @@ func TestListIntegrationForSPDX3_CERTIN(t *testing.T) {
 		},
 		{
 			Name:                         "cert-in SPDX3 comp_known_unknown absent: 2 components missing completeness",
-			SBOMFile:                     filepath.Join(base, "missing-known-unknown.spdx30.json"),
+			SBOMFile:                     filepath.Join(base, "missing-component-known-unknown.spdx30.json"),
 			Feature:                      "comp_known_unknown",
 			Profile:                      "cert-in",
 			Missing:                      true,
@@ -1909,13 +1909,13 @@ func TestListIntegrationForSPDX23_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX23 comp_name absent: 1 component missing name",
+			Name:                         "cert-in SPDX23 comp_name absent: 2 components missing name",
 			SBOMFile:                     filepath.Join(base, "missing-component-name.spdx23.json"),
 			Feature:                      "comp_name",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_version
@@ -1929,13 +1929,13 @@ func TestListIntegrationForSPDX23_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX23 comp_version absent: 1 component missing version",
+			Name:                         "cert-in SPDX23 comp_version absent: 2 components missing version",
 			SBOMFile:                     filepath.Join(base, "missing-component-version.spdx23.json"),
 			Feature:                      "comp_version",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_description
@@ -1949,13 +1949,13 @@ func TestListIntegrationForSPDX23_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX23 comp_description absent: 1 component missing description",
-			SBOMFile:                     filepath.Join(base, "missing-description.spdx23.json"),
+			Name:                         "cert-in SPDX23 comp_description absent: 2 components missing description",
+			SBOMFile:                     filepath.Join(base, "missing-component-description.spdx23.json"),
 			Feature:                      "comp_description",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_supplier
@@ -1969,13 +1969,13 @@ func TestListIntegrationForSPDX23_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX23 comp_supplier absent: 1 component missing supplier",
+			Name:                         "cert-in SPDX23 comp_supplier absent: 2 components missing supplier",
 			SBOMFile:                     filepath.Join(base, "missing-component-supplier.spdx23.json"),
 			Feature:                      "comp_supplier",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_license
@@ -1989,13 +1989,13 @@ func TestListIntegrationForSPDX23_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX23 comp_license absent: 1 component missing license",
+			Name:                         "cert-in SPDX23 comp_license absent: 2 components missing license",
 			SBOMFile:                     filepath.Join(base, "missing-component-license.spdx23.json"),
 			Feature:                      "comp_license",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_hash
@@ -2009,13 +2009,13 @@ func TestListIntegrationForSPDX23_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX23 comp_hash absent: 1 component missing hash",
+			Name:                         "cert-in SPDX23 comp_hash absent: 2 components missing hash",
 			SBOMFile:                     filepath.Join(base, "missing-component-hash.spdx23.json"),
 			Feature:                      "comp_hash",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_uniq_id
@@ -2029,13 +2029,13 @@ func TestListIntegrationForSPDX23_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in SPDX23 comp_uniq_id absent: 1 component missing PURL",
+			Name:                         "cert-in SPDX23 comp_uniq_id absent: 2 components missing PURL",
 			SBOMFile:                     filepath.Join(base, "missing-component-uniq-id.spdx23.json"),
 			Feature:                      "comp_uniq_id",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
-			ExpectedTotalComponents:      1,
+			ExpectedAbsentComponentCount: 2,
+			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
 		// comp_dependencies
@@ -2156,12 +2156,12 @@ func TestListIntegrationForCDX_CERTIN(t *testing.T) {
 			ExpectedTotalComponents:       2,
 		},
 		{
-			Name:                         "cert-in CDX comp_name absent: 1 component missing name",
+			Name:                         "cert-in CDX comp_name absent: 2 components missing name",
 			SBOMFile:                     filepath.Join(base, "missing-component-name.cdx.json"),
 			Feature:                      "comp_name",
 			Profile:                      "cert-in",
 			Missing:                      true,
-			ExpectedAbsentComponentCount: 1,
+			ExpectedAbsentComponentCount: 2,
 			ExpectedTotalComponents:      2,
 		},
 		// ------------------------------------------------------------------
