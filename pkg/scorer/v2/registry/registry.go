@@ -328,7 +328,7 @@ var ProfileSpecificFeatures = map[string][]string{
 		"comp_name", "comp_version", "comp_description", "comp_supplier",
 		"comp_license", "comp_dependencies", "comp_known_unknown", "comp_hash",
 		"sbom_author", "sbom_timestamp", "comp_executable_prop", "comp_archive_prop",
-		"comp_structured_prop", "comp_uniq_id",
+		"comp_structured_prop", "comp_uniq_id", "comp_comment",
 		// Ignored fields
 		"comp_origin", "comp_vulnerabilities", "comp_patch_status", "comp_release_date",
 		"comp_eol_date", "comp_criticality", "comp_usage_restrictions",
@@ -474,6 +474,9 @@ var CompKeyToEvaluatingFunction = map[string]catalog.ComprFeatEval{
 	"comp_unique_identifiers":   extractors.CompWithUniqLocalIDs,
 	"comp_depth":                extractors.CompWithDependencies,
 	"software_identifiers":      extractors.CompWithUniqLocalIDs,
+	"comp_description":          extractors.CompWithDescription,
+	"comp_comment":              extractors.CompWithComment,
+	"comp_known_unknown":        extractors.CompWithDeclaredCompleteness,
 	"artifact_integrity":        extractors.CompWithStrongChecksums,
 	"relationships_coverage":    extractors.CompWithDependencies,
 	"license_coverage":          extractors.CompWithLicenses,
