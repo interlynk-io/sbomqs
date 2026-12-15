@@ -15,7 +15,7 @@ The CERT-In Technical Guidelines mandate that government departments, public sec
 
 ### Scope of This Reference
 
-CERT-In defines **21 data fields** (Table 5, Section 4.2) plus **6 practices and processes** areas. `sbomqs` evaluates **14 fields that can be directly represented** in SPDX and CycloneDX SBOM formats. The remaining **13 fields and process areas are included in the profile but ignored in scoring** because they either lack standard SBOM data fields, require external API lookups, or describe operational procedures rather than SBOM content.
+CERT-In defines **21 data fields** (Table 5, Section 4.2) plus **6 practices and processes** areas. `sbomqs` evaluates **15 fields that can be directly represented** in SPDX and CycloneDX SBOM formats. The remaining **12 fields and process areas are included in the profile but ignored in scoring** because they either lack standard SBOM data fields, require external API lookups, or describe operational procedures rather than SBOM content.
 
 | # | CERT-In Requirement | Score Impact | Rationale |
 |---|---------------------|--------------|-----------|
@@ -33,6 +33,7 @@ CERT-In defines **21 data fields** (Table 5, Section 4.2) plus **6 practices and
 | 12 | Archive Property | ✅ Scored | Native SPDX/CycloneDX field (via distribution artifact) |
 | 13 | Structured Property | ✅ Scored | Native SPDX/CycloneDX field (via distribution artifact) |
 | 14 | Unique Identifier | ✅ Scored | Native SPDX/CycloneDX field (PURL, CPE, SWID) |
+| 15 | Component Comment | ✅ Scored | SPDX per-package `comment`; CycloneDX has no standard per-component comment field |
 | 6 | Component Origin | ⚪ Ignored | No unambiguous standard mapping; to be researched |
 | 8 | Vulnerabilities | ⚪ Ignored | Requires external CVE/VEX lookup; separate document type |
 | 9 | Patch Status | ⚪ Ignored | Runtime/process metadata, not SBOM content |
@@ -40,7 +41,6 @@ CERT-In defines **21 data fields** (Table 5, Section 4.2) plus **6 practices and
 | 11 | End-of-Life (EOL) Date | ⚪ Ignored | No standard SBOM data field for lifecycle dates |
 | 12 | Criticality | ⚪ Ignored | Organizational classification, not machine-readable SBOM data |
 | 13 | Usage Restrictions | ⚪ Ignored | Governance metadata, not standard SBOM content |
-| 15 | Comments or Notes | ⚪ Ignored | SPDX supports per-package `comment`, but CycloneDX has no standard per-component comment field |
 | — | Frequency (process) | ⚪ Ignored | Process metadata: how often the SBOM is refreshed |
 | — | Depth (process) | ⚪ Ignored | Process metadata: granularity of dependency enumeration |
 | — | Distribution and Delivery (process) | ⚪ Ignored | Operational procedure, not SBOM data |
@@ -477,6 +477,35 @@ The component must have at least one unique identifier. `sbomqs` prefers PURL (P
 
 ---
 
+### 15. Component Comment
+
+**CERT-In Requirement:**
+> "Additional comments or notes that describe the software component, its characteristics, or usage context."
+
+**sbomqs Interpretation:**
+Every component should include a non-empty comment or note. For SPDX, this is the per-package `comment` field. CycloneDX has no standard per-component comment field, so this field is evaluated only for SPDX formats.
+
+**Accepted Values:**
+
+- Non-empty string describing the component
+- Must not be placeholder text like `N/A` or `NOASSERTION`
+
+**Evaluation Results:**
+
+- `compliant` — comment is present and meaningful
+- `missing` — no comment is declared
+
+**SBOM Mappings:**
+
+- SPDX v2.3+:
+  - `packages[].comment`
+- SPDX v3.0.1+:
+  - `software_Package.comment` (inherited from `Element`)
+- CycloneDX v1.4+:
+  - No standard per-component comment field (evaluated as N/A)
+
+---
+
 ## Summary Table
 
 | # | Field | Level | CERT-In Section | SPDX v2.3 Mapping | SPDX v3.0 Mapping | CycloneDX Mapping |
@@ -495,6 +524,7 @@ The component must have at least one unique identifier. `sbomqs` prefers PURL (P
 | 12 | Archive Property | Component | §4.2 #19 | Limited support | `software_File.additionalPurpose` (`archive`) | Component `properties[]` / inferred from `type` |
 | 13 | Structured Property | Component | §4.2 #20 | Limited support | `software_File.additionalPurpose` (`container`) | Component `properties[]` / inferred from `type` |
 | 14 | Unique Identifier | Component | §4.2 #21 | `packages[].externalRefs[]` (PURL/CPE/SWID) | `software_Package.externalIdentifier` (PURL/CPE) | `components[].purl` / `components[].cpe` / `components[].swid` |
+| 15 | Component Comment | Component | §4.2 #15 | `packages[].comment` | `software_Package.comment` | No standard per-component comment field |
 
 ## Fields Not Supported by SBOM Formats
 
@@ -507,14 +537,13 @@ The component must have at least one unique identifier. `sbomqs` prefers PURL (P
 | End-of-Life (EOL) Date (§4.2 #11) | No standard SBOM data field for lifecycle dates. Requires external data sources such as vendor pages or endoflife.date. |
 | Criticality (§4.2 #12) | Organizational classification. Describes importance to the application, which is subjective and not machine-readable in SBOM formats. |
 | Usage Restrictions (§4.2 #13) | Governance metadata. Describes export controls and IP rights, which are not represented in standard SBOM data fields. |
-| Comments or Notes (§4.2 #15) | SPDX supports per-package `comment`, but CycloneDX has no standard per-component comment field. Not extracted by `sbomqs`. |
 | Frequency (Practice) | Process metadata. Describes how often the SBOM is refreshed, not data within the SBOM. |
 | Depth (Practice) | Process metadata. Describes the granularity of dependency enumeration, which is a generator configuration, not SBOM content. |
 | Distribution and Delivery (Practice) | Operational procedure. Describes secure sharing mechanisms, not what the SBOM contains. |
 | Access Control (Practice) | Governance metadata. Describes who can access the SBOM, not what it contains. |
 | Accommodation of Mistakes (Practice) | Process/policy attribute. Describes organizational error-handling practices, not SBOM data. |
 
-Organizations seeking full CERT-In compliance must address these 13 requirements through **operational procedures, external vulnerability databases, and governance frameworks** outside the scope of automated SBOM tooling.
+Organizations seeking full CERT-In compliance must address these 12 requirements through **operational procedures, external vulnerability databases, and governance frameworks** outside the scope of automated SBOM tooling.
 
 ---
 
@@ -522,15 +551,15 @@ Organizations seeking full CERT-In compliance must address these 13 requirements
 
 The CERT-In profile in `sbomqs` uses a simple proportional scoring model:
 
-- Each of the 14 scored fields is weighted equally.
+- Each of the 15 scored fields is weighted equally.
 - For component-level fields, the score is proportional to the fraction of components that satisfy the field.
-- The 13 ignored fields appear in the report but do not contribute to the score.
+- The 12 ignored fields appear in the report but do not contribute to the score.
 
 ### Score Interpretation
 
 | Score | Grade | Interpretation |
 |-------|-------|----------------|
-| 10.0 | A | All 14 scored fields fully satisfied |
+| 10.0 | A | All 15 scored fields fully satisfied |
 | 7.5–9.9 | B | Most fields satisfied, minor gaps |
 | 5.0–7.4 | C | Significant gaps in one or more fields |
 | 2.5–4.9 | D | Major gaps, limited SBOM utility |
