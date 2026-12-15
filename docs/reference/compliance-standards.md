@@ -1,6 +1,6 @@
 # Compliance Reports
 
-`sbomqs` helps generating compliance reports for your SBOMs.  We support industry standard regulations/guidelines like NTIA minimum elements, BSI TR-03183-2 v1.1 & v2.0 and OpenChain Telco.  The goal of these compliance reports is to assess to which extent an SBOM file adheres to these standards, before it is distributed.
+`sbomqs` helps generating compliance reports for your SBOMs. We support industry standard regulations/guidelines including NTIA minimum elements, BSI TR-03183-2 (v1.1, v2.0, v2.1), OpenChain Telco, SEBI CSCRF, and CERT-In Technical Guidelines v2.0. The goal of these compliance reports is to assess to which extent an SBOM file adheres to these standards, before it is distributed.
 
 Our mapping of the various requirements to CycloneDX's and SPDX's SBOM format tags is documented below.
 
@@ -191,6 +191,48 @@ The [NTIA](https://www.ntia.doc.gov/files/ntia/publications/sbom_minimum_element
 |                         | 2.8        | `Component with Uniq IDs` | component->cpe, component->purl       | externalRef->cpe, externalRef->purl                     | Mandatory                                                      |
 | Practices and Processes | 3.1        | `Depth`                   | dependencies, compositions            | relationships                                           | optional                                                       |
 |                         | 3.2        | `Known Unknowns`          |                                       |                                                         | optional                                                       |
+
+## CERT-In Technical Guidelines v2.0
+
+The [Indian Computer Emergency Response Team (CERT-In)](https://www.cert-in.org.in) — Technical Guidelines on SBOM, Version 2.0 (09.07.2025) mandates that government departments, public sector organizations, essential services, and software export/services organizations maintain Software Bill of Materials (SBOMs) for transparency, vulnerability management, and supply chain security.
+
+- Released: July 2025
+- Issuer: Ministry of Electronics and Information Technology (MeitY), Government of India
+
+CERT-In defines **21 data fields** (Table 5, Section 4.2) plus **6 practices and processes** areas. `sbomqs` evaluates **15 fields** that can be directly represented in SPDX and CycloneDX formats. The remaining **12 fields and process areas** are included in the profile but ignored in scoring because they either lack standard SBOM data fields, require external API lookups, or describe operational procedures rather than SBOM content.
+
+| # | Requirement | Score Impact | CycloneDX v1.4+ | SPDX v2.3+ | SPDX v3.0.1+ | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| §4.2 #1 | Component Name | ✅ Scored | `components[].name` | `packages[].name` | `software_Package.name` | — |
+| §4.2 #2 | Component Version | ✅ Scored | `components[].version` | `packages[].versionInfo` | `software_Package.software_packageVersion` | — |
+| §4.2 #3 | Component Description | ✅ Scored | `components[].description` | `packages[].summary` / `.description` | `software_Package.summary` / `.description` | — |
+| §4.2 #4 | Component Supplier | ✅ Scored | `components[].supplier.name` / `.contact[].email` | `packages[].supplier` | `software_Package.suppliedBy` → `Organization` / `Person` | Strict — no originator fallback; rejects `NOASSERTION` / `NONE` |
+| §4.2 #5 | Component License | ✅ Scored | `components[].licenses[].license.id` / `.expression` | `packages[].licenseConcluded` / `.licenseDeclared` | `Relationship` `hasConcludedLicense` / `hasDeclaredLicense` → `simplelicensing_LicenseExpression` | Concluded preferred; declared fallback |
+| §4.2 #7 | Component Dependencies | ✅ Scored | `dependencies[]` + `compositions[]` | `relationships[]` (`DESCRIBES`, `DEPENDS_ON`, `CONTAINS`) | `Relationship` (`dependsOn`, `contains`, `describes`) | Graph completeness check |
+| Practices #3 | Known Unknowns | ✅ Scored | `compositions[].aggregate` | N/A — ignored | `Relationship.completeness` | SPDX 2.3 lacks native completeness field |
+| §4.2 #14 | Checksums or Hashes | ✅ Scored | `components[].hashes[]` | `packages[].checksums[]` | `software_File.verifiedUsing[]` / `software_Package.verifiedUsing[]` | Any algorithm accepted |
+| §4.2 #16 | Author of SBOM Data | ✅ Scored | `metadata.authors[]` / `metadata.tools[]` | `creationInfo.creators[]` | `CreationInfo.createdBy[]` / `.createdUsing[]` | Tool, Person, or Organization |
+| §4.2 #17 | Timestamp | ✅ Scored | `metadata.timestamp` | `creationInfo.created` | `CreationInfo.created` | — |
+| §4.2 #18 | Executable Property | ✅ Scored | Component `properties[]` / inferred from `type` | Limited support | `software_File.additionalPurpose` (`executable`) via `hasDistributionArtifact` | Logical components exempt |
+| §4.2 #19 | Archive Property | ✅ Scored | Component `properties[]` / inferred from `type` | Limited support | `software_File.additionalPurpose` (`archive`) via `hasDistributionArtifact` | Logical components exempt |
+| §4.2 #20 | Structured Property | ✅ Scored | Component `properties[]` / inferred from `type` | Limited support | `software_File.additionalPurpose` (`container`) via `hasDistributionArtifact` | Logical components exempt |
+| §4.2 #21 | Unique Identifier | ✅ Scored | `components[].purl` / `.cpe` / `.swid` | `packages[].externalRefs[]` | `software_Package.externalIdentifier` | PURL, CPE, or SWID |
+| §4.2 #15 | Component Comment | ✅ Scored | No standard per-component comment field | `packages[].comment` | `software_Package.comment` | SPDX only; CycloneDX not supported |
+| §4.2 #6 | Component Origin | ⚪ Ignored | — | — | — | No unambiguous standard mapping |
+| §4.2 #8 | Vulnerabilities | ⚪ Ignored | — | — | — | Requires external CVE/VEX lookup |
+| §4.2 #9 | Patch Status | ⚪ Ignored | — | — | — | Runtime/process metadata |
+| §4.2 #10 | Release Date | ⚪ Ignored | — | — | — | No standard SBOM data field |
+| §4.2 #11 | End-of-Life (EOL) Date | ⚪ Ignored | — | — | — | No standard SBOM data field |
+| §4.2 #12 | Criticality | ⚪ Ignored | — | — | — | Organizational classification |
+| §4.2 #13 | Usage Restrictions | ⚪ Ignored | — | — | — | Governance metadata |
+| — | Frequency | ⚪ Ignored | — | — | — | Process metadata |
+| — | Depth | ⚪ Ignored | — | — | — | Process metadata |
+| — | Distribution and Delivery | ⚪ Ignored | — | — | — | Operational procedure |
+| — | Access Control | ⚪ Ignored | — | — | — | Governance metadata |
+| — | Accommodation of Mistakes | ⚪ Ignored | — | — | — | Process/policy attribute |
+
+> **Further reading:**
+> - [CERT-In Compliance Reference](cert-in-compliance.md) — Detailed field mappings and sbomqs scoring logic
 
 ## SEBI CSCRF: SBOM Requirements
 

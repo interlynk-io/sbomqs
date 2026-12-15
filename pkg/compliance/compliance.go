@@ -51,6 +51,8 @@ const (
 	NTIA_2026_REPORT = "NTIA"
 	// SEBI_REPORT represents the SEBI Cyber Security and Cyber Resilience Framework.
 	SEBI_REPORT = "SEBI"
+	// CERTIN_REPORT represents the CERT-In Technical Guidelines on SBOM v2.0.
+	CERTIN_REPORT = "CERT-IN"
 )
 
 func validReportTypes() map[string]bool {
@@ -63,6 +65,9 @@ func validReportTypes() map[string]bool {
 		FSCT_V3:          true,
 		NTIA_2026_REPORT: true,
 		SEBI_REPORT:      true,
+		CERTIN_REPORT:    true,
+		"CERT":           true,
+		"cert":           true,
 	}
 }
 
@@ -148,6 +153,10 @@ func ComplianceResult(ctx context.Context, doc sbom.Document, reportType, fileNa
 	case reportType == SEBI_REPORT:
 		log.Debug("Running SEBI CSCRF compliance report")
 		sebiResult(ctx, doc, fileName, outFormat, coloredOutput)
+
+	case reportType == CERTIN_REPORT || reportType == "CERT" || reportType == "cert":
+		log.Debug("Running CERT-In compliance report")
+		certinResult(ctx, doc, fileName, outFormat, coloredOutput)
 
 	default:
 		log.Warn("No compliance report generated",

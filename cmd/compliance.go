@@ -80,6 +80,14 @@ BSI TR-03183-2, Framing Software Component Transparency (v3) and OpenChain Telco
 		ctx := logger.WithLogger(context.Background())
 
 		engParams := setupEngineParams(cmd, args)
+
+		// Validate file exists before processing
+		validPaths := validatePaths(ctx, engParams.Path)
+		if len(validPaths) == 0 {
+			return fmt.Errorf("no valid paths provided")
+		}
+		engParams.Path = validPaths
+
 		return engine.ComplianceRun(ctx, engParams)
 	},
 }
@@ -134,6 +142,13 @@ func setupEngineParams(cmd *cobra.Command, args []string) *engine.Params {
 	engParams.Sebi, _ = cmd.Flags().GetBool("sebi")
 	if v, _ := cmd.Flags().GetBool("sebi-cscrf"); v {
 		engParams.Sebi = true
+	}
+	engParams.Certin, _ = cmd.Flags().GetBool("cert")
+	if v, _ := cmd.Flags().GetBool("certin"); v {
+		engParams.Certin = true
+	}
+	if v, _ := cmd.Flags().GetBool("cert-in"); v {
+		engParams.Certin = true
 	}
 	if v, _ := cmd.Flags().GetBool("cisa-2026"); v {
 		engParams.Ntia = true
@@ -197,6 +212,9 @@ func init() {
 	complianceCmd.Flags().BoolP("fsct", "f", false, "Framing Software Component Transparency (v3)")
 	complianceCmd.Flags().BoolP("sebi", "", false, "SEBI Cyber Security and Cyber Resilience Framework (CSCRF)")
 	complianceCmd.Flags().BoolP("sebi-cscrf", "", false, "SEBI Cyber Security and Cyber Resilience Framework (CSCRF)")
+	complianceCmd.Flags().BoolP("cert", "", false, "CERT-In Technical Guidelines on SBOM v2.0")
+	complianceCmd.Flags().BoolP("certin", "", false, "CERT-In Technical Guidelines on SBOM v2.0")
+	complianceCmd.Flags().BoolP("cert-in", "", false, "CERT-In Technical Guidelines on SBOM v2.0")
 	complianceCmd.Flags().BoolP("cisa-2026", "", false, "NTIA Minimum Elements (2026)")
 	complianceCmd.Flags().BoolP("cisa2026", "", false, "NTIA Minimum Elements (2026)")
 	complianceCmd.Flags().BoolP("cisa", "", false, "NTIA Minimum Elements (2026)")

@@ -5,9 +5,11 @@ The `sbomqs compliance` command validates SBOMs against industry standards and r
 ## Overview
 
 The compliance command supports multiple standards:
+
 - **BSI TR-03183-2 v2.1.0**: German Federal Office for Information Security (latest)
 - **BSI TR-03183-2 v2.0.0**: German Federal Office for Information Security
 - **BSI TR-03183-2 v1.1**: German Federal Office for Information Security (legacy)
+- **CERT-In v2.0**: Indian Computer Emergency Response Team — Technical Guidelines on SBOM
 - **FSCT v3**: Framing Software Component Transparency
 - **OpenChain Telco**: Telecommunications industry requirements
 - **NTIA**: National Telecommunications and Information Administration (coming soon)
@@ -27,6 +29,7 @@ sbomqs compliance [flags] <SBOM file>
 - `--telco, -t`: Check OpenChain Telco compliance
 - `--ntia`: Check NTIA minimum elements (coming soon)
 - `--sebi` or `--sebi-cscrf`: Check SEBI CSCRF compliance
+- `--certin`, `--cert-in`, or `--cert`: Check CERT-In Technical Guidelines v2.0 compliance
 
 ### Output Format Flags
 - `--basic, -b`: Simplified output with score summary
@@ -109,6 +112,105 @@ Additional Requirements:
 - Lifecycle Phase: Build phase documented
 - Security Contact: security@example.com
 ```
+
+### CERT-In Technical Guidelines v2.0
+
+Indian Computer Emergency Response Team (CERT-In) Technical Guidelines on SBOM, Version 2.0 (09.07.2025). Mandates SBOM fields for government departments, public sector organizations, essential services, and software export/services organizations.
+
+```bash
+$ sbomqs compliance --certin testdata/certin/cdx/complete-valid.cdx.json
+
+CERT-In Technical Guidelines v2.0 Compliance Report
+Compliance score by Interlynk Score: 10.0  RequiredScore: 10.0  OptionalScore: 0.0 for testdata/certin/cdx/complete-valid.cdx.json
+
++-----------+---------+---------------------------+----------------------------------------------+-------+
+| ELEMENTID | SECTION |         DATAFIELD         |                ELEMENT RESULT                | SCORE |
++-----------+---------+---------------------------+----------------------------------------------+-------+
+| SBOM      |       9 | Author of SBOM Data       | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      10 | Timestamp                 | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 16*     | Component Origin          | not-supported-by-sbom-formats                |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 17*     | Vulnerabilities           | requires-external-cve-vex-lookup             |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 18*     | Patch Status              | process-metadata-not-sbom-field              |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 19*     | Release Date              | no-standard-sbom-field                       |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 20*     | EOL Date                  | no-standard-sbom-field                       |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 21*     | Criticality               | organizational-classification-not-sbom-field |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 22*     | Usage Restrictions        | governance-metadata-not-sbom-field           |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 23*     | Frequency                 | process-attribute-not-sbom-field             |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 24*     | Depth                     | generator-configuration-not-sbom-field       |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 25*     | Distribution/Delivery     | operational-procedure-not-sbom-field         |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 26*     | Access Control            | governance-attribute-not-sbom-field          |   0.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 27*     | Accommodation of Mistakes | process-policy-attribute-not-sbom-field      |   0.0 |
++-----------+---------+---------------------------+----------------------------------------------+-------+
+| primary   |       1 | Component Name            | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       2 | Component Version         | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       3 | Component Description     | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       4 | Component Supplier        | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       5 | Component License         | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       6 | Component Dependencies    | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       7 | Known Unknown             | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       8 | Checksums or Hashes       | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      11 | Executable Property       | executable                                   |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      12 | Archive Property          | no-archive                                   |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      13 | Structured Property       | structured                                   |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      14 | Unique Identifier         | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 15*     | Component Comment         | no-cyclonedx-per-component-comment-field     |   0.0 |
++-----------+---------+---------------------------+----------------------------------------------+-------+
+| dep       |       1 | Component Name            | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       2 | Component Version         | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       3 | Component Description     | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       4 | Component Supplier        | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       5 | Component License         | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       6 | Component Dependencies    | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       7 | Known Unknown             | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |       8 | Checksums or Hashes       | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      11 | Executable Property       | non-executable                               |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      12 | Archive Property          | archive                                      |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      13 | Structured Property       | structured                                   |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           |      14 | Unique Identifier         | compliant                                    |  10.0 |
++           +---------+---------------------------+----------------------------------------------+-------+
+|           | 15*     | Component Comment         | no-cyclonedx-per-component-comment-field     |   0.0 |
++-----------+---------+---------------------------+----------------------------------------------+-------+
+
+NOTE: * indicates optional / ignored fields
+```
+
+Supported aliases: `--certin`, `--cert-in`, `--cert`
 
 ### OpenChain Telco
 
@@ -385,4 +487,5 @@ sbomqs compliance --fsct problematic.json --debug
 ## References
 
 - [Compliance Standards](../reference/compliance-standards.md) — Mapping of all supported standards to SBOM format fields
+- [CERT-In Compliance Reference](../reference/cert-in-compliance.md) — Detailed CERT-In field mappings and scoring logic
 - [SEBI CSCRF Compliance Reference](../reference/sebi-cscrf-compliance.md) — Detailed SEBI field mappings and scoring logic

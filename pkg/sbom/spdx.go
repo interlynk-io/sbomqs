@@ -355,6 +355,8 @@ func (s *SpdxDoc) parseComps() {
 
 		nc.Version = sc.PackageVersion
 		nc.Name = sc.PackageName
+		nc.Description = sc.PackageDescription
+		nc.Comment = sc.PackageComment
 		nc.Purpose = sc.PrimaryPackagePurpose
 		nc.Spdxid = string(sc.PackageSPDXIdentifier)
 		nc.CopyRight = sc.PackageCopyrightText

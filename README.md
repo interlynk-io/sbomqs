@@ -75,7 +75,8 @@ In today's software landscape, understanding and managing your software supply c
 ### 📋 Reference
 
 - **[Quality Checks](docs/reference/quality-checks.md)** - All scoring criteria explained
-- **[Compliance Standards](docs/reference/compliance-standards.md)** - BSI, NTIA, FSCT, SEBI CSCRF mappings
+- **[Compliance Standards](docs/reference/compliance-standards.md)** - BSI, NTIA, FSCT, SEBI CSCRF, CERT-In mappings
+- **[CERT-In Compliance Reference](docs/reference/cert-in-compliance.md)** - Detailed CERT-In field mappings and scoring logic
 - **[SEBI CSCRF Compliance Reference](docs/reference/sebi-cscrf-compliance.md)** - Detailed SEBI field mappings and scoring logic
 
 ## Basic Examples
@@ -112,6 +113,9 @@ sbomqs compliance --fsct samples/photon.spdx.json
 
 # OpenChain Telco
 sbomqs compliance --oct samples/photon.spdx.json
+
+# CERT-In Technical Guidelines v2.0
+sbomqs compliance --certin samples/photon.spdx.json
 ```
 
 ### Score Specific Features
@@ -125,6 +129,9 @@ sbomqs score samples/photon.spdx.json --profile ntia --feature comp_name,comp_ve
 
 # Score BSI v2.1-specific features
 sbomqs score my-app.cdx.json --profile bsi --feature sbom_spec_version,sbom_creator,comp_name
+
+# Score CERT-In-specific features
+sbomqs score my-app.spdx.json --profile certin --feature comp_name,comp_version,comp_comment
 
 # Score with JSON output for automation
 sbomqs score samples/photon.spdx.json --profile ntia --feature comp_name --json

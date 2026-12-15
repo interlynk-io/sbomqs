@@ -15,7 +15,7 @@ sbomqs list --feature <feature> [flags] <sbom-file>
 | Flag | Short | Default | Description |
 |------|-------|---------|-------------|
 | `--feature` | | _(required)_ | Feature to inspect. Run `sbomqs features` to see all supported features. |
-| `--profile` | | | Compliance profile to use for feature extraction (`bsi`, `bsiv11`, `bsiv20`, `bsiv21`, `ntia`, `fsct`, `sebi`, `sebi-cscrf`, `interlynk`). `bsi` is an alias for the latest version (`bsiv21`). When set, only features defined for that profile are accepted. |
+| `--profile` | | | Compliance profile to use for feature extraction (`bsi`, `bsiv11`, `bsiv20`, `bsiv21`, `certin`, `cert-in`, `cert`, `ntia`, `fsct`, `sebi`, `sebi-cscrf`, `interlynk`). `bsi` is an alias for the latest version (`bsiv21`). When set, only features defined for that profile are accepted. |
 | `--missing` | `-m` | false | Show only components or properties that do NOT have the feature. |
 | `--show` | `-s` | false | Show the actual field value alongside the presence indicator. |
 | `--basic` | `-b` | false | Output results in single-line format. |
@@ -159,6 +159,28 @@ When `--profile` is specified, feature extraction follows the rules of that comp
 | `comp_effective_license` | Component | Optional | Effective licence |
 | `comp_source_hash` | Component | Optional | Source code hash |
 | `comp_security_txt_url` | Component | Optional | security.txt URL |
+
+#### CERT-In Technical Guidelines v2.0 (`--profile certin`, `--profile cert-in`, or `--profile cert`) — 15 features
+
+| Feature | Level | Description |
+|---------|-------|-------------|
+| `sbom_author` | SBOM | SBOM author (tool, person, or organization) |
+| `sbom_timestamp` | SBOM | SBOM creation timestamp |
+| `comp_name` | Component | Component name |
+| `comp_version` | Component | Component version |
+| `comp_description` | Component | Component description or summary |
+| `comp_supplier` | Component | Component supplier (name or email) |
+| `comp_license` | Component | License information (concluded or declared) |
+| `comp_dependencies` | Component | Dependency relationships and graph completeness |
+| `comp_known_unknown` | Component | Explicit dependency completeness declaration |
+| `comp_hash` | Component | Cryptographic hash of components |
+| `comp_executable_prop` | Component | Whether component is executable (logical components exempt) |
+| `comp_archive_prop` | Component | Whether component is an archive (logical components exempt) |
+| `comp_structured_prop` | Component | Whether component is structured or unstructured (logical components exempt) |
+| `comp_uniq_id` | Component | PURL, CPE, or SPDX ID for each component |
+| `comp_comment` | Component | Per-component comments or notes (SPDX only; CycloneDX not supported) |
+
+> **Note:** CERT-In also requires Component Origin, Vulnerabilities, Patch Status, Release Date, EOL Date, Criticality, Usage Restrictions, Frequency, Depth, Distribution/Delivery, Access Control, and Accommodation of Mistakes. These are not supported by SPDX/CycloneDX formats and appear only in the compliance report.
 
 #### NTIA 2021 (`--profile ntia`) — 7 features
 
@@ -306,6 +328,19 @@ sbomqs list --profile bsiv21 --feature comp_deployable_hash --show my-app.cdx.js
 sbomqs list --profile ntia --feature comp_uniq_id --missing my-app.spdx.json
 ```
 
+### CERT-In field inspection
+
+```bash
+# Show component comments (SPDX only)
+sbomqs list --profile certin --feature comp_comment --show my-app.spdx.json
+
+# Find components missing supplier information
+sbomqs list --profile certin --feature comp_supplier --missing my-app.spdx.json
+
+# Check executable property flags
+sbomqs list --profile certin --feature comp_executable_prop --show my-app.spdx.json
+```
+
 ### Interlynk profile field inspection
 
 ```bash
@@ -344,4 +379,5 @@ sbomqs list --feature comp_supplier --basic my-app.spdx.json
 ## References
 
 - [Compliance Standards](../reference/compliance-standards.md) — Mapping of all supported standards to SBOM format fields
+- [CERT-In Compliance Reference](../reference/cert-in-compliance.md) — Detailed CERT-In field mappings and scoring logic
 - [SEBI CSCRF Compliance Reference](../reference/sebi-cscrf-compliance.md) — Detailed SEBI field mappings and scoring logic

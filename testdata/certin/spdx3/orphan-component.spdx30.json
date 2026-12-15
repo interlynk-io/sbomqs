@@ -1,0 +1,201 @@
+{
+  "@context": ["https://spdx.org/rdf/3.0.1/spdx-context.jsonld"],
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "SPDXRef-DOCUMENT",
+      "name": "certin-orphan",
+      "creationInfo": "_:creationinfo",
+      "element": ["SPDXRef-App", "SPDXRef-Lib", "SPDXRef-Orphan", "SPDXRef-File-App", "SPDXRef-File-Lib", "SPDXRef-File-Orphan", "SPDXRef-License-MIT", "SPDXRef-License-Apache", "SPDXRef-License-BSD"],
+      "profileConformance": ["core", "software", "licensing"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-01T00:00:00Z",
+      "createdBy": ["_:author"]
+    },
+    {
+      "type": "Person",
+      "@id": "_:author",
+      "name": "Test Author"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-App",
+      "name": "my-application",
+      "packageVersion": "1.0.0",
+      "description": "Application component",
+      "primaryPurpose": "application",
+      "downloadLocation": "NOASSERTION",
+      "packageUrl": "pkg:maven/com.example/app@1.0.0",
+      "suppliedBy": "_:supplier-app",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Lib",
+      "name": "my-library",
+      "packageVersion": "2.0.0",
+      "description": "Library component",
+      "primaryPurpose": "library",
+      "downloadLocation": "NOASSERTION",
+      "packageUrl": "pkg:maven/com.example/lib@2.0.0",
+      "suppliedBy": "_:supplier-lib",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "SPDXRef-Orphan",
+      "name": "orphan-library",
+      "packageVersion": "3.0.0",
+      "description": "Orphan library with no dependency link",
+      "primaryPurpose": "library",
+      "downloadLocation": "NOASSERTION",
+      "packageUrl": "pkg:maven/com.example/orphan@3.0.0",
+      "suppliedBy": "_:supplier-orphan",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      ]
+    },
+    {
+      "type": "software_SoftwareArtifact",
+      "spdxId": "SPDXRef-File-App",
+      "name": "app.jar",
+      "software_artifact": {
+        "software_contentIdentifier": "pkg:maven/com.example/app@1.0.0"
+      }
+    },
+    {
+      "type": "software_SoftwareArtifact",
+      "spdxId": "SPDXRef-File-Lib",
+      "name": "lib.jar",
+      "software_artifact": {
+        "software_contentIdentifier": "pkg:maven/com.example/lib@2.0.0"
+      }
+    },
+    {
+      "type": "software_SoftwareArtifact",
+      "spdxId": "SPDXRef-File-Orphan",
+      "name": "orphan.jar",
+      "software_artifact": {
+        "software_contentIdentifier": "pkg:maven/com.example/orphan@3.0.0"
+      }
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "SPDXRef-License-MIT",
+      "simplelicensing_licenseExpression": "MIT",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "SPDXRef-License-Apache",
+      "simplelicensing_licenseExpression": "Apache-2.0",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "SPDXRef-License-BSD",
+      "simplelicensing_licenseExpression": "BSD-3-Clause",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier-app",
+      "name": "Example Inc"
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier-lib",
+      "name": "Open Source Org"
+    },
+    {
+      "type": "Organization",
+      "@id": "_:supplier-orphan",
+      "name": "Orphan Vendor"
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Describes",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "DESCRIBES",
+      "from": "SPDXRef-DOCUMENT",
+      "to": ["SPDXRef-App"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Depends",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "DEPENDS_ON",
+      "from": "SPDXRef-App",
+      "to": ["SPDXRef-Lib"],
+      "completeness": "complete"
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Dist-App",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasDistributionArtifact",
+      "from": "SPDXRef-App",
+      "to": ["SPDXRef-File-App"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Dist-Lib",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasDistributionArtifact",
+      "from": "SPDXRef-Lib",
+      "to": ["SPDXRef-File-Lib"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-Dist-Orphan",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasDistributionArtifact",
+      "from": "SPDXRef-Orphan",
+      "to": ["SPDXRef-File-Orphan"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-License-App",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasConcludedLicense",
+      "from": "SPDXRef-App",
+      "to": ["SPDXRef-License-MIT"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-License-Lib",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasConcludedLicense",
+      "from": "SPDXRef-Lib",
+      "to": ["SPDXRef-License-Apache"]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "SPDXRef-Rel-License-Orphan",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "hasConcludedLicense",
+      "from": "SPDXRef-Orphan",
+      "to": ["SPDXRef-License-BSD"]
+    }
+  ]
+}
