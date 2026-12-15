@@ -882,8 +882,9 @@ var ProfileSections = []ProfileSection{
 			{Name: "comp_archive_prop", Description: "Whether component is an archive (logical components exempt)"},
 			{Name: "comp_structured_prop", Description: "Whether component is structured or unstructured (logical components exempt)"},
 			{Name: "comp_uniq_id", Description: "PURL, CPE, or SPDX ID for each component"},
+			{Name: "comp_comment", Description: "Per-component comments or notes (SPDX only; CycloneDX not supported)"},
 		},
-		Note: "CERT-In also requires Component Origin, Vulnerabilities, Patch Status, Release Date, EOL Date, Criticality, Usage Restrictions, Comments, Frequency, Depth, Distribution/Delivery, Access Control, and Accommodation of Mistakes. These are not supported by SPDX/CycloneDX formats and are shown only in the compliance report.",
+		Note: "CERT-In also requires Component Origin, Vulnerabilities, Patch Status, Release Date, EOL Date, Criticality, Usage Restrictions, Frequency, Depth, Distribution/Delivery, Access Control, and Accommodation of Mistakes. These are not supported by SPDX/CycloneDX formats and are shown only in the compliance report.",
 	},
 	{
 		Name: "NTIA Minimum Elements (2026) (--profile ntia / cisa-2026 / cisa / cisa2026)",

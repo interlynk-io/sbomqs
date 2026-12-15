@@ -582,15 +582,6 @@ func CertInCompUsageRestrictions(_ sbom.Document) catalog.ProfFeatScore {
 	}
 }
 
-// CertInCompComments is ignored because CycloneDX has no standard per-component comment field.
-func CertInCompComments(_ sbom.Document) catalog.ProfFeatScore {
-	return catalog.ProfFeatScore{
-		Score:  0.0,
-		Desc:   "Not supported by CycloneDX — no standard per-component comment field",
-		Ignore: true,
-	}
-}
-
 // CertInFrequency is ignored because SBOM formats do not provide a field for update frequency.
 func CertInFrequency(_ sbom.Document) catalog.ProfFeatScore {
 	return catalog.ProfFeatScore{
