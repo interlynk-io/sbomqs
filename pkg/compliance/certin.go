@@ -52,7 +52,6 @@ const (
 	CERTIN_COMP_EOL_DATE
 	CERTIN_COMP_CRITICALITY
 	CERTIN_COMP_USAGE_RESTRICTIONS
-	CERTIN_COMP_COMMENTS
 	CERTIN_SBOM_FREQUENCY
 	CERTIN_SBOM_DEPTH
 	CERTIN_SBOM_DISTRIBUTION
@@ -79,7 +78,6 @@ func certinResult(ctx context.Context, doc sbom.Document, fileName string, outFo
 	dtb.AddRecord(certinCompEOLDate(doc))
 	dtb.AddRecord(certinCompCriticality(doc))
 	dtb.AddRecord(certinCompUsageRestrictions(doc))
-	dtb.AddRecord(certinCompComments(doc))
 	dtb.AddRecord(certinFrequency(doc))
 	dtb.AddRecord(certinDepth(doc))
 	dtb.AddRecord(certinDistribution(doc))
@@ -442,10 +440,6 @@ func certinCompCriticality(_ sbom.Document) *db.Record {
 
 func certinCompUsageRestrictions(_ sbom.Document) *db.Record {
 	return db.NewRecordStmtAdditional(CERTIN_COMP_USAGE_RESTRICTIONS, "doc", "governance-metadata-not-sbom-field", 0.0, true)
-}
-
-func certinCompComments(_ sbom.Document) *db.Record {
-	return db.NewRecordStmtAdditional(CERTIN_COMP_COMMENTS, "doc", "scored-per-component-for-spdx", 0.0, true)
 }
 
 func certinFrequency(_ sbom.Document) *db.Record {

@@ -49,12 +49,11 @@ var certinSectionDetails = map[int]bsiSection{
 	CERTIN_COMP_EOL_DATE:         {Title: "CERT-In §4.2", ID: "20", Required: false, DataField: "EOL Date"},
 	CERTIN_COMP_CRITICALITY:      {Title: "CERT-In §4.2", ID: "21", Required: false, DataField: "Criticality"},
 	CERTIN_COMP_USAGE_RESTRICTIONS: {Title: "CERT-In §4.2", ID: "22", Required: false, DataField: "Usage Restrictions"},
-	CERTIN_COMP_COMMENTS:         {Title: "CERT-In §4.2", ID: "23", Required: false, DataField: "Comments or Notes"},
-	CERTIN_SBOM_FREQUENCY:        {Title: "CERT-In §4.2", ID: "24", Required: false, DataField: "Frequency"},
-	CERTIN_SBOM_DEPTH:            {Title: "CERT-In §4.2", ID: "25", Required: false, DataField: "Depth"},
-	CERTIN_SBOM_DISTRIBUTION:     {Title: "CERT-In §4.2", ID: "26", Required: false, DataField: "Distribution/Delivery"},
-	CERTIN_SBOM_ACCESS_CONTROL:   {Title: "CERT-In §4.2", ID: "27", Required: false, DataField: "Access Control"},
-	CERTIN_SBOM_ACCOMMODATION:    {Title: "CERT-In §4.2", ID: "28", Required: false, DataField: "Accommodation of Mistakes"},
+	CERTIN_SBOM_FREQUENCY:        {Title: "CERT-In §4.2", ID: "23", Required: false, DataField: "Frequency"},
+	CERTIN_SBOM_DEPTH:            {Title: "CERT-In §4.2", ID: "24", Required: false, DataField: "Depth"},
+	CERTIN_SBOM_DISTRIBUTION:     {Title: "CERT-In §4.2", ID: "25", Required: false, DataField: "Distribution/Delivery"},
+	CERTIN_SBOM_ACCESS_CONTROL:   {Title: "CERT-In §4.2", ID: "26", Required: false, DataField: "Access Control"},
+	CERTIN_SBOM_ACCOMMODATION:    {Title: "CERT-In §4.2", ID: "27", Required: false, DataField: "Accommodation of Mistakes"},
 }
 
 func certinJSONReport(dtb *db.DB, fileName string) {

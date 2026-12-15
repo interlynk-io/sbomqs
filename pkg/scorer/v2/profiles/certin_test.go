@@ -2469,7 +2469,6 @@ func TestCertInIgnoredFields(t *testing.T) {
 		{"CompEOLDate", func(d sbom.Document) float64 { return CertInCompEOLDate(d).Score }},
 		{"CompCriticality", func(d sbom.Document) float64 { return CertInCompCriticality(d).Score }},
 		{"CompUsageRestrictions", func(d sbom.Document) float64 { return CertInCompUsageRestrictions(d).Score }},
-		{"CompComments", func(d sbom.Document) float64 { return CertInCompComments(d).Score }},
 		{"Frequency", func(d sbom.Document) float64 { return CertInFrequency(d).Score }},
 		{"Depth", func(d sbom.Document) float64 { return CertInDepth(d).Score }},
 		{"DistributionDelivery", func(d sbom.Document) float64 { return CertInDistributionDelivery(d).Score }},
