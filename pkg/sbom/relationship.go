@@ -43,3 +43,39 @@ func (r Relationship) GetType() string {
 func (r Relationship) GetCompleteness() string {
 	return r.Completeness
 }
+
+// DependencyState describes what is known about a component's outgoing relationships.
+type DependencyState int
+
+const (
+	// DependencyOutsideGraph means the edge-based graph has no relationship for the component.
+	DependencyOutsideGraph DependencyState = iota
+	// DependencyRecordMissing means the document uses explicit records, and the component has none.
+	DependencyRecordMissing
+	// DependencyKnown includes declared leaves with no outgoing relationships.
+	DependencyKnown
+)
+
+// GetComponentDependencyState returns the outgoing relationships and the component's
+// dependency state. Explicit records distinguish declared leaves from missing records.
+// For documents with only relationship edges, incoming edges identify leaves.
+func GetComponentDependencyState(doc Document, compID string) ([]GetRelationship, DependencyState) {
+	outgoing := doc.GetOutgoingRelations(compID)
+	if len(outgoing) > 0 {
+		return outgoing, DependencyKnown
+	}
+
+	if records, ok := doc.(interface{ HasDependencyRecord(string) bool }); ok {
+		if records.HasDependencyRecord(compID) {
+			return outgoing, DependencyKnown
+		}
+		return outgoing, DependencyRecordMissing
+	}
+
+	for _, rel := range doc.GetRelationships() {
+		if rel.GetTo() == compID {
+			return outgoing, DependencyKnown
+		}
+	}
+	return outgoing, DependencyOutsideGraph
+}

@@ -77,27 +77,18 @@ func GenericCompAllLicenses(_ sbom.Document, comp sbom.GetComponent) (bool, stri
 }
 
 // GenericCompDepth shows the direct dependencies of a component by name.
-// CycloneDX uses an explicit empty dependency record to declare a leaf.
 func GenericCompDepth(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	id := comp.GetID()
-	outgoing := doc.GetOutgoingRelations(id)
-	count := len(outgoing)
-
-	if count == 0 {
-		if records, ok := doc.(interface{ HasDependencyRecord(string) bool }); ok {
-			if records.HasDependencyRecord(id) {
-				return true, "leaf component", nil
-			}
-			return false, "dependencies unknown (no dependency record)", nil
-		}
-
-		// In formats without explicit dependency records, retain the edge-based check.
-		for _, r := range doc.GetRelationships() {
-			if r.GetTo() == id {
-				return true, "leaf component", nil
-			}
-		}
+	outgoing, state := sbom.GetComponentDependencyState(doc, comp.GetID())
+	switch state {
+	case sbom.DependencyRecordMissing:
+		return false, "dependencies unknown (no dependency record)", nil
+	case sbom.DependencyOutsideGraph:
 		return false, "not in dependency graph", nil
+	}
+
+	count := len(outgoing)
+	if count == 0 {
+		return true, "leaf component", nil
 	}
 
 	// Build an ID→name lookup so we can show human-readable names.

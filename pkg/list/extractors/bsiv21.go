@@ -354,34 +354,17 @@ func BSIV21CompFilename(doc sbom.Document, comp sbom.GetComponent) (bool, string
 	return false, "missing", nil
 }
 
-// BSIV21CompDepth shows the component's position in the dependency graph.
-// BSI v2.1 requires a fully-declared dependency graph at the document level.
-// CDX stores dependency data in the top-level dependencies[] array (not on
-// individual components), so this extractor queries the document relationship
-// graph via doc.GetOutgoingRelations / doc.GetRelationships.
-// A component is "in the graph" if it appears as a source (even with 0 deps,
-// i.e. a leaf) or as a target of any relationship.
-// Mirrors: profiles.BSIV20CompDependencies (per-component view)
+// BSIV21CompDepth shows direct dependency IDs and identifies known leaves.
 func BSIV21CompDepth(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	outgoing := doc.GetOutgoingRelations(comp.GetID())
-	count := len(outgoing)
-
-	// Check if this component appears anywhere in the dependency graph
-	// (as source with outgoing deps, or as a target of another component).
-	inGraph := count > 0
-	if !inGraph {
-		for _, r := range doc.GetRelationships() {
-			if r.GetTo() == comp.GetID() {
-				inGraph = true
-				break
-			}
-		}
-	}
-
-	if !inGraph {
+	outgoing, state := sbom.GetComponentDependencyState(doc, comp.GetID())
+	switch state {
+	case sbom.DependencyRecordMissing:
+		return false, "dependencies unknown (no dependency record)", nil
+	case sbom.DependencyOutsideGraph:
 		return false, "not in dependency graph", nil
 	}
 
+	count := len(outgoing)
 	if count == 0 {
 		return true, "leaf node (0 direct deps)", nil
 	}

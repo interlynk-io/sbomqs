@@ -79,26 +79,37 @@ func TestListCycloneDXDependencyRecords(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "dependencies.cdx."+fixture.extension)
 			require.NoError(t, os.WriteFile(path, []byte(fixture.bom), 0o600))
 
-			params := &list.Params{Path: []string{path}, Features: []string{"comp_depth"}, Show: true}
-			present, err := list.ComponentsListResult(t.Context(), params)
-			require.NoError(t, err)
-			require.NotNil(t, present)
-			assert.Equal(t, 6, present.TotalComponents)
-			assert.ElementsMatch(t, []list.ComponentResult{
-				{Name: "App", Values: "2 direct deps: Linked leaf, Target only"},
-				{Name: "Linked leaf", Values: "leaf component"},
-				{Name: "Isolated leaf", Values: "leaf component"},
-				{Name: "Ref-only leaf", Values: "leaf component"},
-			}, present.Components)
+			for _, profile := range []string{"", "bsiv11", "bsiv20", "bsiv21"} {
+				name := profile
+				dependencies, leaf := "2 direct deps: linked-leaf, target-only", "leaf node (0 direct deps)"
+				if profile == "" {
+					name = "generic"
+					dependencies, leaf = "2 direct deps: Linked leaf, Target only", "leaf component"
+				}
 
-			params.Missing = true
-			missing, err := list.ComponentsListResult(t.Context(), params)
-			require.NoError(t, err)
-			require.NotNil(t, missing)
-			assert.ElementsMatch(t, []list.ComponentResult{
-				{Name: "Target only", Values: "dependencies unknown (no dependency record)"},
-				{Name: "Omitted", Values: "dependencies unknown (no dependency record)"},
-			}, missing.Components)
+				t.Run(name, func(t *testing.T) {
+					params := &list.Params{Path: []string{path}, Profile: profile, Features: []string{"comp_depth"}, Show: true}
+					present, err := list.ComponentsListResult(t.Context(), params)
+					require.NoError(t, err)
+					require.NotNil(t, present)
+					assert.Equal(t, 6, present.TotalComponents)
+					assert.ElementsMatch(t, []list.ComponentResult{
+						{Name: "App", Values: dependencies},
+						{Name: "Linked leaf", Values: leaf},
+						{Name: "Isolated leaf", Values: leaf},
+						{Name: "Ref-only leaf", Values: leaf},
+					}, present.Components)
+
+					params.Missing = true
+					missing, err := list.ComponentsListResult(t.Context(), params)
+					require.NoError(t, err)
+					require.NotNil(t, missing)
+					assert.ElementsMatch(t, []list.ComponentResult{
+						{Name: "Target only", Values: "dependencies unknown (no dependency record)"},
+						{Name: "Omitted", Values: "dependencies unknown (no dependency record)"},
+					}, missing.Components)
+				})
+			}
 		})
 	}
 }
