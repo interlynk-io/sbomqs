@@ -873,8 +873,23 @@ func TestBSIV21ComponentDeployableHash(t *testing.T) {
 	assert.Equal(t, 0.0, malformed.Score)
 	assert.Empty(t, malformed.CheckValue)
 
-	component.DistArtifact.Hashes = append(component.DistArtifact.Hashes, sbom.Checksum{Alg: "sha512", Content: digest})
+	checksum := sbom.Checksum{Alg: " sha_512 ", Content: digest}
+	component.DistArtifact.Hashes = append(component.DistArtifact.Hashes, checksum)
 	valid := bsiV21ComponentDeployableHash(component)
 	assert.Equal(t, 10.0, valid.Score)
 	assert.Equal(t, "SHA512: "+digest, valid.CheckValue)
+
+	for _, refType := range []string{"distribution", "distribution-intake"} {
+		t.Run(refType, func(t *testing.T) {
+			refComponent := sbom.NewComponent()
+			refComponent.ID = "artifact"
+			refComponent.ExternalRefs = []sbom.GetExternalReference{
+				sbom.ExternalReference{RefType: refType, RefHashes: []sbom.GetChecksum{checksum}},
+			}
+
+			got := bsiV21ComponentDeployableHash(refComponent)
+			assert.Equal(t, 10.0, got.Score)
+			assert.Equal(t, "SHA512: "+digest, got.CheckValue)
+		})
+	}
 }
