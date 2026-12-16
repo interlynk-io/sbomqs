@@ -16,6 +16,8 @@
 // functionality for processing SWID tags in SBOM documents.
 package swid
 
+import "strings"
+
 // SWID represents a Software Identification tag interface that provides
 // methods to access and validate SWID tag information for software components.
 type SWID interface {
@@ -39,8 +41,7 @@ func (s swid) GetTagID() string {
 }
 
 func (s swid) Valid() bool {
-	// Basic validation: check if the TagID is a non-empty string
-	return s.TagID != ""
+	return strings.TrimSpace(s.TagID) != "" && strings.TrimSpace(s.Name) != ""
 }
 
 func (s swid) String() string {
