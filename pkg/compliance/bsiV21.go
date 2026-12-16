@@ -130,7 +130,7 @@ func bsiV21CdxVersionAtLeast(version string) bool {
 	return major == 1 && minor >= 6
 }
 
-// bsiV21SBOMURI checks for the SBOM-URI field. In v2.1 this is an additional (§5.3) field.
+// bsiV21SBOMURI checks for the SBOM-URI field. In v2.1 this is an additional (§5.2.3) field.
 // CDX 1.6: serialNumber or metadata.component.bom-ref. SPDX 3.0 not implemented.
 func bsiV21SBOMURI(doc sbom.Document) *db.Record {
 	candidate := strings.TrimSpace(doc.Spec().GetURI())

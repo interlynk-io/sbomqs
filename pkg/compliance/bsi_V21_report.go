@@ -24,33 +24,33 @@ import (
 )
 
 var bsiV21SectionDetails = map[int]bsiSection{
-	SBOM_SPEC:              {Title: "SBOM formats", ID: "4", Required: true, DataField: "specification"},
-	SBOM_SPEC_VERSION:      {Title: "SBOM formats", ID: "4", Required: true, DataField: "specification version"},
-	SBOM_BUILD:             {Title: "Level of Detail", ID: "5.1", Required: true, DataField: "build process"},
-	SBOM_DEPTH:             {Title: "Level of Detail", ID: "5.2.1", Required: true, DataField: "dependency graph completeness"},
-	SBOM_CREATOR:           {Title: "Required SBOM fields", ID: "5.2.1", Required: true, DataField: "creator of SBOM"},
-	SBOM_TIMESTAMP:         {Title: "Required SBOM fields", ID: "5.2.1", Required: true, DataField: "timestamp"},
-	SBOM_URI:               {Title: "Required SBOM fields", ID: "5.2.1", Required: true, DataField: "SBOM-URI"},
-	SBOM_COMPONENTS:        {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "components"},
-	SBOM_VULNERABILITIES:   {Title: "Definition of SBOM", ID: "3.1", Required: true, DataField: "vuln"},
-	COMP_CREATOR:           {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "component creator"},
-	COMP_NAME:              {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "component name"},
-	COMP_VERSION:           {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "component version"},
-	COMP_FILENAME:          {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "filename"},
-	COMP_DEPTH:             {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "dependencies"},
-	COMP_CONCLUDED_LICENSE: {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "distribution licence (concluded)"},
-	COMP_DEPLOYABLE_HASH:   {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "hash of deployable component"},
-	COMP_EXECUTABLE:        {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "executable property"},
-	COMP_ARCHIVE:           {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "archive property"},
-	COMP_STRUCTURED:        {Title: "Required component fields", ID: "5.2.2", Required: true, DataField: "structured property"},
-	COMP_SOURCE_CODE_URL:   {Title: "Additional component fields", ID: "5.2.4", additional: true, DataField: "source code URI"},
-	COMP_DOWNLOAD_URL:      {Title: "Additional component fields", ID: "5.2.4", additional: true, DataField: "URI of deployable form"},
-	COMP_OTHER_UNIQ_IDS:    {Title: "Additional component fields", ID: "5.2.4", additional: true, DataField: "other unique identifiers"},
-	COMP_DECLARED_LICENSE:  {Title: "Additional component fields", ID: "5.2.4", additional: true, DataField: "original licence (declared)"},
-	COMP_EFFECTIVE_LICENSE: {Title: "Optional component fields", ID: "5.2.3", Required: false, DataField: "effective licence"},
-	COMP_SOURCE_HASH:       {Title: "Optional component fields", ID: "5.2.3", Required: false, DataField: "hash of source code"},
-	COMP_SECURITY_TXT_URL:  {Title: "Optional component fields", ID: "5.2.3", Required: false, DataField: "security.txt URL"},
-	SBOM_BOM_LINKS:         {Title: "Optional SBOM fields", ID: "8.1.12", Required: false, DataField: "BOM links"},
+	SBOM_SPEC:              {Title: "SBOM formats", ID: "4", DataField: "specification"},
+	SBOM_SPEC_VERSION:      {Title: "SBOM formats", ID: "4", DataField: "specification version"},
+	SBOM_BUILD:             {Title: "Level of Detail", ID: "5.1", DataField: "build process"},
+	SBOM_DEPTH:             {Title: "Level of Detail", ID: "5.2.1", DataField: "dependency graph completeness"},
+	SBOM_CREATOR:           {Title: "Required SBOM fields", ID: "5.2.1", DataField: "creator of SBOM"},
+	SBOM_TIMESTAMP:         {Title: "Required SBOM fields", ID: "5.2.1", DataField: "timestamp"},
+	SBOM_URI:               {Title: "Additional SBOM fields", ID: "5.2.3", DataField: "SBOM-URI"},
+	SBOM_COMPONENTS:        {Title: "Required component fields", ID: "5.2.2", DataField: "components"},
+	SBOM_VULNERABILITIES:   {Title: "Definition of SBOM", ID: "3.1", DataField: "vuln"},
+	COMP_CREATOR:           {Title: "Required component fields", ID: "5.2.2", DataField: "component creator"},
+	COMP_NAME:              {Title: "Required component fields", ID: "5.2.2", DataField: "component name"},
+	COMP_VERSION:           {Title: "Required component fields", ID: "5.2.2", DataField: "component version"},
+	COMP_FILENAME:          {Title: "Required component fields", ID: "5.2.2", DataField: "filename"},
+	COMP_DEPTH:             {Title: "Required component fields", ID: "5.2.2", DataField: "dependencies"},
+	COMP_CONCLUDED_LICENSE: {Title: "Required component fields", ID: "5.2.2", DataField: "distribution licence (concluded)"},
+	COMP_DEPLOYABLE_HASH:   {Title: "Required component fields", ID: "5.2.2", DataField: "hash of deployable component"},
+	COMP_EXECUTABLE:        {Title: "Required component fields", ID: "5.2.2", DataField: "executable property"},
+	COMP_ARCHIVE:           {Title: "Required component fields", ID: "5.2.2", DataField: "archive property"},
+	COMP_STRUCTURED:        {Title: "Required component fields", ID: "5.2.2", DataField: "structured property"},
+	COMP_SOURCE_CODE_URL:   {Title: "Additional component fields", ID: "5.2.4", DataField: "source code URI"},
+	COMP_DOWNLOAD_URL:      {Title: "Additional component fields", ID: "5.2.4", DataField: "URI of deployable form"},
+	COMP_OTHER_UNIQ_IDS:    {Title: "Additional component fields", ID: "5.2.4", DataField: "other unique identifiers"},
+	COMP_DECLARED_LICENSE:  {Title: "Additional component fields", ID: "5.2.4", DataField: "original licence (declared)"},
+	COMP_EFFECTIVE_LICENSE: {Title: "Optional component fields", ID: "5.2.3", DataField: "effective licence"},
+	COMP_SOURCE_HASH:       {Title: "Optional component fields", ID: "5.2.3", DataField: "hash of source code"},
+	COMP_SECURITY_TXT_URL:  {Title: "Optional component fields", ID: "5.2.3", DataField: "security.txt URL"},
+	SBOM_BOM_LINKS:         {Title: "Optional SBOM fields", ID: "8.1.12", DataField: "BOM links"},
 }
 
 func bsiV21JSONReport(out io.Writer, dtb *db.DB, fileName string) {
@@ -120,12 +120,14 @@ func constructV21Sections(dtb *db.DB) []bsiSection {
 			if !ok {
 				continue
 			}
+			section.Required = r.Required
+			section.additional = r.Additional
 			score := bsiKeyIDScore(dtb, r.CheckKey, r.ID)
 			switch {
-			case section.additional:
+			case r.Required:
+				section.Score = score.totalRequiredScore()
+			case r.Additional:
 				section.Score = score.totalAdditionalScore()
-			case section.Required:
-				section.Score = score.totalScore()
 			default:
 				section.Score = score.totalOptionalScore()
 			}

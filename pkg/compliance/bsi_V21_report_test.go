@@ -28,6 +28,7 @@ import (
 func TestBSIV21DetailedReportAdditionalFields(t *testing.T) {
 	dtb := db.NewDB()
 	dtb.AddRecords([]*db.Record{
+		db.NewRecordStmtAdditional(SBOM_URI, "doc", "", 0, true),
 		db.NewRecordStmt(COMP_NAME, "app", "Application", 10, ""),
 		db.NewRecordStmtAdditional(COMP_SOURCE_CODE_URL, "app", "https://example.com/source", 10, false),
 		db.NewRecordStmtAdditional(COMP_DOWNLOAD_URL, "app", "invalid URI", 0, false),
@@ -53,6 +54,15 @@ func TestBSIV21DetailedReportAdditionalFields(t *testing.T) {
 	for _, section := range report.Sections {
 		sections[section.DataField] = section
 	}
+	require.Contains(t, sections, "SBOM-URI")
+	uri := sections["SBOM-URI"]
+	assert.Equal(t, "SBOM", uri.ElementID)
+	assert.Equal(t, "Additional SBOM fields", uri.Title)
+	assert.Equal(t, "5.2.3", uri.ID)
+	assert.False(t, uri.Required)
+	assert.Zero(t, uri.Score)
+	assert.True(t, sections["component name"].Required)
+
 	for field, score := range map[string]float64{
 		"source code URI":             10,
 		"URI of deployable form":      0,
@@ -70,6 +80,7 @@ func TestBSIV21DetailedReportAdditionalFields(t *testing.T) {
 	output.Reset()
 	bsiV21DetailedReport(&output, dtb, "app.json")
 	assert.Contains(t, output.String(), "+ indicates additional fields (required if available), * indicates optional fields")
+	assert.Regexp(t, `\|\s*SBOM\s*\|\s*5\.2\.3\+\s*\|\s*SBOM-URI\s*\|`, output.String())
 	assert.Equal(t, 4, strings.Count(output.String(), "5.2.4+"))
 	assert.Contains(t, output.String(), "5.2.3*")
 }
