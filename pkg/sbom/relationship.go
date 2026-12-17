@@ -22,9 +22,9 @@ type GetRelationship interface {
 }
 
 type Relationship struct {
-	From        string // component ID
-	To          string // component ID
-	Type        string // relationship type
+	From         string // component ID
+	To           string // component ID
+	Type         string // relationship type
 	Completeness string // SPDX 3.0 completeness value (e.g., "complete", "noAssertion")
 }
 
@@ -52,30 +52,44 @@ const (
 	DependencyOutsideGraph DependencyState = iota
 	// DependencyRecordMissing means the document uses explicit records, and the component has none.
 	DependencyRecordMissing
-	// DependencyKnown includes declared leaves with no outgoing relationships.
+	// DependencyKnown includes explicit records with no outgoing relationships.
 	DependencyKnown
 )
 
-// GetComponentDependencyState returns the outgoing relationships and the component's
-// dependency state. Explicit records distinguish declared leaves from missing records.
-// For documents with only relationship edges, incoming edges identify leaves.
-func GetComponentDependencyState(doc Document, compID string) ([]GetRelationship, DependencyState) {
+// DependencyPosition describes reachability from the declared primary component.
+type DependencyPosition int
+
+const (
+	DependencyPositionUntracked DependencyPosition = iota // The format uses edge-based classification.
+	DependencyPrimaryMissing                              // The BOM has no declared primary with a reference.
+	DependencyReachable                                   // The component is the primary or reachable from it.
+	DependencyOrphan                                      // The declared graph has no path from the primary.
+)
+
+// GetComponentDependencyState returns outgoing relationships, record state, and
+// position. CycloneDX records describe outgoing dependencies independently of
+// reachability. Edge-based formats retain their source-or-target check.
+func GetComponentDependencyState(doc Document, compID string) ([]GetRelationship, DependencyState, DependencyPosition) {
 	outgoing := doc.GetOutgoingRelations(compID)
-	if len(outgoing) > 0 {
-		return outgoing, DependencyKnown
+	if records, ok := doc.(interface {
+		HasDependencyRecord(string) bool
+		dependencyPosition(string) DependencyPosition
+	}); ok {
+		position := records.dependencyPosition(compID)
+		if len(outgoing) > 0 || records.HasDependencyRecord(compID) {
+			return outgoing, DependencyKnown, position
+		}
+		return outgoing, DependencyRecordMissing, position
 	}
 
-	if records, ok := doc.(interface{ HasDependencyRecord(string) bool }); ok {
-		if records.HasDependencyRecord(compID) {
-			return outgoing, DependencyKnown
-		}
-		return outgoing, DependencyRecordMissing
+	if len(outgoing) > 0 {
+		return outgoing, DependencyKnown, DependencyPositionUntracked
 	}
 
 	for _, rel := range doc.GetRelationships() {
 		if rel.GetTo() == compID {
-			return outgoing, DependencyKnown
+			return outgoing, DependencyKnown, DependencyPositionUntracked
 		}
 	}
-	return outgoing, DependencyOutsideGraph
+	return outgoing, DependencyOutsideGraph, DependencyPositionUntracked
 }

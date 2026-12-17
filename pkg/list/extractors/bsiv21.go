@@ -356,24 +356,7 @@ func BSIV21CompFilename(doc sbom.Document, comp sbom.GetComponent) (bool, string
 
 // BSIV21CompDepth shows direct dependency IDs and identifies known leaves.
 func BSIV21CompDepth(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	outgoing, state := sbom.GetComponentDependencyState(doc, comp.GetID())
-	switch state {
-	case sbom.DependencyRecordMissing:
-		return false, "dependencies unknown (no dependency record)", nil
-	case sbom.DependencyOutsideGraph:
-		return false, "not in dependency graph", nil
-	}
-
-	count := len(outgoing)
-	if count == 0 {
-		return true, "leaf node (0 direct deps)", nil
-	}
-
-	depIDs := make([]string, 0, count)
-	for _, r := range outgoing {
-		depIDs = append(depIDs, r.GetTo())
-	}
-	return true, fmt.Sprintf("%d direct deps: %s", count, strings.Join(depIDs, ", ")), nil
+	return componentDepth(doc, comp, false, "leaf node (0 direct deps)")
 }
 
 // BSIV21CompDistributionLicense checks for concluded licences (distribution licence per BSI v2.1).
