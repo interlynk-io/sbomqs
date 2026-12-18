@@ -315,6 +315,66 @@ func TestFreeAnyUseOverlay_LeavesOtherFieldsAlone(t *testing.T) {
 	}
 }
 
+// WITH expressions: spdxexp returns them as a single token; we split and
+// validate the license and exception separately.
+func TestLookupExpression_WithExpressions(t *testing.T) {
+	testcases := []struct {
+		exp          string
+		wantValid    int   // number of valid (spdx/aboutcode/custom) licenses
+		wantCustom   int   // number of custom (invalid) licenses
+		wantContains []string
+	}{
+		// Standard SPDX exception
+		{exp: "MIT WITH fmt-exception", wantValid: 2, wantCustom: 0, wantContains: []string{"MIT", "fmt-exception"}},
+		{exp: "MIT WITH LLVM-exception", wantValid: 2, wantCustom: 0, wantContains: []string{"MIT", "LLVM-exception"}},
+		{exp: "Apache-2.0 WITH LLVM-exception", wantValid: 2, wantCustom: 0, wantContains: []string{"Apache-2.0", "LLVM-exception"}},
+
+		// Compound expression with WITH
+		{exp: "MIT OR Apache-2.0 WITH LLVM-exception", wantValid: 3, wantCustom: 0, wantContains: []string{"MIT", "Apache-2.0", "LLVM-exception"}},
+
+		// Invalid: unknown exception
+		{exp: "MIT WITH unknown-exception", wantValid: 1, wantCustom: 1, wantContains: []string{"MIT"}},
+
+		// Invalid: unknown license with valid exception
+		{exp: "Unknown-1.0 WITH fmt-exception", wantValid: 1, wantCustom: 1, wantContains: []string{"fmt-exception"}},
+	}
+
+	for _, test := range testcases {
+		t.Run(test.exp, func(t *testing.T) {
+			lics := LookupExpression(test.exp, nil)
+
+			var valid, custom int
+			for _, lic := range lics {
+				if lic.Custom() {
+					custom++
+				} else {
+					valid++
+				}
+			}
+
+			if valid != test.wantValid {
+				t.Fatalf("expected %d valid licenses, got %d", test.wantValid, valid)
+			}
+			if custom != test.wantCustom {
+				t.Fatalf("expected %d custom licenses, got %d", test.wantCustom, custom)
+			}
+
+			for _, want := range test.wantContains {
+				found := false
+				for _, lic := range lics {
+					if lic.ShortID() == want {
+						found = true
+						break
+					}
+				}
+				if !found {
+					t.Fatalf("expected result to contain %s, got %v", want, lics)
+				}
+			}
+		})
+	}
+}
+
 // AboutCode's `Non-Commercial` category must count as restrictive. It was
 // introduced in the 2026 license database refresh and absorbed 24 licenses
 // that were previously categorised Copyleft, Copyleft Limited or Free
