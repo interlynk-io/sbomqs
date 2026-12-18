@@ -182,7 +182,7 @@ func BSIV21CompDeployableHash(doc sbom.Document) catalog.ProfFeatScore {
 		for _, er := range c.ExternalReferences() {
 			if er.GetRefType() == "distribution" || er.GetRefType() == "distribution-intake" {
 				for _, h := range er.GetRefHashes() {
-					if common.NormalizeAlgoName(h.GetAlgo()) == "SHA512" && strings.TrimSpace(h.GetContent()) != "" {
+					if common.NormalizeAlgoName(h.GetAlgo()) == "SHA512" && sbom.IsSHA512Digest(h.GetContent()) {
 						return true
 					}
 				}
@@ -190,7 +190,7 @@ func BSIV21CompDeployableHash(doc sbom.Document) catalog.ProfFeatScore {
 		}
 		// Check 2: distribution artifact hash (SPDX 3.0)
 		for _, h := range c.DistributionArtifact().GetHashes() {
-			if common.NormalizeAlgoName(h.GetAlgo()) == "SHA512" && strings.TrimSpace(h.GetContent()) != "" {
+			if common.NormalizeAlgoName(h.GetAlgo()) == "SHA512" && sbom.IsSHA512Digest(h.GetContent()) {
 				return true
 			}
 		}

@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/compliance/db"
@@ -933,5 +934,46 @@ func TestBSIV21ComplianceSPDXFileProperties(t *testing.T) {
 	} {
 		assert.Equal(t, 10.0, record.Score, "check %d", record.CheckKey)
 		assert.Equal(t, "my-application-1.0.0.jar", record.CheckValue, "check %d", record.CheckKey)
+	}
+}
+
+func TestBSIV21ComponentDeployableHash(t *testing.T) {
+	component := sbom.NewComponent()
+	component.ID = "artifact"
+	digest := strings.Repeat("aB", 64)
+	component.ExternalRefs = []sbom.GetExternalReference{
+		sbom.ExternalReference{
+			RefType: "distribution-intake",
+			RefHashes: []sbom.GetChecksum{
+				sbom.Checksum{Alg: "SHA-512", Content: " " + digest},
+			},
+		},
+	}
+	component.DistArtifact.Hashes = []sbom.GetChecksum{
+		sbom.Checksum{Alg: "sha512", Content: strings.Repeat("g", 128)},
+	}
+
+	malformed := bsiV21ComponentDeployableHash(component)
+	assert.Equal(t, 0.0, malformed.Score)
+	assert.Empty(t, malformed.CheckValue)
+
+	checksum := sbom.Checksum{Alg: " sha_512 ", Content: digest}
+	component.DistArtifact.Hashes = append(component.DistArtifact.Hashes, checksum)
+	valid := bsiV21ComponentDeployableHash(component)
+	assert.Equal(t, 10.0, valid.Score)
+	assert.Equal(t, "SHA512: "+digest, valid.CheckValue)
+
+	for _, refType := range []string{"distribution", "distribution-intake"} {
+		t.Run(refType, func(t *testing.T) {
+			refComponent := sbom.NewComponent()
+			refComponent.ID = "artifact"
+			refComponent.ExternalRefs = []sbom.GetExternalReference{
+				sbom.ExternalReference{RefType: refType, RefHashes: []sbom.GetChecksum{checksum}},
+			}
+
+			got := bsiV21ComponentDeployableHash(refComponent)
+			assert.Equal(t, 10.0, got.Score)
+			assert.Equal(t, "SHA512: "+digest, got.CheckValue)
+		})
 	}
 }
