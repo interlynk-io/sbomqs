@@ -20,21 +20,32 @@ import (
 
 func TestValidSWID(t *testing.T) {
 	tests := []struct {
-		name  string
-		input string
-		want  bool
+		name    string
+		tagID   string
+		tagName string
+		want    bool
 	}{
-		{"Is empty value a valid SWID", "", false},
-		{"Is XYZ a valid SWID", "xyz", true},
-		{"Is example-swid a valid SWID", "example-swid", true},
-		{"Is example_swid a valid SWID", "example_swid", true},
-		{"Is example.swid a valid SWID", "example.swid", true},
+		{"empty tag ID", "", "Example component", false},
+		{"whitespace-only tag ID", " \t", "Example component", false},
+		{"empty name", "example.swid", "", false},
+		{"whitespace-only name", "example.swid", " \t", false},
+		{"Is XYZ a valid SWID", "xyz", "example-name", true},
+		{"Is example-swid a valid SWID", "example-swid", "example-name", true},
+		{"Is example_swid a valid SWID", "example_swid", "example-name", true},
+		{"Is example.swid a valid SWID", "example.swid", "Example component", true},
+		{"valid SWID with surrounding whitespace", " example.swid\t", " Example component\t", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			swidInput := NewSWID(tt.input, "example-name")
-			if swidInput.Valid() != tt.want {
-				t.Errorf("got %t, want %t", swidInput.Valid(), tt.want)
+			swidInput := NewSWID(tt.tagID, tt.tagName)
+			if got := swidInput.Valid(); got != tt.want {
+				t.Errorf("Valid() = %t, want %t", got, tt.want)
+			}
+			if got := swidInput.GetTagID(); got != tt.tagID {
+				t.Errorf("GetTagID() = %q, want %q", got, tt.tagID)
+			}
+			if got := swidInput.GetName(); got != tt.tagName {
+				t.Errorf("GetName() = %q, want %q", got, tt.tagName)
 			}
 		})
 	}
