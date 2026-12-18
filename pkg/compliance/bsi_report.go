@@ -98,6 +98,7 @@ type bsiSection struct {
 	ElementID     string  `json:"element_id"`
 	ElementResult string  `json:"element_result"`
 	Score         float64 `json:"score"`
+	additional    bool
 }
 type bsiComplianceReport struct {
 	Name     string       `json:"report_name"`
