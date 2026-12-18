@@ -308,8 +308,8 @@ func bsiV20ComponentExecutable(doc sbom.Document, component sbom.GetComponent) *
 
 	switch spec {
 	case string(sbom.SBOMSpecCDX):
-		value := strings.TrimSpace(component.GetPropertyValue("bsi:component:executable"))
-		if value != "" {
+		if component.DistributionArtifact().IsExecDeclared() {
+			value := strings.TrimSpace(component.GetPropertyValue("bsi:component:executable"))
 			return db.NewRecordStmt(COMP_EXECUTABLE, id, value, 10.0, "")
 		}
 
@@ -332,8 +332,8 @@ func bsiV20ComponentArchive(doc sbom.Document, component sbom.GetComponent) *db.
 
 	switch spec {
 	case string(sbom.SBOMSpecCDX):
-		value := strings.TrimSpace(component.GetPropertyValue("bsi:component:archive"))
-		if value != "" {
+		if component.DistributionArtifact().IsArchDeclared() {
+			value := strings.TrimSpace(component.GetPropertyValue("bsi:component:archive"))
 			return db.NewRecordStmt(COMP_ARCHIVE, id, value, 10.0, "")
 		}
 
@@ -356,8 +356,8 @@ func bsiV20ComponentStructured(doc sbom.Document, component sbom.GetComponent) *
 
 	switch spec {
 	case string(sbom.SBOMSpecCDX):
-		value := strings.TrimSpace(component.GetPropertyValue("bsi:component:structured"))
-		if value != "" {
+		if component.DistributionArtifact().IsStructDeclared() {
+			value := strings.TrimSpace(component.GetPropertyValue("bsi:component:structured"))
 			return db.NewRecordStmt(COMP_STRUCTURED, id, value, 10.0, "")
 		}
 

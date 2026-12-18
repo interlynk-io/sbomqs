@@ -756,24 +756,18 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 				Name:  p.Name,
 				Value: p.Value,
 			})
-			// Map BSI component properties to DistributionArtifact fields
-			switch p.Name {
-			case "bsi:component:filename":
+			if p.Name == "bsi:component:filename" {
 				nc.DistArtifact.Absent = false
 				nc.DistArtifact.Filename = p.Value
-			case "bsi:component:executable":
-				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsExec = true
-				nc.DistArtifact.DeclExec = true
-			case "bsi:component:archive":
-				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsArch = true
-				nc.DistArtifact.DeclArch = true
-			case "bsi:component:structured":
-				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsStruct = true
-				nc.DistArtifact.DeclStruct = true
 			}
+		}
+
+		artifact := &nc.DistArtifact
+		artifact.IsExec, artifact.DeclExec = cdxBSIFileProperty(*cdxc.Properties, "bsi:component:executable", "executable", "non-executable")
+		artifact.IsArch, artifact.DeclArch = cdxBSIFileProperty(*cdxc.Properties, "bsi:component:archive", "archive", "no archive")
+		artifact.IsStruct, artifact.DeclStruct = cdxBSIFileProperty(*cdxc.Properties, "bsi:component:structured", "structured", "unstructured")
+		if artifact.DeclExec || artifact.DeclArch || artifact.DeclStruct {
+			artifact.Absent = false
 		}
 	}
 
@@ -789,6 +783,23 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 	}
 
 	return nc
+}
+
+// cdxBSIFileProperty returns the flag value and whether it was declared exactly once with an allowed value.
+func cdxBSIFileProperty(properties []cydx.Property, name, positive, negative string) (bool, bool) {
+	var value string
+	found := false
+	for _, property := range properties {
+		if property.Name != name {
+			continue
+		}
+		if found {
+			return false, false
+		}
+		value, found = property.Value, true
+	}
+
+	return value == positive, value == positive || value == negative
 }
 
 func (c *CdxDoc) parseComps() {

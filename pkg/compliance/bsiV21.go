@@ -422,61 +422,35 @@ func bsiV21ComponentFilename(component sbom.GetComponent) *db.Record {
 	return db.NewRecordStmt(COMP_FILENAME, id, "", 0.0, "")
 }
 
-// bsiV21ComponentExecutable checks for the bsi:component:executable property (SHALL).
-// SPDX 3.0: checks DistributionArtifact().IsExecutable() from software_additionalPurpose.
+// bsiV21ComponentExecutable checks for an explicit executable declaration on the distribution artifact.
 func bsiV21ComponentExecutable(component sbom.GetComponent) *db.Record {
-	id := common.UniqueElementID(component)
-
-	// Check CDX-style BSI property
-	value := strings.TrimSpace(component.GetPropertyValue("bsi:component:executable"))
-	if value != "" {
-		return db.NewRecordStmt(COMP_EXECUTABLE, id, value, 10.0, "")
-	}
-
-	// Check SPDX 3.0 distribution artifact
-	if component.DistributionArtifact().IsExecDeclared() {
-		return db.NewRecordStmt(COMP_EXECUTABLE, id, component.DistributionArtifact().GetFilename(), 10.0, "")
-	}
-
-	return db.NewRecordStmt(COMP_EXECUTABLE, id, "", 0.0, "")
+	declared := component.DistributionArtifact().IsExecDeclared()
+	return bsiV21FilePropertyRecord(component, COMP_EXECUTABLE, "bsi:component:executable", declared)
 }
 
-// bsiV21ComponentArchive checks for the bsi:component:archive property (SHALL).
-// SPDX 3.0: checks DistributionArtifact().IsArchive() from software_additionalPurpose.
+// bsiV21ComponentArchive checks for an explicit archive declaration on the distribution artifact.
 func bsiV21ComponentArchive(component sbom.GetComponent) *db.Record {
-	id := common.UniqueElementID(component)
-
-	// Check CDX-style BSI property
-	value := strings.TrimSpace(component.GetPropertyValue("bsi:component:archive"))
-	if value != "" {
-		return db.NewRecordStmt(COMP_ARCHIVE, id, value, 10.0, "")
-	}
-
-	// Check SPDX 3.0 distribution artifact
-	if component.DistributionArtifact().IsArchDeclared() {
-		return db.NewRecordStmt(COMP_ARCHIVE, id, component.DistributionArtifact().GetFilename(), 10.0, "")
-	}
-
-	return db.NewRecordStmt(COMP_ARCHIVE, id, "", 0.0, "")
+	declared := component.DistributionArtifact().IsArchDeclared()
+	return bsiV21FilePropertyRecord(component, COMP_ARCHIVE, "bsi:component:archive", declared)
 }
 
-// bsiV21ComponentStructured checks for the bsi:component:structured property (SHALL).
-// SPDX 3.0: checks DistributionArtifact().IsStructured() from software_additionalPurpose.
+// bsiV21ComponentStructured checks for an explicit structured declaration on the distribution artifact.
 func bsiV21ComponentStructured(component sbom.GetComponent) *db.Record {
+	declared := component.DistributionArtifact().IsStructDeclared()
+	return bsiV21FilePropertyRecord(component, COMP_STRUCTURED, "bsi:component:structured", declared)
+}
+
+func bsiV21FilePropertyRecord(component sbom.GetComponent, key int, property string, declared bool) *db.Record {
 	id := common.UniqueElementID(component)
-
-	// Check CDX-style BSI property
-	value := strings.TrimSpace(component.GetPropertyValue("bsi:component:structured"))
-	if value != "" {
-		return db.NewRecordStmt(COMP_STRUCTURED, id, value, 10.0, "")
+	if !declared {
+		return db.NewRecordStmt(key, id, "", 0.0, "")
 	}
 
-	// Check SPDX 3.0 distribution artifact
-	if component.DistributionArtifact().IsStructDeclared() {
-		return db.NewRecordStmt(COMP_STRUCTURED, id, component.DistributionArtifact().GetFilename(), 10.0, "")
+	value := strings.TrimSpace(component.GetPropertyValue(property))
+	if value == "" {
+		value = component.DistributionArtifact().GetFilename()
 	}
-
-	return db.NewRecordStmt(COMP_STRUCTURED, id, "", 0.0, "")
+	return db.NewRecordStmt(key, id, value, 10.0, "")
 }
 
 // bsiV21ComponentDistributionLicense checks for concluded licenses (SHALL).
