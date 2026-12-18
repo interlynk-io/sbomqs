@@ -77,48 +77,49 @@ func GenericCompAllLicenses(_ sbom.Document, comp sbom.GetComponent) (bool, stri
 }
 
 // GenericCompDepth shows the direct dependencies of a component by name.
-// If the component is present in the dependency graph but has no outgoing
-// edges it is reported as "leaf component". Components absent from the
-// graph entirely are reported as "not in dependency graph".
 func GenericCompDepth(doc sbom.Document, comp sbom.GetComponent) (bool, string, error) {
-	outgoing := doc.GetOutgoingRelations(comp.GetID())
-	count := len(outgoing)
+	return componentDepth(doc, comp, true, "leaf component")
+}
 
-	// A component is "in the graph" if it has outgoing deps OR appears as
-	// a target of any other component's relationship.
-	inGraph := count > 0
-	if !inGraph {
-		for _, r := range doc.GetRelationships() {
-			if r.GetTo() == comp.GetID() {
-				inGraph = true
-				break
-			}
-		}
+func componentDepth(doc sbom.Document, comp sbom.GetComponent, useNames bool, leafLabel string) (bool, string, error) {
+	outgoing, state, position := sbom.GetComponentDependencyState(doc, comp.GetID())
+	prefix := ""
+	if position == sbom.DependencyOrphan {
+		prefix = "orphan component: "
 	}
 
-	if !inGraph {
+	switch state {
+	case sbom.DependencyRecordMissing:
+		return false, prefix + "dependencies unknown (no dependency record)", nil
+	case sbom.DependencyOutsideGraph:
 		return false, "not in dependency graph", nil
 	}
+
+	count := len(outgoing)
 	if count == 0 {
-		return true, "leaf component", nil
+		if position == sbom.DependencyOrphan || position == sbom.DependencyPrimaryMissing {
+			return true, prefix + "0 declared direct dependencies", nil
+		}
+		return true, leafLabel, nil
 	}
 
-	// Build an ID→name lookup so we can show human-readable names.
-	nameByID := make(map[string]string, len(doc.Components()))
-	for _, c := range doc.Components() {
-		nameByID[c.GetID()] = c.GetName()
-	}
-
-	depNames := make([]string, 0, count)
-	for _, r := range outgoing {
-		id := r.GetTo()
-		if name := nameByID[id]; name != "" {
-			depNames = append(depNames, name)
-		} else {
-			depNames = append(depNames, id)
+	var nameByID map[string]string
+	if useNames {
+		nameByID = make(map[string]string, len(doc.Components()))
+		for _, c := range doc.Components() {
+			nameByID[c.GetID()] = c.GetName()
 		}
 	}
-	return true, fmt.Sprintf("%d direct deps: %s", count, strings.Join(depNames, ", ")), nil
+
+	labels := make([]string, 0, count)
+	for _, r := range outgoing {
+		label := r.GetTo()
+		if name := nameByID[label]; name != "" {
+			label = name
+		}
+		labels = append(labels, label)
+	}
+	return true, fmt.Sprintf("%s%d direct deps: %s", prefix, count, strings.Join(labels, ", ")), nil
 }
 
 // GenericCompSupplier shows the supplier or manufacturer of a component.

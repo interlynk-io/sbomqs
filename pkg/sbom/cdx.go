@@ -59,6 +59,8 @@ type CdxDoc struct {
 	CdxAuthors       []GetAuthor
 	CdxTools         []GetTool
 	Relationships    []GetRelationship
+	dependencyRefs   map[string]struct{}
+	reachableRefs    map[string]struct{}
 	logs             []string
 	Lifecycle        []string
 	CdxSupplier      GetSupplier
@@ -145,6 +147,22 @@ func (c CdxDoc) GetRelationships() []GetRelationship {
 	return c.Relationships
 }
 
+// HasDependencyRecord reports whether the BOM explicitly lists a dependency record for bomRef.
+func (c CdxDoc) HasDependencyRecord(bomRef string) bool {
+	_, declared := c.dependencyRefs[bomRef]
+	return declared
+}
+
+func (c CdxDoc) dependencyPosition(bomRef string) DependencyPosition {
+	if c.reachableRefs == nil {
+		return DependencyPrimaryMissing
+	}
+	if _, reachable := c.reachableRefs[bomRef]; reachable {
+		return DependencyReachable
+	}
+	return DependencyOrphan
+}
+
 func (c CdxDoc) GetOutgoingRelations(compID string) []GetRelationship {
 	out := make([]GetRelationship, 0)
 
@@ -225,6 +243,7 @@ func (c *CdxDoc) parse() {
 	c.parseCompositions()
 	c.parsePrimaryComponent()
 	c.parseDependencies()
+	c.findReachableDependencies()
 	c.parseVulnerabilities()
 	// Parse signature if not already present
 	if c.SignatureDetail == nil {
@@ -1087,9 +1106,14 @@ func (c *CdxDoc) parsePrimaryComponent() {
 
 func (c *CdxDoc) parseDependencies() {
 	c.Relationships = []GetRelationship{}
+	dependencies := lo.FromPtr(c.doc.Dependencies)
+	c.dependencyRefs = make(map[string]struct{}, len(dependencies))
 
-	for _, d := range lo.FromPtr(c.doc.Dependencies) {
+	for _, d := range dependencies {
 		from := d.Ref
+		if from != "" {
+			c.dependencyRefs[from] = struct{}{}
+		}
 		for _, to := range lo.FromPtr(d.Dependencies) {
 			rel := Relationship{
 				From: from,
@@ -1097,6 +1121,33 @@ func (c *CdxDoc) parseDependencies() {
 				Type: "DEPENDS_ON",
 			}
 			c.Relationships = append(c.Relationships, rel)
+		}
+	}
+}
+
+func (c *CdxDoc) findReachableDependencies() {
+	if !c.PrimaryComponent.Present {
+		return
+	}
+
+	targetsBySource := make(map[string][]string)
+	for _, rel := range c.Relationships {
+		from := rel.GetFrom()
+		targetsBySource[from] = append(targetsBySource[from], rel.GetTo())
+	}
+
+	primary := c.PrimaryComponent.ID
+	c.reachableRefs = map[string]struct{}{primary: {}}
+	pending := []string{primary}
+	for len(pending) > 0 {
+		from := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		for _, to := range targetsBySource[from] {
+			if _, visited := c.reachableRefs[to]; visited {
+				continue
+			}
+			c.reachableRefs[to] = struct{}{}
+			pending = append(pending, to)
 		}
 	}
 }

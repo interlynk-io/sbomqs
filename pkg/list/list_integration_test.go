@@ -25,6 +25,133 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestListCycloneDXDependencyRecords(t *testing.T) {
+	for _, fixture := range []struct {
+		extension string
+		bom       string
+	}{
+		{
+			extension: "json",
+			bom: `{
+				"bomFormat": "CycloneDX",
+				"specVersion": "1.6",
+				"version": 1,
+				"metadata": {
+					"component": {"type": "application", "bom-ref": "app", "name": "App"}
+				},
+				"components": [
+					{"type": "library", "bom-ref": "bridge", "name": "Bridge"},
+					{"type": "library", "bom-ref": "linked-leaf", "name": "Linked leaf"},
+					{"type": "library", "bom-ref": "isolated", "name": "Isolated"},
+					{"type": "library", "bom-ref": "detached-parent", "name": "Detached parent"},
+					{"type": "library", "bom-ref": "ref-only", "name": "Ref only"},
+					{"type": "library", "bom-ref": "target-only", "name": "Target only"},
+					{"type": "library", "bom-ref": "omitted", "name": "Omitted"}
+				],
+				"dependencies": [
+					{"ref": "app", "dependsOn": ["bridge", "target-only"]},
+					{"ref": "bridge", "dependsOn": ["linked-leaf"]},
+					{"ref": "linked-leaf", "dependsOn": []},
+					{"ref": "isolated", "dependsOn": []},
+					{"ref": "detached-parent", "dependsOn": ["ref-only"]},
+					{"ref": "ref-only"}
+				]
+			}`,
+		},
+		{
+			extension: "xml",
+			bom: `<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">
+				<metadata>
+					<component type="application" bom-ref="app"><name>App</name></component>
+				</metadata>
+				<components>
+					<component type="library" bom-ref="bridge"><name>Bridge</name></component>
+					<component type="library" bom-ref="linked-leaf"><name>Linked leaf</name></component>
+					<component type="library" bom-ref="isolated"><name>Isolated</name></component>
+					<component type="library" bom-ref="detached-parent"><name>Detached parent</name></component>
+					<component type="library" bom-ref="ref-only"><name>Ref only</name></component>
+					<component type="library" bom-ref="target-only"><name>Target only</name></component>
+					<component type="library" bom-ref="omitted"><name>Omitted</name></component>
+				</components>
+				<dependencies>
+					<dependency ref="app">
+						<dependency ref="bridge"/>
+						<dependency ref="target-only"/>
+					</dependency>
+					<dependency ref="bridge">
+						<dependency ref="linked-leaf"/>
+					</dependency>
+					<dependency ref="linked-leaf"/>
+					<dependency ref="isolated"/>
+					<dependency ref="detached-parent">
+						<dependency ref="ref-only"/>
+					</dependency>
+					<dependency ref="ref-only"/>
+				</dependencies>
+			</bom>`,
+		},
+	} {
+		t.Run(fixture.extension, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "dependencies.cdx."+fixture.extension)
+			require.NoError(t, os.WriteFile(path, []byte(fixture.bom), 0o600))
+
+			for _, profile := range []string{"", "bsiv11", "bsiv20", "bsiv21"} {
+				name := profile
+				app, bridge, detached, leaf := "2 direct deps: bridge, target-only", "1 direct deps: linked-leaf", "1 direct deps: ref-only", "leaf node (0 direct deps)"
+				if profile == "" {
+					name = "generic"
+					app, bridge, detached, leaf = "2 direct deps: Bridge, Target only", "1 direct deps: Linked leaf", "1 direct deps: Ref only", "leaf component"
+				}
+
+				t.Run(name, func(t *testing.T) {
+					params := &list.Params{Path: []string{path}, Profile: profile, Features: []string{"comp_depth"}, Show: true}
+					present, err := list.ComponentsListResult(t.Context(), params)
+					require.NoError(t, err)
+					require.NotNil(t, present)
+					assert.Equal(t, 8, present.TotalComponents)
+					assert.ElementsMatch(t, []list.ComponentResult{
+						{Name: "App", Values: app},
+						{Name: "Bridge", Values: bridge},
+						{Name: "Linked leaf", Values: leaf},
+						{Name: "Isolated", Values: "orphan component: 0 declared direct dependencies"},
+						{Name: "Detached parent", Values: "orphan component: " + detached},
+						{Name: "Ref only", Values: "orphan component: 0 declared direct dependencies"},
+					}, present.Components)
+
+					params.Missing = true
+					missing, err := list.ComponentsListResult(t.Context(), params)
+					require.NoError(t, err)
+					require.NotNil(t, missing)
+					assert.ElementsMatch(t, []list.ComponentResult{
+						{Name: "Target only", Values: "dependencies unknown (no dependency record)"},
+						{Name: "Omitted", Values: "orphan component: dependencies unknown (no dependency record)"},
+					}, missing.Components)
+				})
+			}
+		})
+	}
+}
+
+func TestListCycloneDXDependencyRecordsWithoutPrimary(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "no-primary.cdx.json")
+	require.NoError(t, os.WriteFile(path, []byte(`{
+		"bomFormat": "CycloneDX",
+		"specVersion": "1.6",
+		"version": 1,
+		"components": [{"type": "library", "bom-ref": "lib", "name": "Library"}],
+		"dependencies": [{"ref": "lib", "dependsOn": []}]
+	}`), 0o600))
+
+	result, err := list.ComponentsListResult(t.Context(), &list.Params{
+		Path: []string{path}, Features: []string{"comp_depth"}, Show: true,
+	})
+	require.NoError(t, err)
+	require.NotNil(t, result)
+	assert.Equal(t, []list.ComponentResult{
+		{Name: "Library", Values: "0 declared direct dependencies"},
+	}, result.Components)
+}
+
 // ListTestCase represents a single list command integration test
 type ListTestCase struct {
 	Name                          string
