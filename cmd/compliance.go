@@ -131,6 +131,10 @@ func setupEngineParams(cmd *cobra.Command, args []string) *engine.Params {
 		engParams.Oct = true
 	}
 	engParams.Fsct, _ = cmd.Flags().GetBool("fsct")
+	engParams.Sebi, _ = cmd.Flags().GetBool("sebi")
+	if v, _ := cmd.Flags().GetBool("sebi-cscrf"); v {
+		engParams.Sebi = true
+	}
 	if v, _ := cmd.Flags().GetBool("cisa-2026"); v {
 		engParams.Ntia = true
 	}
@@ -191,6 +195,8 @@ func init() {
 	complianceCmd.Flags().BoolP("oct-v1.1", "", false, "OpenChain Telco SBOM (v1.1)")
 	complianceCmd.Flags().BoolP("octv11", "", false, "OpenChain Telco SBOM (v1.1)")
 	complianceCmd.Flags().BoolP("fsct", "f", false, "Framing Software Component Transparency (v3)")
+	complianceCmd.Flags().BoolP("sebi", "", false, "SEBI Cyber Security and Cyber Resilience Framework (CSCRF)")
+	complianceCmd.Flags().BoolP("sebi-cscrf", "", false, "SEBI Cyber Security and Cyber Resilience Framework (CSCRF)")
 	complianceCmd.Flags().BoolP("cisa-2026", "", false, "NTIA Minimum Elements (2026)")
 	complianceCmd.Flags().BoolP("cisa2026", "", false, "NTIA Minimum Elements (2026)")
 	complianceCmd.Flags().BoolP("cisa", "", false, "NTIA Minimum Elements (2026)")

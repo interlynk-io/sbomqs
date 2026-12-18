@@ -199,7 +199,7 @@ func init() {
 
 	listCmd.Flags().BoolP("missing", "m", false, "List components or properties missing the specified feature")
 
-	listCmd.Flags().String("profile", "", "Compliance profile for feature extraction (e.g. bsi [=bsiv21], bsiv11|bsi-v1.1, bsiv20|bsi-v2.0, bsiv21|bsi-v2.1, ntia|cisa-2026|cisa|cisa2026, ntia-2021|cisa-2021|cisa2021, fsct, oct|oct-v1.1, interlynk). Run 'sbomqs features --profile <profile>' to see supported features for each profile.")
+	listCmd.Flags().String("profile", "", "Compliance profile for feature extraction (e.g. bsi [=bsiv21], bsiv11|bsi-v1.1, bsiv20|bsi-v2.0, bsiv21|bsi-v2.1, ntia|cisa-2026|cisa|cisa2026, ntia-2021|cisa-2021|cisa2021, fsct, oct|oct-v1.1, interlynk, sebi|sebi-cscrf). Run 'sbomqs features --profile <profile>' to see supported features for each profile.")
 
 	// -- Signature Control --
 	listCmd.Flags().String("signature", "", "Path to detached signature file for SPDX SBOMs")
@@ -424,6 +424,16 @@ var bsiV21FeatureKeys = map[string]struct{}{
 	"sbom_bomlinks": {},
 }
 
+// sebiFeatureKeys lists the feature keys supported by the SEBI CSCRF profile.
+var sebiFeatureKeys = map[string]struct{}{
+	// Component-level
+	"comp_license":       {},
+	"comp_supplier":      {},
+	"comp_hash":          {},
+	"comp_dependencies":  {},
+	"comp_known_unknown": {},
+}
+
 // normalizeProfile resolves profile aliases to their canonical names.
 // "bsi" is an alias for "bsiv21" (the latest BSI version).
 // "ntia" is an alias for "cisa-2026" (CISA 2026, the updated NTIA).
@@ -450,6 +460,9 @@ func normalizeProfile(profile string) string {
 	case "oct", "oct-v1.1", "oct-v1_1", "octv11":
 		return "oct-v1.1"
 
+	case "sebi", "sebi-cscrf":
+		return "sebi-cscrf"
+
 	default:
 		return profile
 	}
@@ -458,27 +471,29 @@ func normalizeProfile(profile string) string {
 // supportedProfiles lists the known canonical profile values for --profile.
 // Aliases are normalized before this check; only canonical keys belong here.
 var supportedProfiles = map[string]struct{}{
-	"fsct":      {},
-	"ntia":      {},
-	"ntia-2021": {},
-	"bsiv11":    {},
-	"bsiv20":    {},
-	"bsiv21":    {},
-	"oct-v1.1":  {},
-	"interlynk": {},
+	"fsct":       {},
+	"ntia":       {},
+	"ntia-2021":  {},
+	"bsiv11":     {},
+	"bsiv20":     {},
+	"bsiv21":     {},
+	"oct-v1.1":   {},
+	"interlynk":  {},
+	"sebi-cscrf": {},
 }
 
 // profileSectionName maps a --profile value to the display section name used
 // in ProfileSections. Used by the features command to filter by profile.
 var profileSectionName = map[string]string{
-	"bsiv11":    "BSI TR-03183-2 v1.1 (--profile bsiv11 / bsi-v1.1)",
-	"bsiv20":    "BSI TR-03183-2 v2.0 (--profile bsiv20 / bsi-v2.0)",
-	"bsiv21":    "BSI TR-03183-2 v2.1 (--profile bsiv21)",
-	"ntia":      "NTIA Minimum Elements (2026) (--profile ntia / cisa-2026 / cisa / cisa2026)",
-	"ntia-2021": "NTIA Minimum Elements 2021 (--profile ntia-2021 / ntia2021 / cisa-2021 / cisa2021)",
-	"fsct":      "FSCT Framing 3rd Edition (--profile fsct)",
-	"oct-v1.1":  "OpenChain Telco v1.1 (--profile oct / oct-v1.1)",
-	"interlynk": "Interlynk (--profile interlynk)",
+	"bsiv11":     "BSI TR-03183-2 v1.1 (--profile bsiv11 / bsi-v1.1)",
+	"bsiv20":     "BSI TR-03183-2 v2.0 (--profile bsiv20 / bsi-v2.0)",
+	"bsiv21":     "BSI TR-03183-2 v2.1 (--profile bsiv21 / bsi-v2.1)",
+	"sebi-cscrf": "SEBI CSCRF (--profile sebi / sebi-cscrf)",
+	"ntia":       "NTIA Minimum Elements (2026) (--profile ntia / cisa-2026 / cisa / cisa2026)",
+	"ntia-2021":  "NTIA Minimum Elements 2021 (--profile ntia-2021 / ntia2021 / cisa-2021 / cisa2021)",
+	"fsct":       "FSCT Framing 3rd Edition (--profile fsct)",
+	"oct-v1.1":   "OpenChain Telco v1.1 (--profile oct / oct-v1.1)",
+	"interlynk":  "Interlynk (--profile interlynk)",
 }
 
 func validateparsedListCmd(uCmd *userListCmd) error {
@@ -491,7 +506,7 @@ func validateparsedListCmd(uCmd *userListCmd) error {
 	if uCmd.profile != "" {
 		if _, ok := supportedProfiles[uCmd.profile]; !ok {
 			return fmt.Errorf(
-				"profile %q is not supported. Supported profiles: bsi (=bsiv21), bsiv11|bsi-v1.1, bsiv20|bsi-v2.0, bsiv21|bsi-v2.1, ntia|cisa-2026|cisa|cisa2026, ntia-2021|ntia2021|cisa-2021|cisa2021, oct|oct-v1.1, fsct, interlynk",
+				"profile %q is not supported. Supported profiles: bsi (=bsiv21), bsiv11|bsi-v1.1, bsiv20|bsi-v2.0, bsiv21|bsi-v2.1, ntia|cisa-2026|cisa|cisa2026, ntia-2021|ntia2021|cisa-2021|cisa2021, oct|oct-v1.1, fsct, interlynk, sebi|sebi-cscrf",
 				uCmd.profile,
 			)
 		}
@@ -567,6 +582,13 @@ func validateparsedListCmd(uCmd *userListCmd) error {
 				cleaned, uCmd.profile,
 			)
 		}
+	case "sebi-cscrf":
+		if _, ok := sebiFeatureKeys[cleaned]; !ok {
+			return fmt.Errorf(
+				"feature %q is not supported for profile %q.\n\nSupported features: comp_license, comp_supplier, comp_hash, comp_dependencies, comp_known_unknown",
+				cleaned, uCmd.profile,
+			)
+		}
 	default:
 		if _, ok := featureLookup[cleaned]; !ok && !list.IsKnownFeature(cleaned) {
 			names := make([]string, 0, len(FeatureRegistry))
@@ -632,7 +654,7 @@ var FeatureRegistry = []Feature{
 	{Name: "comp_external_refs", Category: "Component", Description: "All external references (type: locator)"},
 
 	// == Component: Structure & Relationships ==
-	{Name: "comp_depth", Category: "Component", Description: "Direct dependency names, or 'leaf component' if none"},
+	{Name: "comp_depth", Category: "Component", Description: "Direct dependencies, leaves, and CycloneDX orphans"},
 	{Name: "comp_dependencies", Category: "Component", Description: "Component dependency declarations"},
 
 	// == Component: Integrity & Checksums ==
@@ -681,6 +703,7 @@ type ProfileFeature struct {
 type ProfileSection struct {
 	Name     string
 	Features []ProfileFeature
+	Note     string // Optional note shown below the feature list (e.g. ignored fields)
 }
 
 // ProfileSections defines all sections shown by `sbomqs features`, ordered:
@@ -710,7 +733,7 @@ var ProfileSections = []ProfileSection{
 			{Name: "comp_author", Description: "Component authors (name, email)"},
 			{Name: "comp_external_refs", Description: "All external references (type: locator)"},
 			{Name: "comp_all_licenses", Description: "All licenses: concluded and declared, labeled by type"},
-			{Name: "comp_depth", Description: "Direct dependencies by name, or 'leaf component' if none"},
+			{Name: "comp_depth", Description: "Direct dependencies, leaves, and CycloneDX orphans"},
 			{Name: "comp_uniq_ids", Description: "All unique identifiers: PURL, CPE, SWHID, SWID, OmniBOR"},
 			{Name: "comp_purl", Description: "Component PURL"},
 			{Name: "comp_cpe", Description: "Component CPE"},
@@ -883,6 +906,18 @@ var ProfileSections = []ProfileSection{
 			{Name: "sbom_file_format", Description: "SBOM file format"},
 			{Name: "sbom_schema_valid", Description: "SBOM schema valid"},
 		},
+	},
+	{
+		Name: "SEBI CSCRF (--profile sebi / sebi-cscrf)",
+		Features: []ProfileFeature{
+			{Name: "comp_license", Description: "License information (concluded preferred, declared fallback)"},
+			{Name: "comp_supplier", Description: "Name of the supplier (strict — no originator/manufacturer fallback)"},
+			{Name: "comp_hash", Description: "Cryptographic hash of the component"},
+			{Name: "comp_dependencies", Description: "Dependency relationships (direct dependencies by component)"},
+			{Name: "comp_known_unknown", Description: "Explicit completeness declaration (SPDX 3.0 / CycloneDX)"},
+		},
+		Note: "SEBI also requires Encryption used, Frequency of updates, Access control, and Error handling methods. " +
+			"These are not supported by SPDX/CycloneDX formats and are shown only in the compliance report.",
 	},
 	{
 		Name: "NTIA Minimum Elements 2021 (--profile ntia-2021 / ntia2021 / cisa-2021 / cisa2021)",

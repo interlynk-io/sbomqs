@@ -191,3 +191,30 @@ The [NTIA](https://www.ntia.doc.gov/files/ntia/publications/sbom_minimum_element
 |                         | 2.8        | `Component with Uniq IDs` | component->cpe, component->purl       | externalRef->cpe, externalRef->purl                     | Mandatory                                                      |
 | Practices and Processes | 3.1        | `Depth`                   | dependencies, compositions            | relationships                                           | optional                                                       |
 |                         | 3.2        | `Known Unknowns`          |                                       |                                                         | optional                                                       |
+
+## SEBI CSCRF: SBOM Requirements
+
+The [SEBI Cyber Security and Cyber Resilience Framework (CSCRF)](https://www.sebi.gov.in) mandates that regulated entities (stock exchanges, clearing corporations, and depositories) maintain Software Bill of Materials (SBOMs) for their critical technology infrastructure.
+
+- Released: 2024
+- Issuer: Securities and Exchange Board of India (SEBI)
+
+SEBI CSCRF §4 lists nine SBOM requirements. `sbomqs` evaluates **five** that can be directly represented in SPDX and CycloneDX formats. The remaining **four** are included in the profile but ignored in scoring because the SBOM formats do not provide standard data fields for them.
+
+| SEBI §4 | Requirement | Score Impact | CycloneDX v1.4+ | SPDX v2.3+ | SPDX v3.0.1+ | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| §4.a | License information | ✅ Scored | `components[].licenses[].license.id` / `.expression` | `packages[].licenseConcluded` / `.licenseDeclared` | `Relationship` `hasConcludedLicense` → `simplelicensing_LicenseExpression` | Concluded preferred; declared fallback |
+| §4.b | Name of the supplier | ✅ Scored | `components[].supplier.name` / `.contact[].email` | `packages[].supplier` | `software_Package.suppliedBy` → `Organization.name` | Strict check — no originator/manufacturer fallback; rejects `NOASSERTION` / `NONE` |
+| §4.c | All primary components with transitive dependencies | ✅ Scored | `dependencies[]` + `compositions[]` | `relationships` (non-`DESCRIBES`) | `Relationship` (`dependsOn`, `contains`, etc.) | Graph reachability + orphan detection |
+| §4.e | Cryptographic hash of the components | ✅ Scored | `components[].hashes[]` | `packages[].checksums[]` | `software_File.verifiedUsing` linked via `hasDistributionArtifact` | Direct checksums + distribution artifact hashes |
+| §4.g | Known unknown (incomplete dependency graph) | ✅ Scored | `compositions[].aggregate` | N/A — ignored | `Relationship.completeness` | SPDX 2.3 lacks native completeness field → ignored |
+| §4.d | Encryption used | ⚪ Ignored | — | — | — | No standard SBOM data field |
+| §4.f | Frequency of updates | ⚪ Ignored | — | — | — | Process metadata, not SBOM content |
+| §4.h | Access control | ⚪ Ignored | — | — | — | Governance metadata, not SBOM content |
+| §4.i | Methods for accommodating occasional incidental errors | ⚪ Ignored | — | — | — | Process/policy attribute, not SBOM data |
+
+> **Note:** SEBI CSCRF does not mandate a specific SBOM format. `sbomqs` accepts CycloneDX 1.4+, SPDX 2.3+, and SPDX 3.0.1+ in JSON and XML serializations.
+>
+> **Further reading:**
+> - [SEBI CSCRF Official Circular (2024)](../specs/SEBI-CSCRF-India-2024.pdf) — Original SEBI framework document
+> - [SEBI CSCRF Compliance Reference](sebi-cscrf-compliance.md) — Detailed field mappings and sbomqs scoring logic

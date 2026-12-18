@@ -16,9 +16,12 @@ package compliance
 
 import (
 	"context"
+	"fmt"
+	"os"
 	"strings"
 	"testing"
 
+	"github.com/interlynk-io/sbomqs/v2/pkg/compliance/db"
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -851,6 +854,87 @@ func TestBSIV21SBOMDepthCompleteness(t *testing.T) {
 		assert.Equal(t, "doc", got.ID)
 		assert.Contains(t, got.CheckValue, "orphan component(s) found")
 	})
+}
+
+func TestBSILegacyComplianceCycloneDXFileProperties(t *testing.T) {
+	const document = `{
+		"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+		"components": [{
+			"type": "library", "name": "app", "bom-ref": "app",
+			"properties": [{"name": "bsi:component:filename", "value": "app.jar"}%s]
+		}]
+	}`
+
+	checks := []struct {
+		name     string
+		positive string
+		negative string
+		v20      func(sbom.Document, sbom.GetComponent) *db.Record
+		v21      func(sbom.GetComponent) *db.Record
+	}{
+		{"executable", "executable", "non-executable", bsiV20ComponentExecutable, bsiV21ComponentExecutable},
+		{"archive", "archive", "no archive", bsiV20ComponentArchive, bsiV21ComponentArchive},
+		{"structured", "structured", "unstructured", bsiV20ComponentStructured, bsiV21ComponentStructured},
+	}
+
+	for _, check := range checks {
+		property := func(value string) string {
+			return fmt.Sprintf(`,{"name":"bsi:component:%s","value":%q}`, check.name, value)
+		}
+		cases := []struct {
+			name       string
+			properties string
+			score      float64
+			value      string
+		}{
+			{"positive", property(check.positive), 10, check.positive},
+			{"negative", property(check.negative), 10, check.negative},
+			{"missing", "", 0, ""},
+			{"malformed", property("true"), 0, ""},
+			{"duplicate", property(check.positive) + property(check.negative), 0, ""},
+		}
+		for _, tc := range cases {
+			t.Run(check.name+"/"+tc.name, func(t *testing.T) {
+				raw := fmt.Sprintf(document, tc.properties)
+				doc, err := sbom.NewSBOMDocumentFromBytes(context.Background(), []byte(raw), sbom.Signature{})
+				require.NoError(t, err)
+				components := doc.Components()
+				require.Len(t, components, 1)
+
+				v20 := check.v20(doc, components[0])
+				assert.Equal(t, tc.score, v20.Score, "BSI v2.0 score")
+				assert.Equal(t, tc.value, v20.CheckValue, "BSI v2.0 displayed value")
+				v21 := check.v21(components[0])
+				assert.Equal(t, tc.score, v21.Score, "BSI v2.1 score")
+				assert.Equal(t, tc.value, v21.CheckValue, "BSI v2.1 displayed value")
+			})
+		}
+	}
+}
+
+func TestBSIV21ComplianceSPDXFileProperties(t *testing.T) {
+	raw, err := os.ReadFile("../../testdata/fixtures/spdx3-with-executable-prop.json")
+	require.NoError(t, err)
+	doc, err := sbom.NewSBOMDocumentFromBytes(context.Background(), raw, sbom.Signature{})
+	require.NoError(t, err)
+
+	var app sbom.GetComponent
+	for _, component := range doc.Components() {
+		if component.GetName() == "my-application" {
+			app = component
+			break
+		}
+	}
+	require.NotNil(t, app)
+
+	for _, record := range []*db.Record{
+		bsiV21ComponentExecutable(app),
+		bsiV21ComponentArchive(app),
+		bsiV21ComponentStructured(app),
+	} {
+		assert.Equal(t, 10.0, record.Score, "check %d", record.CheckKey)
+		assert.Equal(t, "my-application-1.0.0.jar", record.CheckValue, "check %d", record.CheckKey)
+	}
 }
 
 func TestBSIV21ComponentDeployableHash(t *testing.T) {

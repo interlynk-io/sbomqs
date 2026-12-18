@@ -74,6 +74,7 @@ type Params struct {
 	BsiV21   bool
 	Oct      bool
 	Fsct     bool
+	Sebi     bool
 	Cisa2026 bool
 
 	Color bool

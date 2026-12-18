@@ -35,7 +35,7 @@ sbomqs score your-sbom.json
 In today's software landscape, understanding and managing your software supply chain is critical. Whether you're in healthcare dealing with FDA requirements, automotive following NHTSA guidelines, or any regulated industry, sbomqs helps you:
 
 - **Instantly assess SBOM quality** - Know if your SBOMs meet quality standards
-- **Ensure compliance** - Validate against BSI, NTIA, FSCT, and industry standards
+- **Ensure compliance** - Validate against BSI, NTIA, FSCT, SEBI CSCRF, and industry standards
 - **Find vulnerabilities** - Identify components missing security identifiers
 - **Automate workflows** - Integrate into CI/CD pipelines with ease
 - **Share results** - Generate shareable reports and quality scores
@@ -44,7 +44,7 @@ In today's software landscape, understanding and managing your software supply c
 ## Key Features
 
 ✅ **Multi-Standard Support**: SPDX, CycloneDX  
-✅ **Compliance Validation**: BSI TR-03183-2 (v2.1.0, v2.0 & v1.1), FSCT v3, OpenChain Telco, NTIA  
+✅ **Compliance Validation**: BSI TR-03183-2 (v2.1.0, v2.0 & v1.1), FSCT v3, OpenChain Telco, NTIA, SEBI CSCRF  
 ✅ **Quality Scoring**: 0-10 scale with detailed breakdowns  
 ✅ **Component Analysis**: List, filter, and analyze SBOM components  
 ✅ **Integration Ready**: Docker, CI/CD, Dependency-Track, GitHub Actions  
@@ -75,7 +75,8 @@ In today's software landscape, understanding and managing your software supply c
 ### 📋 Reference
 
 - **[Quality Checks](docs/reference/quality-checks.md)** - All scoring criteria explained
-- **[Compliance Standards](docs/reference/compliance-standards.md)** - BSI, NTIA, FSCT mappings
+- **[Compliance Standards](docs/reference/compliance-standards.md)** - BSI, NTIA, FSCT, SEBI CSCRF mappings
+- **[SEBI CSCRF Compliance Reference](docs/reference/sebi-cscrf-compliance.md)** - Detailed SEBI field mappings and scoring logic
 
 ## Basic Examples
 

@@ -1,0 +1,50 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "sebi-missing-license",
+  "documentNamespace": "https://example.org/sebi-missing-license",
+  "creationInfo": {
+    "created": "2024-01-01T00:00:00Z",
+    "creators": ["Tool: test"]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Primary",
+      "name": "my-application",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "supplier": "Organization: Acme Corp",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-Dep",
+      "name": "my-library",
+      "versionInfo": "2.0.0",
+      "downloadLocation": "NOASSERTION",
+      "supplier": "Organization: Library Vendor",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relatedSpdxElement": "SPDXRef-Primary",
+      "relationshipType": "DESCRIBES"
+    },
+    {
+      "spdxElementId": "SPDXRef-Primary",
+      "relatedSpdxElement": "SPDXRef-Dep",
+      "relationshipType": "DEPENDS_ON"
+    }
+  ]
+}

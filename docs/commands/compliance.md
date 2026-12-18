@@ -26,6 +26,7 @@ sbomqs compliance [flags] <SBOM file>
 - `--fsct`: Check FSCT v3 compliance
 - `--telco, -t`: Check OpenChain Telco compliance
 - `--ntia`: Check NTIA minimum elements (coming soon)
+- `--sebi` or `--sebi-cscrf`: Check SEBI CSCRF compliance
 
 ### Output Format Flags
 - `--basic, -b`: Simplified output with score summary
@@ -380,3 +381,8 @@ sbomqs compliance --fsct problematic.json --debug
 - [`score`](./score.md) - Get overall quality score
 - [`list`](./list.md) - Find components missing compliance fields
 - [`share`](./share.md) - Share compliance reports
+
+## References
+
+- [Compliance Standards](../reference/compliance-standards.md) — Mapping of all supported standards to SBOM format fields
+- [SEBI CSCRF Compliance Reference](../reference/sebi-cscrf-compliance.md) — Detailed SEBI field mappings and scoring logic

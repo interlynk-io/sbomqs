@@ -59,6 +59,8 @@ type CdxDoc struct {
 	CdxAuthors       []GetAuthor
 	CdxTools         []GetTool
 	Relationships    []GetRelationship
+	dependencyRefs   map[string]struct{}
+	reachableRefs    map[string]struct{}
 	logs             []string
 	Lifecycle        []string
 	CdxSupplier      GetSupplier
@@ -145,6 +147,22 @@ func (c CdxDoc) GetRelationships() []GetRelationship {
 	return c.Relationships
 }
 
+// HasDependencyRecord reports whether the BOM explicitly lists a dependency record for bomRef.
+func (c CdxDoc) HasDependencyRecord(bomRef string) bool {
+	_, declared := c.dependencyRefs[bomRef]
+	return declared
+}
+
+func (c CdxDoc) dependencyPosition(bomRef string) DependencyPosition {
+	if c.reachableRefs == nil {
+		return DependencyPrimaryMissing
+	}
+	if _, reachable := c.reachableRefs[bomRef]; reachable {
+		return DependencyReachable
+	}
+	return DependencyOrphan
+}
+
 func (c CdxDoc) GetOutgoingRelations(compID string) []GetRelationship {
 	out := make([]GetRelationship, 0)
 
@@ -225,6 +243,7 @@ func (c *CdxDoc) parse() {
 	c.parseCompositions()
 	c.parsePrimaryComponent()
 	c.parseDependencies()
+	c.findReachableDependencies()
 	c.parseVulnerabilities()
 	// Parse signature if not already present
 	if c.SignatureDetail == nil {
@@ -756,24 +775,18 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 				Name:  p.Name,
 				Value: p.Value,
 			})
-			// Map BSI component properties to DistributionArtifact fields
-			switch p.Name {
-			case "bsi:component:filename":
+			if p.Name == "bsi:component:filename" {
 				nc.DistArtifact.Absent = false
 				nc.DistArtifact.Filename = p.Value
-			case "bsi:component:executable":
-				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsExec = true
-				nc.DistArtifact.DeclExec = true
-			case "bsi:component:archive":
-				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsArch = true
-				nc.DistArtifact.DeclArch = true
-			case "bsi:component:structured":
-				nc.DistArtifact.Absent = false
-				nc.DistArtifact.IsStruct = true
-				nc.DistArtifact.DeclStruct = true
 			}
+		}
+
+		artifact := &nc.DistArtifact
+		artifact.IsExec, artifact.DeclExec = cdxBSIFileProperty(*cdxc.Properties, "bsi:component:executable", "executable", "non-executable")
+		artifact.IsArch, artifact.DeclArch = cdxBSIFileProperty(*cdxc.Properties, "bsi:component:archive", "archive", "no archive")
+		artifact.IsStruct, artifact.DeclStruct = cdxBSIFileProperty(*cdxc.Properties, "bsi:component:structured", "structured", "unstructured")
+		if artifact.DeclExec || artifact.DeclArch || artifact.DeclStruct {
+			artifact.Absent = false
 		}
 	}
 
@@ -789,6 +802,23 @@ func copyC(cdxc *cydx.Component, c *CdxDoc) *Component {
 	}
 
 	return nc
+}
+
+// cdxBSIFileProperty returns the flag value and whether it was declared exactly once with an allowed value.
+func cdxBSIFileProperty(properties []cydx.Property, name, positive, negative string) (bool, bool) {
+	var value string
+	found := false
+	for _, property := range properties {
+		if property.Name != name {
+			continue
+		}
+		if found {
+			return false, false
+		}
+		value, found = property.Value, true
+	}
+
+	return value == positive, value == positive || value == negative
 }
 
 func (c *CdxDoc) parseComps() {
@@ -1076,9 +1106,14 @@ func (c *CdxDoc) parsePrimaryComponent() {
 
 func (c *CdxDoc) parseDependencies() {
 	c.Relationships = []GetRelationship{}
+	dependencies := lo.FromPtr(c.doc.Dependencies)
+	c.dependencyRefs = make(map[string]struct{}, len(dependencies))
 
-	for _, d := range lo.FromPtr(c.doc.Dependencies) {
+	for _, d := range dependencies {
 		from := d.Ref
+		if from != "" {
+			c.dependencyRefs[from] = struct{}{}
+		}
 		for _, to := range lo.FromPtr(d.Dependencies) {
 			rel := Relationship{
 				From: from,
@@ -1086,6 +1121,33 @@ func (c *CdxDoc) parseDependencies() {
 				Type: "DEPENDS_ON",
 			}
 			c.Relationships = append(c.Relationships, rel)
+		}
+	}
+}
+
+func (c *CdxDoc) findReachableDependencies() {
+	if !c.PrimaryComponent.Present {
+		return
+	}
+
+	targetsBySource := make(map[string][]string)
+	for _, rel := range c.Relationships {
+		from := rel.GetFrom()
+		targetsBySource[from] = append(targetsBySource[from], rel.GetTo())
+	}
+
+	primary := c.PrimaryComponent.ID
+	c.reachableRefs = map[string]struct{}{primary: {}}
+	pending := []string{primary}
+	for len(pending) > 0 {
+		from := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		for _, to := range targetsBySource[from] {
+			if _, visited := c.reachableRefs[to]; visited {
+				continue
+			}
+			c.reachableRefs[to] = struct{}{}
+			pending = append(pending, to)
 		}
 	}
 }

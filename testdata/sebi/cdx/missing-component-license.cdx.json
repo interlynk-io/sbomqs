@@ -1,0 +1,35 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:sebi-missing-license",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "primary",
+      "name": "my-application",
+      "version": "1.0.0",
+      "supplier": {"name": "Acme Corp"},
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "dep",
+      "name": "my-library",
+      "version": "2.0.0",
+      "supplier": {"name": "Library Vendor"},
+      "hashes": [{"alg": "SHA-256", "content": "a3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}]
+    }
+  ],
+  "dependencies": [
+    {"ref": "primary", "dependsOn": ["dep"]}
+  ],
+  "compositions": [
+    {
+      "assembly": ["primary", "dep"],
+      "aggregate": "complete"
+    }
+  ]
+}
