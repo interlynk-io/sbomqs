@@ -385,7 +385,7 @@ var certinSpdx23Orphan = []byte(`{
       "licenseConcluded": "BSD-3-Clause",
       "supplier": "Organization: Orphan Vendor",
       "packageFileName": "orphan.jar",
-      "checksums": [{"algorithm": "SHA256", "checksumValue": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}],
+      "checksums": [{"algorithm": "SHA256", "checksumValue": "b5d4045c3f466fa91fe2cc6abe79232a1a57cdf104f7a26e716e0a1e2789df78"}],
       "externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl", "referenceLocator": "pkg:maven/com.example/orphan@3.0.0"}]
     }
   ],
@@ -1246,7 +1246,7 @@ var certinSpdx30Orphan = []byte(`{
       "licenseConcluded": "BSD-3-Clause",
       "suppliedBy": "_:supplier-orphan",
       "verifiedUsing": [
-        {"type": "Hash", "algorithm": "sha256", "hashValue": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
+        {"type": "Hash", "algorithm": "sha256", "hashValue": "b5d4045c3f466fa91fe2cc6abe79232a1a57cdf104f7a26e716e0a1e2789df78"}
       ]
     },
     {
@@ -1486,13 +1486,13 @@ var certinCdxComplete = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1505,13 +1505,13 @@ var certinCdxComplete = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1538,13 +1538,13 @@ var certinCdxNoName = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1556,13 +1556,13 @@ var certinCdxNoName = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1589,13 +1589,13 @@ var certinCdxNoVersion = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1607,13 +1607,13 @@ var certinCdxNoVersion = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1640,13 +1640,13 @@ var certinCdxNoDescription = []byte(`{
       "version": "1.0.0",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1658,13 +1658,13 @@ var certinCdxNoDescription = []byte(`{
       "version": "2.0.0",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1691,13 +1691,13 @@ var certinCdxNoSupplier = []byte(`{
       "version": "1.0.0",
       "description": "Primary application component",
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1709,13 +1709,13 @@ var certinCdxNoSupplier = []byte(`{
       "version": "2.0.0",
       "description": "Library component",
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1743,12 +1743,12 @@ var certinCdxNoLicense = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1761,12 +1761,12 @@ var certinCdxNoLicense = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1794,13 +1794,13 @@ var certinCdxNoDeps = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1813,13 +1813,13 @@ var certinCdxNoDeps = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1847,9 +1847,9 @@ var certinCdxNoHash = []byte(`{
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1865,9 +1865,9 @@ var certinCdxNoHash = []byte(`{
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1894,13 +1894,13 @@ var certinCdxNoAuthor = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1913,13 +1913,13 @@ var certinCdxNoAuthor = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1946,13 +1946,13 @@ var certinCdxNoTimestamp = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -1965,13 +1965,13 @@ var certinCdxNoTimestamp = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -1998,13 +1998,13 @@ var certinCdxNoPURL = []byte(`{
       "version": "1.0.0",
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -2016,13 +2016,13 @@ var certinCdxNoPURL = []byte(`{
       "version": "2.0.0",
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
@@ -2050,13 +2050,13 @@ var certinCdxOrphan = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -2069,13 +2069,13 @@ var certinCdxOrphan = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     },
     {
@@ -2086,7 +2086,7 @@ var certinCdxOrphan = []byte(`{
       "description": "Orphan library",
       "supplier": {"name": "Orphan Vendor"},
       "purl": "pkg:maven/com.example/orphan@3.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}],
+      "hashes": [{"alg": "SHA-256", "content": "b5d4045c3f466fa91fe2cc6abe79232a1a57cdf104f7a26e716e0a1e2789df78"}],
       "licenses": [{"license": {"id": "BSD-3-Clause"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "orphan.jar"},
@@ -2120,7 +2120,7 @@ var certinCdxNoProps = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"}
@@ -2136,7 +2136,7 @@ var certinCdxNoProps = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"}
@@ -2167,7 +2167,7 @@ var certinCdxLogicalComp = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}]
     }
   },
@@ -2180,7 +2180,7 @@ var certinCdxLogicalComp = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}]
     }
   ],
@@ -2208,13 +2208,13 @@ var certinCdxNoKnownUnknown = []byte(`{
       "description": "Primary application component",
       "supplier": {"name": "Example Inc"},
       "purl": "pkg:maven/com.example/app@1.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+      "hashes": [{"alg": "SHA-256", "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}],
       "licenses": [{"license": {"id": "MIT"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -2227,13 +2227,13 @@ var certinCdxNoKnownUnknown = []byte(`{
       "description": "Library component",
       "supplier": {"name": "Open Source Org"},
       "purl": "pkg:maven/com.example/lib@2.0.0",
-      "hashes": [{"alg": "SHA-256", "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],
+      "hashes": [{"alg": "SHA-256", "content": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"}],
       "licenses": [{"license": {"id": "Apache-2.0"}}],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],
