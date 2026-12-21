@@ -26,9 +26,9 @@
       ],
       "properties": [
         {"name": "bsi:component:filename", "value": "app.jar"},
-        {"name": "bsi:component:executable", "value": "true"},
-        {"name": "bsi:component:archive", "value": "false"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "executable"},
+        {"name": "bsi:component:archive", "value": "no archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   },
@@ -49,9 +49,9 @@
       ],
       "properties": [
         {"name": "bsi:component:filename", "value": "lib.jar"},
-        {"name": "bsi:component:executable", "value": "false"},
-        {"name": "bsi:component:archive", "value": "true"},
-        {"name": "bsi:component:structured", "value": "true"}
+        {"name": "bsi:component:executable", "value": "non-executable"},
+        {"name": "bsi:component:archive", "value": "archive"},
+        {"name": "bsi:component:structured", "value": "structured"}
       ]
     }
   ],

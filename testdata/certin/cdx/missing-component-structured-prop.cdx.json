@@ -40,11 +40,11 @@
         },
         {
           "name": "bsi:component:executable",
-          "value": "true"
+          "value": "executable"
         },
         {
           "name": "bsi:component:archive",
-          "value": "false"
+          "value": "non-executable"
         }
       ]
     }
@@ -80,11 +80,11 @@
         },
         {
           "name": "bsi:component:executable",
-          "value": "false"
+          "value": "non-executable"
         },
         {
           "name": "bsi:component:archive",
-          "value": "true"
+          "value": "executable"
         }
       ]
     }
