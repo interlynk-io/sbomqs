@@ -14,8 +14,14 @@
 
 package sbom
 
-//counterfeiter:generate . GetChecksum
+import (
+	"crypto/sha512"
+	"encoding/hex"
+)
+
 // GetChecksum defines the interface for accessing cryptographic checksum information
+//
+//counterfeiter:generate . GetChecksum
 type GetChecksum interface {
 	// GetAlgo returns the cryptographic algorithm used for the checksum
 	GetAlgo() string
@@ -37,4 +43,13 @@ func (c Checksum) GetAlgo() string {
 // GetContent returns the hexadecimal checksum value
 func (c Checksum) GetContent() string {
 	return c.Content
+}
+
+// IsSHA512Digest reports whether value is a 512-bit digest encoded in hexadecimal.
+func IsSHA512Digest(value string) bool {
+	if len(value) != hex.EncodedLen(sha512.Size) {
+		return false
+	}
+	_, err := hex.DecodeString(value)
+	return err == nil
 }
