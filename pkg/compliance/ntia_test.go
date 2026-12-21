@@ -2862,7 +2862,7 @@ func TestNTIASBOMDependenciesRelationships(t *testing.T) {
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
 		assert.Equal(t, SBOM_DEPENDENCY_RELATIONSHIP, got.CheckKey)
 		assert.Equal(t, "Required Document-level", got.ID)
-		assert.Equal(t, "primary component has no relationships but decalred (relationships completeness: complete)", got.CheckValue)
+		assert.Equal(t, "primary component has no relationships but declared (relationships completeness: complete)", got.CheckValue)
 	})
 
 	// cdxCompWithPrimaryDeclaredRelationshipsUnknown
@@ -2875,7 +2875,7 @@ func TestNTIASBOMDependenciesRelationships(t *testing.T) {
 		assert.InDelta(t, 10.0, got.Score, 1e-9)
 		assert.Equal(t, SBOM_DEPENDENCY_RELATIONSHIP, got.CheckKey)
 		assert.Equal(t, "Required Document-level", got.ID)
-		assert.Equal(t, "primary component has no relationships but decalred (relationships completeness: unknown)", got.CheckValue)
+		assert.Equal(t, "primary component has no relationships but declared (relationships completeness: unknown)", got.CheckValue)
 	})
 
 	// cdxCompWithPrimaryDeclaredRelationshipsIncomplete
@@ -2888,7 +2888,7 @@ func TestNTIASBOMDependenciesRelationships(t *testing.T) {
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
 		assert.Equal(t, SBOM_DEPENDENCY_RELATIONSHIP, got.CheckKey)
 		assert.Equal(t, "Required Document-level", got.ID)
-		assert.Equal(t, "primary component has no relationships but decalred (relationships completeness: incomplete)", got.CheckValue)
+		assert.Equal(t, "primary component has no relationships but declared (relationships completeness: incomplete)", got.CheckValue)
 	})
 
 	// cdxCompWithRelationshipsAbsent

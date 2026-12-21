@@ -12,7 +12,7 @@ In short, a policy defines what “good” looks like in an SBOM and how to reac
 
 ## What is Policy?
 
-A policy file is a YAML defintion that contains.
+A policy file is a YAML definition that contains.
 
 - `name` --> A unique identifier for the policy
 - `type` --> `The kind of check (whitelist, blacklist, required)
@@ -291,7 +291,7 @@ F -->|CycloneDX| H[Normalize CycloneDX to model]
 G --> I[Create extractor]
 H --> I
 I --> J{For each policy}
-J --> K{Aginst SBOM, 
+J --> K{Against SBOM, 
 For each component}
 K --> L{For each rule}
 L -->|required| M[ok = HasField]

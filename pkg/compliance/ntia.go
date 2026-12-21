@@ -317,13 +317,13 @@ func ntiaSBOMDependencyRelationships(doc sbom.Document) *db.Record {
 		switch c.Aggregate() {
 
 		case sbom.AggregateComplete:
-			return db.NewRecordStmt(SBOM_DEPENDENCY_RELATIONSHIP, "Required Document-level", "primary component has no relationships but decalred (relationships completeness: complete)", SCORE_FULL, "")
+			return db.NewRecordStmt(SBOM_DEPENDENCY_RELATIONSHIP, "Required Document-level", "primary component has no relationships but declared (relationships completeness: complete)", SCORE_FULL, "")
 
 		case sbom.AggregateUnknown:
-			return db.NewRecordStmt(SBOM_DEPENDENCY_RELATIONSHIP, "Required Document-level", "primary component has no relationships but decalred (relationships completeness: unknown)", SCORE_FULL, "")
+			return db.NewRecordStmt(SBOM_DEPENDENCY_RELATIONSHIP, "Required Document-level", "primary component has no relationships but declared (relationships completeness: unknown)", SCORE_FULL, "")
 
 		case sbom.AggregateIncomplete:
-			return db.NewRecordStmt(SBOM_DEPENDENCY_RELATIONSHIP, "Required Document-level", "primary component has no relationships but decalred (relationships completeness: incomplete)", SCORE_ZERO, "")
+			return db.NewRecordStmt(SBOM_DEPENDENCY_RELATIONSHIP, "Required Document-level", "primary component has no relationships but declared (relationships completeness: incomplete)", SCORE_ZERO, "")
 		}
 	}
 

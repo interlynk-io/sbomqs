@@ -102,7 +102,7 @@ type fsctComplianceReport struct {
 func newFsctJSONReport() *fsctComplianceReport {
 	return &fsctComplianceReport{
 		Name:     "Framing Software Component Transparency (v3)",
-		Subtitle: "NTIA Minimum Elelments 3rd Edition",
+		Subtitle: "NTIA Minimum Elements 3rd Edition",
 		Revision: "3rd Edition",
 		Run: run{
 			ID:            uuid.New().String(),

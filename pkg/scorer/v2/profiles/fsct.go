@@ -39,7 +39,7 @@ import (
 // - For CycloneDX: metadata.authors
 //
 // Attributes:
-// FSCT does not mandate a specific author atrributes format, so we are considering any of the following info as valid author info:
+// FSCT does not mandate a specific author attributes format, so we are considering any of the following info as valid author info:
 // - Name
 // - Email
 // - Website/URL

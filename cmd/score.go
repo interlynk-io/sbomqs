@@ -301,7 +301,7 @@ func toUserCmd(cmd *cobra.Command, args []string) *userCmd {
 	// debug control
 	uCmd.debug, _ = cmd.Flags().GetBool("debug")
 
-	// recurssive
+	// recursive
 	uCmd.recursive, _ = cmd.Flags().GetBool("recursive")
 
 	// Interlynk Component Quality API

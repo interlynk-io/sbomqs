@@ -683,7 +683,7 @@ func (s *SpdxDoc) parseTool() {
 		// The name is everything before the last element
 		name := strings.Join(parts[:len(parts)-1], "-")
 
-		// check if version has atleast one-digit
+		// check if version has at least one-digit
 		// if not, then it is not a version
 		for _, r := range version {
 			if unicode.IsDigit(r) {

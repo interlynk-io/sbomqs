@@ -7,7 +7,7 @@ This guide explains how to:
 
 ## Integrating into your software
 
-The examples below show how to use sbomqs programatically for scoring into your software.
+The examples below show how to use sbomqs programmatically for scoring into your software.
 > 💡 Make sure you have a valid SBOM file (CycloneDX or SPDX) available at the path you pass into ScoreSBOM.
 
 ### 1. Default scoring

@@ -92,7 +92,7 @@ func evaluateSBOMSupplier(doc sbom.Document) (bool, string, error) {
 				return true, email, nil
 
 			default:
-				return false, "mising", nil
+				return false, "missing", nil
 			}
 
 		}
