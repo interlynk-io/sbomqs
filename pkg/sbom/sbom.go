@@ -147,6 +147,8 @@ func detectSbomFormat(f io.ReadSeeker) (SpecFormat, FileFormat, FormatVersion, e
 			version := ""
 			if strings.Contains(contextStr, "3.0.1") {
 				version = "3.0.1"
+			} else if strings.Contains(contextStr, "3.0.0") {
+				version = "3.0.0"
 			} else if strings.Contains(contextStr, "/3.0/") || strings.HasSuffix(contextStr, "/3.0") {
 				version = "3.0"
 			}
