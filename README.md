@@ -43,7 +43,7 @@ In today's software landscape, understanding and managing your software supply c
 
 ## Key Features
 
-✅ **Multi-Standard Support**: SPDX, CycloneDX  
+✅ **Multi-Standard Support**: SPDX (2.2.1, 2.2.2, 2.3, 2.3.1, 3.0.0, 3.0.1) and CycloneDX (1.2–1.7)  
 ✅ **Compliance Validation**: BSI TR-03183-2 (v2.1.0, v2.0 & v1.1), FSCT v3, OpenChain Telco, NTIA, SEBI CSCRF  
 ✅ **Quality Scoring**: 0-10 scale with detailed breakdowns  
 ✅ **Component Analysis**: List, filter, and analyze SBOM components  
