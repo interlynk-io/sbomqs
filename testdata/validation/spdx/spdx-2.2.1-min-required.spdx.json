@@ -1,0 +1,10 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.2",
+  "creationInfo": {
+    "created": "2024-01-15T10:30:00Z",
+    "creators": ["Tool: test-generator"]
+  },
+  "name": "Minimal SPDX 2.2.1 SBOM",
+  "dataLicense": "CC0-1.0"
+}
