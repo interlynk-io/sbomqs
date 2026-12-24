@@ -26,22 +26,6 @@ policy:
     action: fail
     reason: "Checksum required for integrity verification."
 
-  # Verify checksum algorithm is strong
-  - name: require_strong_hash_algorithm
-    description: |
-      Requires SHA-256 or SHA-512 for checksums.
-      MD5 and SHA-1 are considered weak for security purposes.
-    type: whitelist
-    rules:
-      - field: hashAlgorithm
-        values:
-          - SHA-256
-          - SHA-256
-          - SHA-512
-          - SHA-384
-    action: warn
-    reason: "Weak hash algorithm detected. Use SHA-256 or SHA-512."
-
   # Verify source URL is from trusted domain
   - name: trusted_source_domains
     description: |

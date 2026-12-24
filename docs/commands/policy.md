@@ -90,6 +90,8 @@ Fields are evaluated at either the **component level** (checked for each compone
 - **`comp`**: Component-level: checked for every component
 - **`doc`**: Document-level: checked once per SBOM
 
+A rule with an unknown field is an error: the command lists the supported fields and exits with a non-zero code.
+
 ### Component-Level Fields (`comp`)
 
 | Field | Description | Example Values |

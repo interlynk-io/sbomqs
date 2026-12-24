@@ -16,6 +16,7 @@ package policy
 
 import (
 	"context"
+	"sort"
 	"strings"
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/logger"
@@ -345,4 +346,28 @@ func (e *Extractor) RetrieveValues(comp sbom.GetComponent, field string) []strin
 func (extract *Extractor) HasField(comp sbom.GetComponent, field string) bool {
 	vals := extract.RetrieveValues(comp, field)
 	return len(vals) > 0
+}
+
+// supportsField reports whether the field can be read from an SBOM. Like
+// RetrieveValues, it ignores case and surrounding whitespace.
+func (e *Extractor) supportsField(field string) bool {
+	f := strings.ToLower(strings.TrimSpace(field))
+	if _, ok := e.docGetters[f]; ok {
+		return true
+	}
+	_, ok := e.compGetters[f]
+	return ok
+}
+
+// supportedFields returns the names of all fields, sorted.
+func (e *Extractor) supportedFields() []string {
+	fields := make([]string, 0, len(e.compGetters)+len(e.docGetters))
+	for f := range e.compGetters {
+		fields = append(fields, f)
+	}
+	for f := range e.docGetters {
+		fields = append(fields, f)
+	}
+	sort.Strings(fields)
+	return fields
 }

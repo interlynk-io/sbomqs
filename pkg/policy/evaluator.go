@@ -53,6 +53,15 @@ func EvaluatePolicyAgainstSBOMs(ctx context.Context, policy Policy, doc sbom.Doc
 		return PolicyResult{}, err
 	}
 
+	// A rule on an unknown field never finds a value, so a whitelist or a
+	// blacklist would always pass.
+	for _, rule := range policy.Rules {
+		if !fieldExtractor.supportsField(rule.Field) {
+			return PolicyResult{}, fmt.Errorf("unknown field %q, supported fields are: %s",
+				rule.Field, strings.Join(fieldExtractor.supportedFields(), ", "))
+		}
+	}
+
 	log.Debug("Policy rules compiled",
 		zap.Int("rules", len(compiledRules)),
 	)
