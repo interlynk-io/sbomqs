@@ -304,13 +304,16 @@ func (extractor *Extractor) MapFieldWithFunction(ctx context.Context) {
 	)
 }
 
-// nilOrSlice returns nil if the provided slice is empty,
-// otherwise the slice itself.
+// nilOrSlice drops blank values, and returns nil when nothing is left, so that
+// a field without content counts as missing.
 func nilOrSlice(s []string) []string {
-	if len(s) == 0 {
-		return nil
+	var values []string
+	for _, v := range s {
+		if strings.TrimSpace(v) != "" {
+			values = append(values, v)
+		}
 	}
-	return s
+	return values
 }
 
 // Values returns a slice of string values for the given field on the
