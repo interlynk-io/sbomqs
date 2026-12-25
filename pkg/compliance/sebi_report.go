@@ -79,14 +79,18 @@ func constructSEBISections(dtb *db.DB) []bsiSection {
 			if !ok {
 				continue
 			}
+			// A field is effectively optional if the section says so OR
+			// the actual record is marked Additional+Ignore (e.g. SPDX-2.x
+			// fields that have no native equivalent).
+			effectivelyRequired := section.Required && !(r.Additional && r.Ignore)
 			newSection := bsiSection{
 				Title:     section.Title,
 				ID:        section.ID,
 				DataField: section.DataField,
-				Required:  section.Required,
+				Required:  effectivelyRequired,
 			}
 			score := sebiKeyIDScore(dtb, r.CheckKey, r.ID)
-			if section.Required {
+			if effectivelyRequired {
 				newSection.Score = score.totalScore()
 			} else {
 				newSection.Score = score.totalOptionalScore()
