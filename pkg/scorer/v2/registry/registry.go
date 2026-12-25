@@ -569,7 +569,7 @@ func InitializeCatalog(ctx context.Context, conf config.Config) (*catalog.Catalo
 	catal := &catalog.Catalog{}
 	confFile := strings.TrimSpace(conf.ConfigFile)
 
-	// when config file is feeded
+	// when config file is fed
 	if confFile != "" {
 		log.Info("Loading catalog from config file",
 			zap.String("config_file", confFile),
@@ -1215,7 +1215,7 @@ var profileInterlynkSpec = catalog.ProfSpec{
 		{Key: "sbom_namespace", Name: "SBOM Namespace", Description: "Document URI/namespace", Required: true, Evaluate: profiles.InterSBOMNamespace},
 		{Key: "sbom_lifecycle", Name: "SBOM Lifecycle", Description: "Document Lifecycle", Required: true, Evaluate: profiles.InterSBOMLifecycle},
 
-		{Key: "comp_checksums", Name: "Component Chekcsum", Description: "components with checksums", Required: true, Evaluate: profiles.InterCompWithChecksum},
+		{Key: "comp_checksums", Name: "Component Checksum", Description: "components with checksums", Required: true, Evaluate: profiles.InterCompWithChecksum},
 		{Key: "comp_sha256", Name: "Component Checksum SHA256", Description: "components with SHA-256+", Required: true, Evaluate: profiles.InterCompWithChecksum265},
 		{Key: "sbom_signature", Name: "SBOM Signature", Description: "Document signature	", Required: true, Evaluate: profiles.InterSBOMSignature},
 
@@ -1391,7 +1391,7 @@ var profileBSI20Spec = catalog.ProfSpec{
 		{Key: "comp_source_code_url", Name: "Source Code URI", Required: false, Additional: true, Description: "Source code repository URL", Evaluate: profiles.BSIV20CompSourceURI},
 		{Key: "comp_download_url", Name: "Deployable URI", Required: false, Additional: true, Description: "Download URL for deliverable", Evaluate: profiles.BSIV20CompDeployableURI},
 		{Key: "comp_other_identifiers", Name: "Other Unique Identifiers", Required: false, Additional: true, Description: "CPE and/or PURL", Evaluate: profiles.BSIV20CompOtherIdentifiers},
-		{Key: "comp_concluded_license", Name: "Concluded/Orignal Licences", Required: false, Additional: true, Description: "Licensee-chosen licence per component", Evaluate: profiles.BSIV20CompConcludedLicenses},
+		{Key: "comp_concluded_license", Name: "Concluded/Original Licences", Required: false, Additional: true, Description: "Licensee-chosen licence per component", Evaluate: profiles.BSIV20CompConcludedLicenses},
 
 		// Optional (§5.4): component level (5.4.1) — truly optional, never affects score
 		{Key: "comp_declared_license", Name: "Declared Licences", Required: false, Additional: false, Description: "Licensor-declared licence per component", Evaluate: profiles.BSIV20CompDeclaredLicenses},

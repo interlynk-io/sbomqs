@@ -40,7 +40,7 @@ func NewExtractor(doc sbom.Document) *Extractor {
 }
 
 // MapFieldWithFunction creates an Extractor for SBOM fields.
-// quick mapping of fields with respective funtions
+// quick mapping of fields with respective functions
 func (extractor *Extractor) MapFieldWithFunction(ctx context.Context) {
 	log := logger.FromContext(ctx)
 	log.Debug("Initializing SBOM field extractor")

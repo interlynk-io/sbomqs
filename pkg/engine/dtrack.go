@@ -46,7 +46,7 @@ type DtParams struct {
 
 	TagProjectWithScore bool
 	TagProjectWithGrade bool
-	Timeout             int // handle cutom timeout
+	Timeout             int // handle custom timeout
 }
 
 func DtrackScore(ctx context.Context, dtP *DtParams) error {

@@ -238,7 +238,7 @@ func SBOMDepedencies(doc sbom.Document) catalog.ProfFeatScore {
 }
 
 // CompName: percentage of components that have a non-empty name.
-// Package.Name for SPDX, Compnent.Name for CDX
+// Package.Name for SPDX, Component.Name for CDX
 func CompName(doc sbom.Document) catalog.ProfFeatScore {
 	comps := doc.Components()
 	if len(comps) == 0 {
@@ -400,7 +400,7 @@ func CompDownloadCodeURL(doc sbom.Document) catalog.ProfFeatScore {
 }
 
 // CompSourceCodeHash checks for source code has
-// `PackageVerificationCode` for SPDX, no determinsitic field in CDX
+// `PackageVerificationCode` for SPDX, no deterministic field in CDX
 func CompSourceCodeHash(doc sbom.Document) catalog.ProfFeatScore {
 	comps := doc.Components()
 	if len(comps) == 0 {

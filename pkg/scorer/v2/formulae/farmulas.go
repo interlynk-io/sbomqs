@@ -283,7 +283,7 @@ func ComputeInterlynkComprScore(catResults []api.CategoryResult) float64 {
 
 	for _, catResult := range catResults {
 
-		// Skip component qaulity informational category
+		// Skip component quality informational category
 		if catResult.Key == "compinfo" {
 			continue
 		}

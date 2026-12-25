@@ -32,7 +32,7 @@ type RuleResult struct {
 	ComponentID    string   `json:"component_id,omitempty"`   // component unique id (or "<document>")
 	ComponentName  string   `json:"component_name,omitempty"` // friendly name
 	DeclaredField  string   `json:"declared_field"`           // the field evaluated (e.g., license)
-	DeclaredValues string   `json:"declared_values"`          // the decalred values
+	DeclaredValues string   `json:"declared_values"`          // the declared values
 	ActualValues   []string `json:"actual_values,omitempty"`  // actual values seen on SBOM
 	Result         string   `json:"result"`                   // "pass" | "fail"
 	Reason         string   `json:"reason,omitempty"`         // human-friendly reason for failure
