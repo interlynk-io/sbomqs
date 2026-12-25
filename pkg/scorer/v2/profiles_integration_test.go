@@ -1138,6 +1138,16 @@ func Test_InterlynkProfileForLicensing(t *testing.T) {
 			SPDXListedScore:    3.33,
 		},
 
+		// spdx-with-exception: MIT WITH LLVM-exception and MIT WITH fmt-exception
+		// Previously rejected because go-spdx returned "MIT WITH LLVM-exception" as a single token.
+		// After fix: both license and exception are validated separately as SPDX listed.
+		// comp_valid_licenses: both expressions valid (100%)
+		// comp_spdx_listed_license: both license and exception are SPDX listed (100%)
+		filepath.Join(base, "spdx-with-exception.json"): {
+			ValidLicensesScore: 10.0,
+			SPDXListedScore:    10.0,
+		},
+
 		// CycloneDX test cases
 		// cdx-standard-license: MIT, Apache-2.0
 		filepath.Join(base, "cdx-standard-license.cdx.json"): {
@@ -1163,6 +1173,13 @@ func Test_InterlynkProfileForLicensing(t *testing.T) {
 		filepath.Join(base, "cdx-mixed-licenses.cdx.json"): {
 			ValidLicensesScore: 6.0,
 			SPDXListedScore:    2.0,
+		},
+
+		// cdx-with-exception: MIT WITH LLVM-exception
+		// Same fix applies for CycloneDX license expressions.
+		filepath.Join(base, "cdx-with-exception.cdx.json"): {
+			ValidLicensesScore: 10.0,
+			SPDXListedScore:    10.0,
 		},
 	}
 
@@ -1246,23 +1263,23 @@ func Test_SEBICSCRFProfileForStaticSBOMFiles(t *testing.T) {
 	//   are not evaluated and do not count toward scoring.
 	testCases := map[string]expectedProfileScore{
 		// ── Complete-valid fixtures (all fields present) ──
-		filepath.Join(base, "cdx", "complete-valid.cdx.json"):           {Score: 10.0, Grade: "A", Required: 5},
-		filepath.Join(base, "spdx", "complete-valid.spdx23.json"):       {Score: 10.0, Grade: "A", Required: 4},
-		filepath.Join(base, "spdx3", "complete-valid.spdx30.json"):      {Score: 10.0, Grade: "A", Required: 5},
+		filepath.Join(base, "cdx", "complete-valid.cdx.json"):      {Score: 10.0, Grade: "A", Required: 5},
+		filepath.Join(base, "spdx", "complete-valid.spdx23.json"):  {Score: 10.0, Grade: "A", Required: 4},
+		filepath.Join(base, "spdx3", "complete-valid.spdx30.json"): {Score: 10.0, Grade: "A", Required: 5},
 
 		// ── Missing one required field on all components ──
-		filepath.Join(base, "cdx", "missing-component-license.cdx.json"):    {Score: 8.0, Grade: "B", Required: 4},
-		filepath.Join(base, "spdx", "missing-component-license.spdx23.json"): {Score: 7.5, Grade: "C", Required: 3},
+		filepath.Join(base, "cdx", "missing-component-license.cdx.json"):      {Score: 8.0, Grade: "B", Required: 4},
+		filepath.Join(base, "spdx", "missing-component-license.spdx23.json"):  {Score: 7.5, Grade: "C", Required: 3},
 		filepath.Join(base, "spdx3", "missing-component-license.spdx30.json"): {Score: 8.0, Grade: "B", Required: 4},
 
 		// ── Orphan component (1 of 3 components has no deps) ──
-		filepath.Join(base, "cdx", "orphan-component.cdx.json"):       {Score: 9.3, Grade: "A", Required: 4},
-		filepath.Join(base, "spdx", "orphan-component.spdx23.json"):    {Score: 9.2, Grade: "A", Required: 3},
-		filepath.Join(base, "spdx3", "orphan-component.spdx30.json"):   {Score: 9.3, Grade: "A", Required: 4},
+		filepath.Join(base, "cdx", "orphan-component.cdx.json"):      {Score: 9.3, Grade: "A", Required: 4},
+		filepath.Join(base, "spdx", "orphan-component.spdx23.json"):  {Score: 9.2, Grade: "A", Required: 3},
+		filepath.Join(base, "spdx3", "orphan-component.spdx30.json"): {Score: 9.3, Grade: "A", Required: 4},
 
 		// ── Invalid supplier (rejected placeholder / originator-only) ──
 		filepath.Join(base, "spdx", "invalid-supplier-noassertion.spdx23.json"):      {Score: 7.5, Grade: "C", Required: 3},
-		filepath.Join(base, "spdx3", "invalid-supplier-originator-only.spdx30.json"):  {Score: 8.0, Grade: "B", Required: 4},
+		filepath.Join(base, "spdx3", "invalid-supplier-originator-only.spdx30.json"): {Score: 8.0, Grade: "B", Required: 4},
 	}
 
 	for path, want := range testCases {

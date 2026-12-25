@@ -139,6 +139,35 @@ func LookupAboutCodeLicense(licenseKey string) (License, error) {
 	return license, nil
 }
 
+// lookupLicense tries SPDX, AboutCode, and custom lookups for a single key.
+type lookupFunc func(string) (License, error)
+
+func lookupLicense(key string, lookups ...lookupFunc) License {
+	for _, lookup := range lookups {
+		if lic, err := lookup(key); err == nil {
+			return lic
+		}
+	}
+	return CreateCustomLicense(key, key)
+}
+
+// tryWithExpression parses license expression that contains WITH by
+// splitting on " WITH " and looking up the license and exception parts separately.
+func tryWithExpression(expression string, lookups []lookupFunc) []License {
+	if !strings.Contains(expression, " WITH ") {
+		return nil
+	}
+
+	parts := strings.SplitN(expression, " WITH ", 2)
+	licID := strings.TrimSpace(parts[0])
+	excID := strings.TrimSpace(parts[1])
+
+	return []License{
+		lookupLicense(licID, lookups...),
+		lookupLicense(excID, lookups...),
+	}
+}
+
 func LookupExpression(expression string, customLicenses []License) []License {
 	customLookup := func(licenseKey string) (License, error) {
 		if len(customLicenses) == 0 {
@@ -152,6 +181,8 @@ func LookupExpression(expression string, customLicenses []License) []License {
 		}
 		return nil, errors.New("license not found")
 	}
+
+	lookups := []lookupFunc{LookupSpdxLicense, LookupAboutCodeLicense, customLookup}
 
 	if expression == "" || strings.EqualFold(expression, "none") || strings.EqualFold(expression, "noassertion") {
 		return []License{}
@@ -181,6 +212,12 @@ func LookupExpression(expression string, customLicenses []License) []License {
 		// avoid the pathological behavior.
 		extLicenses, err = extractLicensesSafe(expression)
 		if err != nil {
+			// spdxexp library rejects WITH expressions (e.g. when the exception
+			// is not on the SPDX exception list).
+			// Instead parse WITH manually before falling back to a single custom license.
+			if withLics := tryWithExpression(expression, lookups); withLics != nil {
+				return withLics
+			}
 			return []License{CreateCustomLicense(expression, expression)}
 		}
 	}
@@ -188,29 +225,15 @@ func LookupExpression(expression string, customLicenses []License) []License {
 	licenses := []License{}
 
 	for _, l := range extLicenses {
-
-		license, err := LookupSpdxLicense(l)
-
-		if err == nil {
-			licenses = append(licenses, license)
+		// SPDX expressions containing WITH are returned by spdxexp as a single
+		// token (e.g. "MIT WITH fmt-exception"). Split and validate each part
+		// against the SPDX license and exception lists.
+		if strings.Contains(l, " WITH ") {
+			licenses = append(licenses, tryWithExpression(l, lookups)...)
 			continue
 		}
 
-		license, err = LookupAboutCodeLicense(l)
-		if err == nil {
-			licenses = append(licenses, license)
-			continue
-		}
-
-		// if custom license list is provided use that.
-		license, err = customLookup(l)
-		if err == nil {
-			licenses = append(licenses, license)
-			continue
-		}
-
-		// if nothing else this license is custom
-		licenses = append(licenses, CreateCustomLicense(l, l))
+		licenses = append(licenses, lookupLicense(l, lookups...))
 	}
 
 	return licenses
