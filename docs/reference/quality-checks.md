@@ -40,6 +40,11 @@ This reference document describes all quality checks performed by sbomqs, organi
 | `spec_parsable` | SBOM can be parsed without errors | Critical |
 | `spec_file_format` | Supported file format (JSON, XML, etc.) | High |
 | `sbom_required_fields` | All required spec fields present | High |
+| `sbom_schema_valid` | SBOM validates against its JSON Schema | High |
+
+**Supported JSON Schema versions for validation:**
+- **SPDX**: 2.2.1, 2.2.2, 2.3, 2.3.1, 3.0.0, 3.0.1
+- **CycloneDX**: 1.2, 1.3, 1.4, 1.5, 1.6, 1.7
 
 ### Semantic Checks
 

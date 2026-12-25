@@ -1,0 +1,112 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://example.org/SPDXRef-DOCUMENT",
+      "name": "Example Application SPDX 3.0.1",
+      "creationInfo": "_:creationinfo",
+      "element": [
+        "https://example.org/SPDXRef-App",
+        "https://example.org/SPDXRef-Lib"
+      ],
+      "profileConformance": [
+        "core",
+        "software"
+      ],
+      "namespaceMap": [
+        {
+          "prefix": "",
+          "namespace": "https://example.com/sbom/example-app-3.0.1",
+          "type": "NamespaceMap"
+        }
+      ]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": [
+        "https://example.org/org1"
+      ],
+      "createdUsing": [
+        "https://example.org/tool1"
+      ]
+    },
+    {
+      "type": "Organization",
+      "name": "Example Inc.",
+      "spdxId": "https://example.org/org1",
+      "creationInfo": "_:creationinfo",
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "email",
+          "identifier": "contact@example.com",
+          "type": "ExternalIdentifier"
+        }
+      ]
+    },
+    {
+      "type": "Tool",
+      "name": "sbomqs-test-1.0.0",
+      "spdxId": "https://example.org/tool1",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.org/SPDXRef-App",
+      "name": "example-app",
+      "software_packageVersion": "2.0.0",
+      "creationInfo": "_:creationinfo",
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "packageUrl",
+          "identifier": "pkg:github/example/example-app@2.0.0",
+          "type": "ExternalIdentifier"
+        }
+      ],
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.org/SPDXRef-Lib",
+      "name": "example-library",
+      "software_packageVersion": "1.2.3",
+      "creationInfo": "_:creationinfo",
+      "originatedBy": [
+        "https://example.org/org1"
+      ],
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "packageUrl",
+          "identifier": "pkg:npm/example-library@1.2.3",
+          "type": "ExternalIdentifier"
+        }
+      ],
+      "software_primaryPurpose": "library"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-DOCUMENT",
+      "to": [
+        "https://example.org/SPDXRef-App"
+      ],
+      "relationshipType": "describes",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "https://example.org/relationship1"
+    },
+    {
+      "type": "Relationship",
+      "from": "https://example.org/SPDXRef-App",
+      "to": [
+        "https://example.org/SPDXRef-Lib"
+      ],
+      "relationshipType": "dependsOn",
+      "completeness": "complete",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "https://example.org/relationship2"
+    }
+  ]
+}
