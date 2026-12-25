@@ -1,0 +1,45 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.0/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://example.org/SPDXRef-DOCUMENT",
+      "name": "Minimal SPDX 3.0.0 SBOM",
+      "creationInfo": "_:creationinfo",
+      "profileConformance": [
+        "core"
+      ],
+      "namespaceMap": [
+        {
+          "prefix": "",
+          "namespace": "https://example.com/sbom/minimal-3.0.0",
+          "type": "NamespaceMap"
+        }
+      ]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.0",
+      "created": "2024-01-15T10:30:00Z",
+      "createdBy": [
+        "https://example.org/person1"
+      ],
+      "createdUsing": [
+        "https://example.org/tool1"
+      ]
+    },
+    {
+      "type": "Person",
+      "name": "John Doe",
+      "spdxId": "https://example.org/person1",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "type": "Tool",
+      "name": "test-generator-1.0.0",
+      "spdxId": "https://example.org/tool1",
+      "creationInfo": "_:creationinfo"
+    }
+  ]
+}

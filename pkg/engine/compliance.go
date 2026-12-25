@@ -51,6 +51,7 @@ func ComplianceRun(ctx context.Context, ep *Params) error {
 		zap.Bool("fsct", ep.Fsct),
 		zap.Bool("ntia", ep.Ntia),
 		zap.Bool("ntia2021", ep.Ntia2021),
+		zap.Bool("certin", ep.Certin),
 		zap.Bool("basic", ep.Basic),
 		zap.Bool("json", ep.JSON),
 		zap.Bool("color", ep.Color),
@@ -80,6 +81,8 @@ func ComplianceRun(ctx context.Context, ep *Params) error {
 		reportType = "FSCT"
 	case ep.Sebi:
 		reportType = "SEBI"
+	case ep.Certin:
+		reportType = "CERT-IN"
 	case ep.Cisa2026:
 		reportType = "NTIA"
 	case ep.Ntia:

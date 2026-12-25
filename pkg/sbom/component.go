@@ -30,6 +30,8 @@ type GetComponent interface {
 	GetID() string
 	// GetName returns the name of the component
 	GetName() string
+	// GetDescription returns the description of the component
+	GetDescription() string
 	// GetVersion returns the version of the component
 	GetVersion() string
 	// GetCpes returns the Common Platform Enumeration identifiers for the component
@@ -104,6 +106,8 @@ type GetComponent interface {
 	GetFilename() string
 	// DistributionArtifact returns the component's distribution artifact (deployable file)
 	DistributionArtifact() GetDistributionArtifact
+	// GetComment returns any comments or notes associated with the component
+	GetComment() string
 	// GetComposition returns the composition information for the specified component ID
 	// GetCompositions() []GetComposition
 }
@@ -117,6 +121,7 @@ type ComponentProperty struct {
 // Component represents a concrete implementation of SBOM component information and metadata
 type Component struct {
 	Name                    string
+	Description             string
 	Version                 string
 	Cpes                    []cpe.CPE
 	InvalidCpes             []string
@@ -154,6 +159,7 @@ type Component struct {
 	Props                   []ComponentProperty
 	PackageFilename         string
 	DistArtifact            DistributionArtifact
+	Comment                 string
 	// composition             map[string]string
 }
 
@@ -167,6 +173,11 @@ func NewComponent() *Component {
 // GetName returns the name of the component
 func (c Component) GetName() string {
 	return c.Name
+}
+
+// GetDescription returns the description of the component
+func (c Component) GetDescription() string {
+	return c.Description
 }
 
 // GetVersion returns the version of the component
@@ -367,6 +378,11 @@ func (c Component) GetFilename() string {
 // DistributionArtifact returns the component's distribution artifact.
 func (c Component) DistributionArtifact() GetDistributionArtifact {
 	return c.DistArtifact
+}
+
+// GetComment returns any comments or notes associated with the component.
+func (c Component) GetComment() string {
+	return c.Comment
 }
 
 // // GetComposition returns the composition information for the specified component ID
