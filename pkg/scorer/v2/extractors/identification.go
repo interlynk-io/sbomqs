@@ -80,3 +80,45 @@ func CompWithUniqLocalIDs(_ context.Context, input catalog.EvalInput) catalog.Co
 
 	return formulae.ScoreCompFull(len(have), len(comps), "local IDs", false)
 }
+
+// CompWithDescription: percentage of components that have a non-empty description.
+func CompWithDescription(_ context.Context, input catalog.EvalInput) catalog.ComprFeatScore {
+	doc := input.Doc
+	comps := doc.Components()
+	if len(comps) == 0 {
+		return formulae.ScoreCompNA()
+	}
+
+	have := lo.CountBy(doc.Components(), func(c sbom.GetComponent) bool {
+		desc := strings.TrimSpace(c.GetDescription())
+		return desc != "" && !strings.EqualFold(desc, "N/A") && !strings.EqualFold(desc, "NOASSERTION")
+	})
+
+	return formulae.ScoreCompFull(have, len(comps), "descriptions", false)
+}
+
+// CompWithComment: percentage of components that have a non-empty comment.
+// For CycloneDX, this always returns N/A since there's no standard per-component comment field.
+func CompWithComment(_ context.Context, input catalog.EvalInput) catalog.ComprFeatScore {
+	doc := input.Doc
+	comps := doc.Components()
+	if len(comps) == 0 {
+		return formulae.ScoreCompNA()
+	}
+
+	spec := strings.TrimSpace(strings.ToLower(doc.Spec().GetSpecType()))
+	if spec == string(sbom.SBOMSpecCDX) {
+		return catalog.ComprFeatScore{
+			Score:  0.0,
+			Desc:   "CycloneDX has no standard per-component comment field",
+			Ignore: true,
+		}
+	}
+
+	have := lo.CountBy(doc.Components(), func(c sbom.GetComponent) bool {
+		comment := strings.TrimSpace(c.GetComment())
+		return comment != "" && !strings.EqualFold(comment, "N/A") && !strings.EqualFold(comment, "NOASSERTION")
+	})
+
+	return formulae.ScoreCompFull(have, len(comps), "comments", false)
+}

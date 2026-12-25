@@ -75,6 +75,7 @@ type Params struct {
 	Oct      bool
 	Fsct     bool
 	Sebi     bool
+	Certin   bool
 	Cisa2026 bool
 
 	Color bool
