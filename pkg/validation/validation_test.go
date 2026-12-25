@@ -122,26 +122,146 @@ func TestValidate_CycloneDX(t *testing.T) {
 	}
 }
 
-func TestValidate_SPDX3(t *testing.T) {
-	// Verify that SPDX 3.0.1 schema compiles without the regex error.
-	// Before the regexp2 fix, loadSchema("spdx:3.0.1") would fail with:
-	//   error parsing regexp: invalid or unsupported Perl syntax: `(?!`
-	// because the schema uses ECMAScript negative lookahead in its IRI pattern.
-	t.Run("schema compiles", func(t *testing.T) {
-		schema, err := loadSchema("spdx:3.0.1")
-		if err != nil {
-			t.Fatalf("spdx 3.0.1 schema failed to compile: %v", err)
-		}
-		if schema == nil {
-			t.Fatal("spdx 3.0.1 schema is nil")
-		}
-	})
+func TestValidate_SPDX(t *testing.T) {
+	tests := []struct {
+		name    string
+		version string
+		file    string
+		want    bool
+	}{
+		// spdx:2.2.1
+		{
+			name:    "spdx-2.2.1-min-required",
+			version: "2.2.1",
+			file:    "spdx-2.2.1-min-required.spdx.json",
+			want:    true,
+		},
+		{
+			// The sbom parser library normalizes all SPDX 2.x to 2.3 internally,
+			// so schema validation runs against the 2.3 schema (which uses
+			// PACKAGE-MANAGER with a hyphen, unlike 2.2.1's PACKAGE_MANAGER).
+			name:    "spdx-2.2.1-valid",
+			version: "2.3",
+			file:    "spdx-2.2.1-valid-sbom.spdx.json",
+			want:    true,
+		},
+
+		// spdx:2.2.2
+		{
+			name:    "spdx-2.2.2-min-required",
+			version: "2.2.2",
+			file:    "spdx-2.2.2-min-required.spdx.json",
+			want:    true,
+		},
+		{
+			// Normalized to 2.3 by the parser; see spdx-2.2.1-valid comment.
+			name:    "spdx-2.2.2-valid",
+			version: "2.3",
+			file:    "spdx-2.2.2-valid-sbom.spdx.json",
+			want:    true,
+		},
+
+		// spdx:2.3
+		{
+			name:    "spdx-2.3-min-required",
+			version: "2.3",
+			file:    "spdx-2.3-min-required.spdx.json",
+			want:    true,
+		},
+		{
+			name:    "spdx-2.3-valid",
+			version: "2.3",
+			file:    "spdx-2.3-valid-sbom.spdx.json",
+			want:    true,
+		},
+		{
+			name:    "spdx-2.3-invalid",
+			version: "2.3",
+			file:    "spdx-2.3-invalid-sbom.spdx.json",
+			want:    false,
+		},
+
+		// spdx:2.3.1
+		{
+			name:    "spdx-2.3.1-min-required",
+			version: "2.3.1",
+			file:    "spdx-2.3.1-min-required.spdx.json",
+			want:    true,
+		},
+		{
+			name:    "spdx-2.3.1-valid",
+			version: "2.3.1",
+			file:    "spdx-2.3.1-valid-sbom.spdx.json",
+			want:    true,
+		},
+
+		// spdx:3.0.0
+		{
+			name:    "spdx-3.0.0-min-required",
+			version: "3.0.0",
+			file:    "spdx-3.0.0-min-required.spdx.json",
+			want:    true,
+		},
+		{
+			name:    "spdx-3.0.0-valid",
+			version: "3.0.0",
+			file:    "spdx-3.0.0-valid-sbom.spdx.json",
+			want:    true,
+		},
+
+		// spdx:3.0.1
+		{
+			name:    "spdx-3.0.1-min-required",
+			version: "3.0.1",
+			file:    "spdx-3.0.1-min-required.spdx.json",
+			want:    true,
+		},
+		{
+			name:    "spdx-3.0.1-valid",
+			version: "3.0.1",
+			file:    "spdx-3.0.1-valid-sbom.spdx.json",
+			want:    true,
+		},
+		{
+			name:    "spdx-3.0.1-invalid",
+			version: "3.0.1",
+			file:    "spdx-3.0.1-invalid-sbom.spdx.json",
+			want:    false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			sbom := loadSPDXTestFile(t, tt.file)
+			result := Validate("spdx", tt.version, sbom)
+
+			if result.Valid != tt.want {
+				t.Fatalf(
+					"unexpected validation result: got=%v want=%v errors=%v",
+					result.Valid,
+					tt.want,
+					result.Logs,
+				)
+			}
+		})
+	}
 }
 
 func loadCDXTestFile(t *testing.T, name string) []byte {
 	t.Helper()
 
 	path := filepath.Join("..", "..", "testdata", "validation", "cyclonedx", name)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("failed to read test file %s: %v", name, err)
+	}
+	return data
+}
+
+func loadSPDXTestFile(t *testing.T, name string) []byte {
+	t.Helper()
+
+	path := filepath.Join("..", "..", "testdata", "validation", "spdx", name)
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("failed to read test file %s: %v", name, err)

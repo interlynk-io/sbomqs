@@ -27,6 +27,7 @@ sbomqs dtrackScore [flags] <project-uuid>
 - `--basic, -b`: Output basic score only
 - `--detailed, -d`: Show detailed scoring breakdown
 - `--json, -j`: Output in JSON format
+- `--profile <profiles>`: Apply specific compliance profiles (comma-separated: `ntia`, `bsi`, `bsi-v1.1`, `bsi-v2.0`, `bsi-v2.1`, `cert-in`, `certin`, `cert`, `sebi`, `sebi-cscrf`, `oct`, `interlynk`). When set, scores are calculated against the selected profile(s).
 - `--category, -c <category>`: Score specific category only
 - `--label`: Add score as project label in Dependency-Track
 - `--property`: Add score as project property
@@ -77,6 +78,25 @@ SBOM Quality Score: 7.5 my-application v2.0.1
 | Quality               | Valid licenses                 | 7.0/10.0  |
 |                       | Components have checksums      | 5.0/10.0  |
 +-----------------------+--------------------------------+-----------+
+```
+
+### Profile-Based Scoring
+
+```bash
+# Score against CERT-In profile
+$ sbomqs dtrackScore -u "$DT_URL" -k "$DT_KEY" "$PROJECT_ID" \
+                     --profile cert-in \
+                     --detailed
+
+# Score against SEBI CSCRF profile
+$ sbomqs dtrackScore -u "$DT_URL" -k "$DT_KEY" "$PROJECT_ID" \
+                     --profile sebi-cscrf \
+                     --detailed
+
+# Score against multiple profiles
+$ sbomqs dtrackScore -u "$DT_URL" -k "$DT_KEY" "$PROJECT_ID" \
+                     --profile cert-in,sebi-cscrf,bsi \
+                     --detailed
 ```
 
 ### JSON Output for Automation

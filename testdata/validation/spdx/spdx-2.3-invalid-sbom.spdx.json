@@ -1,0 +1,26 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "creationInfo": {
+    "created": "2024-01-15T10:30:00Z",
+    "creators": [
+      "Tool: sbomqs-test-1.0.0"
+    ]
+  },
+  "name": "Invalid SPDX 2.3 SBOM",
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://example.com/sbom/invalid-2.3",
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package",
+      "name": "invalid-package",
+      "downloadLocation": "NOASSERTION",
+      "checksums": [
+        {
+          "algorithm": "INVALID-ALGO",
+          "checksumValue": "deadbeef"
+        }
+      ]
+    }
+  ]
+}

@@ -95,6 +95,15 @@ type FakeGetComponent struct {
 	getChecksumsReturnsOnCall map[int]struct {
 		result1 []sbom.GetChecksum
 	}
+	GetCommentStub        func() string
+	getCommentMutex       sync.RWMutex
+	getCommentArgsForCall []struct{}
+	getCommentReturns     struct {
+		result1 string
+	}
+	getCommentReturnsOnCall map[int]struct {
+		result1 string
+	}
 	GetCopyRightStub        func() string
 	getCopyRightMutex       sync.RWMutex
 	getCopyRightArgsForCall []struct{}
@@ -112,6 +121,15 @@ type FakeGetComponent struct {
 	}
 	getCpesReturnsOnCall map[int]struct {
 		result1 []cpe.CPE
+	}
+	GetDescriptionStub        func() string
+	getDescriptionMutex       sync.RWMutex
+	getDescriptionArgsForCall []struct{}
+	getDescriptionReturns     struct {
+		result1 string
+	}
+	getDescriptionReturnsOnCall map[int]struct {
+		result1 string
 	}
 	GetDownloadLocationURLStub        func() string
 	getDownloadLocationURLMutex       sync.RWMutex
@@ -834,6 +852,58 @@ func (fake *FakeGetComponent) GetChecksumsReturnsOnCall(i int, result1 []sbom.Ge
 	}{result1}
 }
 
+func (fake *FakeGetComponent) GetComment() string {
+	fake.getCommentMutex.Lock()
+	ret, specificReturn := fake.getCommentReturnsOnCall[len(fake.getCommentArgsForCall)]
+	fake.getCommentArgsForCall = append(fake.getCommentArgsForCall, struct{}{})
+	stub := fake.GetCommentStub
+	fakeReturns := fake.getCommentReturns
+	fake.recordInvocation("GetComment", []interface{}{})
+	fake.getCommentMutex.Unlock()
+	if stub != nil {
+		return stub()
+	}
+	if specificReturn {
+		return ret.result1
+	}
+	return fakeReturns.result1
+}
+
+func (fake *FakeGetComponent) GetCommentCallCount() int {
+	fake.getCommentMutex.RLock()
+	defer fake.getCommentMutex.RUnlock()
+	return len(fake.getCommentArgsForCall)
+}
+
+func (fake *FakeGetComponent) GetCommentCalls(stub func() string) {
+	fake.getCommentMutex.Lock()
+	defer fake.getCommentMutex.Unlock()
+	fake.GetCommentStub = stub
+}
+
+func (fake *FakeGetComponent) GetCommentReturns(result1 string) {
+	fake.getCommentMutex.Lock()
+	defer fake.getCommentMutex.Unlock()
+	fake.GetCommentStub = nil
+	fake.getCommentReturns = struct {
+		result1 string
+	}{result1}
+}
+
+func (fake *FakeGetComponent) GetCommentReturnsOnCall(i int, result1 string) {
+	fake.getCommentMutex.Lock()
+	defer fake.getCommentMutex.Unlock()
+	fake.GetCommentStub = nil
+	if fake.getCommentReturnsOnCall == nil {
+		fake.getCommentReturnsOnCall = make(map[int]struct {
+			result1 string
+		})
+	}
+	fake.getCommentReturnsOnCall[i] = struct {
+		result1 string
+	}{result1}
+}
+
 func (fake *FakeGetComponent) GetCopyRight() string {
 	fake.getCopyRightMutex.Lock()
 	ret, specificReturn := fake.getCopyRightReturnsOnCall[len(fake.getCopyRightArgsForCall)]
@@ -935,6 +1005,58 @@ func (fake *FakeGetComponent) GetCpesReturnsOnCall(i int, result1 []cpe.CPE) {
 	}
 	fake.getCpesReturnsOnCall[i] = struct {
 		result1 []cpe.CPE
+	}{result1}
+}
+
+func (fake *FakeGetComponent) GetDescription() string {
+	fake.getDescriptionMutex.Lock()
+	ret, specificReturn := fake.getDescriptionReturnsOnCall[len(fake.getDescriptionArgsForCall)]
+	fake.getDescriptionArgsForCall = append(fake.getDescriptionArgsForCall, struct{}{})
+	stub := fake.GetDescriptionStub
+	fakeReturns := fake.getDescriptionReturns
+	fake.recordInvocation("GetDescription", []interface{}{})
+	fake.getDescriptionMutex.Unlock()
+	if stub != nil {
+		return stub()
+	}
+	if specificReturn {
+		return ret.result1
+	}
+	return fakeReturns.result1
+}
+
+func (fake *FakeGetComponent) GetDescriptionCallCount() int {
+	fake.getDescriptionMutex.RLock()
+	defer fake.getDescriptionMutex.RUnlock()
+	return len(fake.getDescriptionArgsForCall)
+}
+
+func (fake *FakeGetComponent) GetDescriptionCalls(stub func() string) {
+	fake.getDescriptionMutex.Lock()
+	defer fake.getDescriptionMutex.Unlock()
+	fake.GetDescriptionStub = stub
+}
+
+func (fake *FakeGetComponent) GetDescriptionReturns(result1 string) {
+	fake.getDescriptionMutex.Lock()
+	defer fake.getDescriptionMutex.Unlock()
+	fake.GetDescriptionStub = nil
+	fake.getDescriptionReturns = struct {
+		result1 string
+	}{result1}
+}
+
+func (fake *FakeGetComponent) GetDescriptionReturnsOnCall(i int, result1 string) {
+	fake.getDescriptionMutex.Lock()
+	defer fake.getDescriptionMutex.Unlock()
+	fake.GetDescriptionStub = nil
+	if fake.getDescriptionReturnsOnCall == nil {
+		fake.getDescriptionReturnsOnCall = make(map[int]struct {
+			result1 string
+		})
+	}
+	fake.getDescriptionReturnsOnCall[i] = struct {
+		result1 string
 	}{result1}
 }
 

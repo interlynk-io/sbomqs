@@ -55,7 +55,7 @@
       "createdUsing": [
         "https://example.org/SPDXRef-Tool-1"
       ],
-      "specVersion": "3.0.1",
+      "specVersion": "3.0.0",
       "type": "CreationInfo"
     },
     {

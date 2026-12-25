@@ -216,6 +216,12 @@ func ValidationCheckSPDXSyntax(c sbom.GetComponent) bool {
 		if id == "" {
 			return false
 		}
+		// SPDX exceptions (e.g. LLVM-exception, fmt-exception) are not valid
+		// standalone expressions but are valid when paired with a license via
+		// WITH. Skip the expression parser for exception tokens.
+		if lic.Exception() {
+			continue
+		}
 		// Validate using SPDX expression parser
 		// This accepts: standard SPDX IDs, LicenseRef-*, AND/OR expressions
 		_, err := spdxexp.ExtractLicenses(id)
