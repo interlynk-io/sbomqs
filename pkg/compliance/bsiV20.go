@@ -139,17 +139,10 @@ func bsiV20SbomSignature(doc sbom.Document) *db.Record {
 			return db.NewRecordStmtOptional(SBOM_SIGNATURE, "doc", "Signature present but no verification material!", 5.0)
 		}
 
-		// For now, we'll give full score if signature is complete
-		// Future enhancement: actually verify the signature
-		valid := true
-		if valid {
-			score = 10.0
-			result = "Signature verification succeeded!"
-		} else {
-			score = 5.0
-			result = "Signature provided but verification failed!"
-		}
-
+		// Scoring is based on presence only. Cryptographic verification is
+		// not performed here.
+		score = 10.0
+		result = "Signature present with verification material; verification not performed"
 	}
 
 	return db.NewRecordStmtOptional(SBOM_SIGNATURE, "doc", result, score)

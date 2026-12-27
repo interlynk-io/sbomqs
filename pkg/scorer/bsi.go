@@ -312,36 +312,24 @@ func sbomWithSignatureCheck(doc sbom.Document, c *check) score {
 		sigValue := doc.Signature().GetSigValue()
 		pubKey := doc.Signature().GetPublicKey()
 		certPath := doc.Signature().GetCertificatePath()
-		
+
 		// Check for completeness
 		if algorithm == "" || sigValue == "" {
 			s.setScore(0.0)
 			s.setDesc("Incomplete signature!")
 			return *s
 		}
-		
+
 		if pubKey == "" && len(certPath) == 0 {
 			s.setScore(5.0)
 			s.setDesc("Signature present but no verification material!")
 			return *s
 		}
-		
-		// For now, we'll give full score if signature is complete
-		// Future enhancement: actually verify the signature
-		valid := true
-		err := error(nil)
-		if err != nil {
-			s.setScore(0.0)
-			s.setDesc("Signature verification failed!")
-			return *s
-		}
-		if valid {
-			s.setScore(10.0)
-			s.setDesc("Signature verification succeeded!")
-		} else {
-			s.setScore(5.0)
-			s.setDesc("Signature provided but verification failed!")
-		}
+
+		// Scoring is based on presence only. Cryptographic verification is
+		// not performed here.
+		s.setScore(10.0)
+		s.setDesc("Signature present with verification material; verification not performed")
 	} else {
 		s.setScore(0.0)
 		s.setDesc("No signature provided")

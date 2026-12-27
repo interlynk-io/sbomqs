@@ -554,7 +554,7 @@ $ sbomqs score --profile ntia,bsi-v2.0 samples/example.cdx.json
 | :-------------------------- | -------------------- | --------------------- | ----------------------------------------------- | :----- |
 | % components with checksums | PackageChecksum      | component.hashes      | Any valid hash algorithm (SHA-1 minimum)       | 0.60   |
 | % components with SHA-256+  | PackageChecksum      | component.hashes      | SHA-256 or stronger algorithm                  | 0.30   |
-| Document signature          | (External signature) | signature             | Valid digital signature                        | 0.10   |
+| Document signature          | (External signature) | signature             | Signature and verification material present (not verified) | 0.10   |
 
 ### 4. Completeness (Weight: 12)
 
@@ -660,7 +660,7 @@ Each profile evaluates specific features based on industry standards and regulat
 | Feature | Implementation | Required | Description |
 | :------ | :------------- | :------- | :---------- |
 | All BSI v1.1 features | - | Yes | Inherits all v1.1 requirements |
-| Digital Signature | sbom_signature | Yes | Cryptographic signature verification |
+| Digital Signature | sbom_signature | Yes | Signature presence check (verification not performed) |
 | External References | sbom_bom_links | No | Links to other SBOMs |
 | Vulnerability Info | sbom_vulnerabilities | No | Known vulnerabilities (absence preferred) |
 | SHA-256 Checksums | comp_hash_sha256 | Yes | SHA-256 or stronger required |
@@ -757,7 +757,7 @@ Some profile requirements exist outside the v2.0 scoring framework:
 
 1. **Profiles use --profile flag** for profile-based evaluation
 2. **All profiles return scores** (0-10), not just pass/fail status
-3. **BSI v2.0 includes signature scoring** for CycloneDX files with embedded signatures
+3. **BSI v2.0 includes signature presence scoring** for CycloneDX files with embedded signatures (signatures are not cryptographically verified)
 4. **OCT is SPDX-only** and will fail on CycloneDX files
 5. **Feature names differ** between profiles and v2.0 scoring (see tables above)
 
