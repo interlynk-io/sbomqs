@@ -913,3 +913,51 @@ func TestSPDX3PrimaryComponentDetection(t *testing.T) {
 		assert.False(t, primary.IsPresent())
 	})
 }
+
+// Null array entries must be ignored without losing the valid entries next to them.
+// SPDX 2.1 is used because the released tools-golang reader itself panics on a
+// null package in later versions.
+func TestSPDXNullEntriesAreIgnored(t *testing.T) {
+	const doc = `{
+  "spdxVersion": "SPDX-2.1", "SPDXID": "SPDXRef-DOCUMENT", "name": "x",
+  "documentNamespace": "http://example.com/x", "dataLicense": "CC0-1.0",
+  "creationInfo": {"created": "2020-01-01T00:00:00Z", "creators": ["Tool: t"]},
+  "packages": [%s{
+    "SPDXID": "SPDXRef-A", "name": "a", "versionInfo": "1", "downloadLocation": "NOASSERTION",
+    "licenseConcluded": "LicenseRef-custom",
+    "externalRefs": [%s{"referenceCategory": "PACKAGE_MANAGER", "referenceType": "purl", "referenceLocator": "pkg:npm/a@1"}]
+  }],
+  "hasExtractedLicensingInfos": [%s{"licenseId": "LicenseRef-custom", "extractedText": "text", "name": "Custom"}],
+  "relationships": [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-A"}]
+}`
+
+	const null = "null,"
+
+	tests := []struct {
+		name                       string
+		pkg, externalRef, licenses string
+	}{
+		{name: "no null entries"},
+		{name: "null package before the described one", pkg: null},
+		{name: "null external reference", externalRef: null},
+		{name: "null extracted license", licenses: null},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			input := fmt.Sprintf(doc, tt.pkg, tt.externalRef, tt.licenses)
+
+			got, err := NewSBOMDocumentFromBytes(context.Background(), []byte(input), Signature{})
+			require.NoError(t, err)
+
+			assert.Equal(t, "a", got.PrimaryComp().GetName())
+			require.Len(t, got.Components(), 1)
+
+			comp := got.Components()[0]
+			assert.Len(t, comp.GetPurls(), 1)
+			assert.Len(t, comp.ExternalReferences(), 1)
+			require.Len(t, comp.GetLicenses(), 1)
+			assert.Equal(t, "Custom", comp.GetLicenses()[0].Name())
+		})
+	}
+}
