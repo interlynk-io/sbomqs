@@ -22,7 +22,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/interlynk-io/sbomqs/v2/pkg/compliance/common"
 	"github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/catalog"
 	commonV2 "github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/common"
 	"github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/formulae"
@@ -104,15 +103,13 @@ func CompWithWeakChecksums(_ context.Context, input catalog.EvalInput) catalog.C
 	}
 }
 
-// allow tests to stub this
-var verifySignature = common.VerifySignature
-
-// SBOMSignature verifies a doc-level signature if a bundle is present.
+// SBOMSignature reports whether a doc-level signature and verification
+// material are present. The signature is not cryptographically verified.
 // Scoring:
 //
-//	10 = signature present and verification succeeded
-//	 5 = signature present but verification failed
-//	 0 = no signature / incomplete bundle
+//	10 = signature present with verification material (not verified)
+//	 5 = signature present but no verification material
+//	 0 = no signature / incomplete signature
 func SBOMSignature(_ context.Context, input catalog.EvalInput) catalog.ComprFeatScore {
 	doc := input.Doc
 	// SPDX does not support signatures in its specification
@@ -159,11 +156,11 @@ func SBOMSignature(_ context.Context, input catalog.EvalInput) catalog.ComprFeat
 		}
 	}
 
-	// For now, we'll give full score if signature is complete
-	// Future enhancement: actually verify the signature
+	// Scoring is based on presence only. Cryptographic verification is not
+	// performed here.
 	return catalog.ComprFeatScore{
 		Score:  10,
-		Desc:   formulae.PresentField("signature"),
+		Desc:   "signature present with verification material; verification not performed",
 		Ignore: false,
 	}
 }

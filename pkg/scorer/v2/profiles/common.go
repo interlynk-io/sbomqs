@@ -616,11 +616,11 @@ func SBOMSignature(doc sbom.Document) catalog.ProfFeatScore {
 		}
 	}
 
-	// For now, we'll give full score if signature is complete
-	// Future enhancement: actually verify the signature
+	// Scoring is based on presence only. Cryptographic verification is not
+	// performed here.
 	return catalog.ProfFeatScore{
 		Score:  10.0,
-		Desc:   "signature present with verification material",
+		Desc:   "signature present with verification material; verification not performed",
 		Ignore: false,
 	}
 }

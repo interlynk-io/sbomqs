@@ -67,7 +67,7 @@ Required Elements:
 ✓ Dependencies documented (Yes)
 ✗ Component supplier (125/250)
 ✗ Component hash (180/250)
-✓ SBOM signature (Valid)
+✓ SBOM signature (Present; verification not performed)
 
 Optional Elements:
 ✓ Component license (200/250)
