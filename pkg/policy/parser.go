@@ -35,7 +35,9 @@ func parseRuleString(s string) (Rule, error) {
 
 	// Regex to find keys followed by '='. Key must start with a letter/underscore
 	// and contain letters, numbers or underscores (common flag-like identifiers).
-	re := regexp.MustCompile(`([a-zA-Z_][a-zA-Z0-9_]*)=`)
+	// A key counts only at the start or after a comma or space, so that values
+	// such as "pkg:deb/debian/curl@7?arch=amd64" are kept whole.
+	re := regexp.MustCompile(`(?:^|[,\s])([a-zA-Z_][a-zA-Z0-9_]*)=`)
 
 	locs := re.FindAllStringSubmatchIndex(s, -1)
 	if len(locs) == 0 {
@@ -44,13 +46,13 @@ func parseRuleString(s string) (Rule, error) {
 
 	kv := map[string]string{}
 	for i, match := range locs {
-		// match[0],match[1] = full match start,end (the "key=")
+		// match[0],match[1] = full match start,end (the "key=" and the separator before it)
 		// match[2],match[3] = group1 (key) start,end
 		key := s[match[2]:match[3]]
 		valueStart := match[1] // position right after '='
 		var valueEnd int
 		if i+1 < len(locs) {
-			valueEnd = locs[i+1][0] // start of next key=
+			valueEnd = locs[i+1][0] // separator before next key=
 		} else {
 			valueEnd = len(s)
 		}
