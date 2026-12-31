@@ -30,11 +30,21 @@ import (
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
 )
 
+// SupplierName returns the supplier name, or "" when the name is only a
+// placeholder: NOASSERTION and NONE say that no supplier is given.
+func SupplierName(supplier sbom.GetSupplier) string {
+	name := strings.TrimSpace(supplier.GetName())
+	if strings.EqualFold(name, "NOASSERTION") || strings.EqualFold(name, "NONE") {
+		return ""
+	}
+	return name
+}
+
 // isSupplierEntity check whether supplier is a legal entity or not:
 // supplier should have either name/email info.
 // these info represents a legal entity
 func IsSupplierEntity(supplier sbom.GetSupplier) bool {
-	if strings.TrimSpace(supplier.GetName()) != "" {
+	if SupplierName(supplier) != "" {
 		return true
 	}
 

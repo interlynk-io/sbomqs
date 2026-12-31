@@ -22,6 +22,7 @@ import (
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
 	"github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/catalog"
+	commonV2 "github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/common"
 	"github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/formulae"
 	"github.com/samber/lo"
 )
@@ -61,7 +62,7 @@ func NTIACompWithSupplier(doc sbom.Document) catalog.ProfFeatScore {
 		// --- 1. Prefer supplier (SPDX + CycloneDX) ---
 		supplier := c.Suppliers()
 		if supplier != nil {
-			hasName := strings.TrimSpace(supplier.GetName()) != ""
+			hasName := commonV2.SupplierName(supplier) != ""
 			hasURL := strings.TrimSpace(supplier.GetURL()) != ""
 
 			var email string

@@ -32,6 +32,8 @@ func TestIsSupplierEntity(t *testing.T) {
 		{"email only", sbom.Supplier{Contacts: []sbom.Contact{email}}, true},
 		{"name only, no contacts", sbom.Supplier{Name: "Acme Inc"}, true},
 		{"no name, no contacts", sbom.Supplier{}, false},
+		{"NOASSERTION as the name", sbom.Supplier{Name: "NOASSERTION"}, false},
+		{"NONE as the name", sbom.Supplier{Name: "NONE"}, false},
 		{"contact without an email", sbom.Supplier{Contacts: []sbom.Contact{nameOnly}}, false},
 		{"email on the first of two contacts", sbom.Supplier{Contacts: []sbom.Contact{email, nameOnly}}, true},
 		{"email on the last of two contacts", sbom.Supplier{Contacts: []sbom.Contact{nameOnly, email}}, true},

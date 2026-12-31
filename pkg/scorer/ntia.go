@@ -16,10 +16,10 @@ package scorer
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/compliance/common"
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
+	commonV2 "github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/common"
 	"github.com/samber/lo"
 )
 
@@ -35,7 +35,7 @@ func compWithSupplierCheck(d sbom.Document, c *check) score {
 	}
 
 	withNames := lo.CountBy(d.Components(), func(c sbom.GetComponent) bool {
-		return strings.TrimSpace(c.Suppliers().GetName()) != ""
+		return commonV2.SupplierName(c.Suppliers()) != ""
 	})
 
 	if totalComponents > 0 {

@@ -329,7 +329,7 @@ func InterlynkCompSourceCode(_ sbom.Document, comp sbom.GetComponent) (bool, str
 func InterlynkCompSupplier(_ sbom.Document, comp sbom.GetComponent) (bool, string, error) {
 	s := comp.Suppliers()
 	if !s.IsAbsent() {
-		name := strings.TrimSpace(s.GetName())
+		name := scorercommon.SupplierName(s)
 
 		var email string
 		for _, s := range s.GetContacts() {

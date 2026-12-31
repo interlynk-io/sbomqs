@@ -113,6 +113,33 @@ var spdxCompsWithLocalIDsOnly = []byte(`
 // comp_with_uniq_ids implements the NTIA minimum element "Other Unique
 // Identifiers": at least one lookup identifier (PURL, CPE, SWID) per component.
 // A bom-ref or SPDXID is a document-local handle and must not satisfy it.
+var spdxCompsWithNoAssertionSupplier = []byte(`
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "test",
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://example.com/test",
+  "creationInfo": {"created": "2026-08-17T00:00:00Z", "creators": ["Tool: test-1.0"]},
+  "packages": [
+    {"SPDXID": "SPDXRef-a", "name": "lib-a", "versionInfo": "1.0", "downloadLocation": "NOASSERTION", "supplier": "Organization: Acme"},
+    {"SPDXID": "SPDXRef-b", "name": "lib-b", "versionInfo": "1.0", "downloadLocation": "NOASSERTION", "supplier": "NOASSERTION"}
+  ]
+}
+`)
+
+func TestCompWithSupplierCheck_NoAssertion(t *testing.T) {
+	doc, err := sbom.NewSBOMDocumentFromBytes(context.Background(), spdxCompsWithNoAssertionSupplier, sbom.Signature{})
+	require.NoError(t, err)
+
+	c := &check{Category: string(ntiam), Key: "comp_with_supplier"}
+	got := compWithSupplierCheck(doc, c)
+
+	assert.InDelta(t, 5.0, got.Score(), 1e-9)
+	assert.Equal(t, "1/2 have supplier names", got.Descr())
+	assert.False(t, got.Ignore())
+}
+
 func TestCompWithUniqIDCheck(t *testing.T) {
 	ctx := context.Background()
 
