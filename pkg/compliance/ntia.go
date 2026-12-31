@@ -26,6 +26,7 @@ import (
 	db "github.com/interlynk-io/sbomqs/v2/pkg/compliance/db"
 	"github.com/interlynk-io/sbomqs/v2/pkg/logger"
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
+	scorercommon "github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/common"
 	"github.com/samber/lo"
 )
 
@@ -368,7 +369,7 @@ func ntiaComponentSupplier(component sbom.GetComponent) *db.Record {
 			email = strings.TrimSpace(s.GetEmail())
 		}
 
-		if val, ok := getEntityIdentifier(supplier.GetName(), email, supplier.GetURL()); ok {
+		if val, ok := getEntityIdentifier(scorercommon.SupplierName(supplier), email, supplier.GetURL()); ok {
 			result = val
 			score = SCORE_FULL
 			return db.NewRecordStmt(COMP_CREATOR, common.UniqueElementID(component), result, score, "")

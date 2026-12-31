@@ -3060,3 +3060,35 @@ var spdx3CompWithPrimaryComponentMissing = []byte(`
   ]
 }
 `)
+
+var spdxCompSupplierNoAssertion = []byte(`
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "creationInfo": {
+    "creators": [
+      "Tool: test-1.0"
+    ]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-AcmeLib",
+      "name": "Acme Library",
+      "versionInfo": "3.0",
+      "supplier": "NOASSERTION"
+    }
+  ]
+}
+`)
+
+func TestNTIAComponentSupplier_NoAssertion(t *testing.T) {
+	doc, err := sbom.NewSBOMDocumentFromBytes(context.Background(), spdxCompSupplierNoAssertion, sbom.Signature{})
+	require.NoError(t, err)
+	require.Len(t, doc.Components(), 1)
+
+	got := ntiaComponentSupplier(doc.Components()[0])
+
+	assert.InDelta(t, 0.0, got.Score, 1e-9)
+	assert.Equal(t, COMP_CREATOR, got.CheckKey)
+	assert.Equal(t, "supplier not declared", got.CheckValue)
+}

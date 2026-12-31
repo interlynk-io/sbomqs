@@ -546,6 +546,47 @@ var spdxCompSupplierAbsent = []byte(`
 }
 `)
 
+var spdxCompSupplierNoAssertion = []byte(`
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "creationInfo": {
+    "creators": [
+      "Tool: test-1.0"
+    ]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-AcmeLib",
+      "name": "Acme Library",
+      "versionInfo": "3.0",
+      "supplier": "NOASSERTION"
+    }
+  ]
+}
+`)
+
+var spdxCompSupplierNoAssertionWithOriginator = []byte(`
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "creationInfo": {
+    "creators": [
+      "Tool: test-1.0"
+    ]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-AcmeLib",
+      "name": "Acme Library",
+      "versionInfo": "3.0",
+      "supplier": "NOASSERTION",
+      "originator": "Organization: Acme, Inc."
+    }
+  ]
+}
+`)
+
 // SPDX 3.0 - Component Supplier absent
 var spdx3CompSupplierAbsent = []byte(`
 {
@@ -1313,6 +1354,30 @@ func TestNTIACompSupplier(t *testing.T) {
 
 		assert.InDelta(t, 0.0, got.Score, 1e-9)
 		assert.Equal(t, "supplier or manufacturer information missing for all 1 components", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// spdxCompSupplierNoAssertion
+	t.Run("spdxCompSupplierNoAssertion", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdxCompSupplierNoAssertion, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := NTIACompWithSupplier(doc)
+
+		assert.InDelta(t, 0.0, got.Score, 1e-9)
+		assert.Equal(t, "supplier or manufacturer information missing for all 1 components", got.Desc)
+		assert.False(t, got.Ignore)
+	})
+
+	// spdxCompSupplierNoAssertionWithOriginator
+	t.Run("spdxCompSupplierNoAssertionWithOriginator", func(t *testing.T) {
+		doc, err := sbom.NewSBOMDocumentFromBytes(ctx, spdxCompSupplierNoAssertionWithOriginator, sbom.Signature{})
+		require.NoError(t, err)
+
+		got := NTIACompWithSupplier(doc)
+
+		assert.InDelta(t, 10.0, got.Score, 1e-9)
+		assert.Equal(t, "manufacturer information declared for all components (supplier not present)", got.Desc)
 		assert.False(t, got.Ignore)
 	})
 

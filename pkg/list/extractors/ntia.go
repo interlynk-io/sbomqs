@@ -34,6 +34,7 @@ import (
 	"strings"
 
 	"github.com/interlynk-io/sbomqs/v2/pkg/sbom"
+	scorercommon "github.com/interlynk-io/sbomqs/v2/pkg/scorer/v2/common"
 )
 
 // ntiaContactSummary builds a compact "name, email, url" string, omitting empty fields.
@@ -180,7 +181,7 @@ func NTIASBOMRelationships(doc sbom.Document) (bool, string, error) {
 func NTIACompSupplier(_ sbom.Document, comp sbom.GetComponent) (bool, string, error) {
 	// Prefer supplier
 	if s := comp.Suppliers(); !s.IsAbsent() {
-		name := strings.TrimSpace(s.GetName())
+		name := scorercommon.SupplierName(s)
 
 		var email string
 		for _, s := range s.GetContacts() {

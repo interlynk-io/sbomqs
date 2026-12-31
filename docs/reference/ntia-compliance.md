@@ -116,6 +116,8 @@ This refers to the **authority responsible for the component’s identity**, not
 
 If both supplier and manufacturer exist, **supplier always wins**.
 
+> **Not accepted:** `NONE` and `NOASSERTION`. A supplier with only one of these values counts as missing, so the manufacturer is checked next.
+
 ### Mapping
 
 **SPDX**

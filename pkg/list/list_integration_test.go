@@ -1570,6 +1570,32 @@ func TestListIntegrationForSPDX3_SEBI(t *testing.T) {
 	runListTestCases(t, testCases)
 }
 
+// An SPDX 2.3 supplier of NOASSERTION is listed as missing, as the profiles score it.
+func TestListIntegrationForSPDX23_NoAssertionSupplier(t *testing.T) {
+	sbomFile := filepath.Join("..", "..", "testdata", "sebi", "spdx", "invalid-supplier-noassertion.spdx23.json")
+
+	testCases := []ListTestCase{
+		{
+			Name:                         "NTIA profile - comp_supplier ABSENT (NOASSERTION)",
+			SBOMFile:                     sbomFile,
+			Feature:                      "comp_supplier",
+			Profile:                      "ntia-2021",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+		},
+		{
+			Name:                         "Interlynk profile - comp_supplier ABSENT (NOASSERTION)",
+			SBOMFile:                     sbomFile,
+			Feature:                      "comp_supplier",
+			Profile:                      "interlynk",
+			Missing:                      true,
+			ExpectedAbsentComponentCount: 1,
+		},
+	}
+
+	runListTestCases(t, testCases)
+}
+
 // TestListIntegrationForSPDX23_SEBI tests SEBI CSCRF profile features with SPDX 2.3 fixtures.
 // Uses curated SEBI fixtures in testdata/sebi/spdx/ for predictable, controlled behavior.
 func TestListIntegrationForSPDX23_SEBI(t *testing.T) {
