@@ -22,7 +22,11 @@ import "regexp"
 // identifiers for software artifacts stored in the Software Heritage archive.
 type SWHID string
 
-const swhidRegex = `^swh:1:cnt:[a-fA-F0-9]{40}$`
+// swhidRegex matches a core SWHID of any object type (content, directory,
+// revision, release or snapshot), optionally followed by qualifiers such as
+// ;origin=... or ;path=..., as described at
+// https://docs.softwareheritage.org/devel/swh-model/persistent-identifiers.html
+const swhidRegex = `^swh:1:(cnt|dir|rev|rel|snp):[a-fA-F0-9]{40}(;[a-z]+=[^;]*)*$`
 
 // Valid checks whether the SWHID string conforms to the Software Heritage
 // identifier specification format (swh:1:cnt:<sha1_hash>).

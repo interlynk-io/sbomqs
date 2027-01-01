@@ -27,6 +27,9 @@ func TestValidOMNIBORID(t *testing.T) {
 		{"Is XYZ a valid OMNIBORID", "xyz", false},
 		{"Is gitoid:blob:sha1:a94a8fe5ccb19ba61c4c0873d391e987982fbbd3 a valid OMNIBORID", "gitoid:blob:sha1:a94a8fe5ccb19ba61c4c0873d391e987982fbbd3", true},
 		{"Is gitoid:blob:sha1:a94a8fe5ccb19ba61c4c0873d391e987982fbbd3a a valid OMNIBORID", "gitoid:blob:sha1:a94a8fe5ccb19ba61c4c0873d391e987982fbbd3a", false},
+		{"Is a SHA-256 gitoid a valid OMNIBORID", "gitoid:blob:sha256:fee53a18d32820613c0527aa79be5cb30173c823a9b448fa4817767cc84c6f03", true},
+		{"Is a SHA-256 gitoid with a SHA-1 length a valid OMNIBORID", "gitoid:blob:sha256:a94a8fe5ccb19ba61c4c0873d391e987982fbbd3", false},
+		{"Is a SHA-1 gitoid with a SHA-256 length a valid OMNIBORID", "gitoid:blob:sha1:fee53a18d32820613c0527aa79be5cb30173c823a9b448fa4817767cc84c6f03", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
